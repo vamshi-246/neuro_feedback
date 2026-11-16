@@ -12,7 +12,7 @@ This is the user's major technical project + R&D, due **any day up to 2026-11-28
 - **Literature numbers must come from sources actually fetched and read**, with each paper's protocol stated (within- vs cross-subject, classes, split). Never from recall.
 - The hardware's accuracy is **0.4384** (no-MVAR, integer golden = RTL). Don't quote 0.4459 (that's the float model with AR columns, which wasn't built).
 
-Environment facts (as of 2026-11-16): Vivado, Icarus and Verilator are **not installed** on this PC. `data_cache/` (raw `rerefer` EEG) is **absent**, so anything calling `hw_common.load_subject` fails until data is downloaded. The committed `sim/*.mem` vectors are enough for simulation and board replay.
+Environment: work moved from a Windows PC to an Ubuntu clone on 2026-11-16. Check tool availability (`which vivado iverilog verilator python3`) before assuming. `data_cache/` (raw `rerefer` EEG) is gitignored and may be absent; anything calling `hw_common.load_subject` fails without it. The committed `sim/*.mem` vectors are enough for simulation and board replay.
 
 ## Project goal and status
 
@@ -29,7 +29,7 @@ Known open issues (from `RTL_REPORT.md` §9): model is stimulus-locked but produ
 
 ## Commands
 
-Environment: Windows, `python` on PATH (there is no `py` in Git Bash, though the repo docs write `py`). `RTL/pain_classifier.xdc` only defines a 50 MHz clock with no pins. Board pins (Zybo Z7 sysclk, LEDs, buttons) must come from Digilent's master XDC.
+The repo docs write `py` (Windows launcher). Use `python3` (Ubuntu) or `python` instead. `RTL/pain_classifier.xdc` only defines a 50 MHz clock with no pins. Board pins (Zybo Z7 sysclk, LEDs, buttons) must come from Digilent's master XDC.
 
 ```bash
 # Python tests (unittest-style, no data build or training needed)
