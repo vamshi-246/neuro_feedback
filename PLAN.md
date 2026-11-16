@@ -1,0 +1,268 @@
+# Project plan: FPGA pain classifier, submission sprint
+
+Written 2026-11-16. Submission date not announced yet; assume it can be **any day up to
+2026-11-28**. **Dates are not fixed:** work through the phases in order as fast as possible;
+the day budgets below are upper limits, not targets. Board: **Zybo Z7-10, `xc7z010clg400-1`**. Context: major technical
+project + R&D. Priority is a **safe, complete, defensible prototype first**;
+everything ambitious is gated behind it.
+
+## 0. Strategy in one paragraph
+
+Ship **Path A**: the existing stimulus-locked, bit-exact RTL classifier, synthesized,
+running on the Zybo, and proven on silicon against the golden model. Do this with
+hardware-in-the-loop (HIL) replay of real EEG trials streamed from a PC. Wrap it in an
+honest, well-cited literature comparison. Real lab EEG streamed through the same path is
+the first stretch. A custom analog front end (ADS1299) and the continuous Path C are
+presented as **designed future work**, not promised results. Every tier below produces
+a submittable project on its own.
+
+| Tier | What it proves | Submittable alone? |
+|---|---|---|
+| **T0** | Synthesizes, meets timing, runs on the board, matches golden bit for bit | **Yes, this is the safe submission** |
+| **T1** | Literature comparison table + real or live-paced EEG through the board | Yes, a strong submission |
+| **T2** | One novelty measurement (reference mismatch or causal-filter cost) + AFE interface design | Good-grade extra |
+| **T3** | Path C (continuous, per-user index) | Future work chapter only |
+
+## 1. Open questions: status
+
+| # | Question | Answer (2026-11-16) | Consequence |
+|---|---|---|---|
+| Q1 | Vivado available? | Being installed on this PC now | Phase 1 starts as soon as it finishes |
+| Q2 | Zybo Z7-10 in hand? | Yes (currently with a friend; collect it) | Phase 2 as planned |
+| Q3 | Which CHCi amplifier; does it stream (LSL / SDK / TCP)? | **Pending:** user will check in the lab | Decides Phase 4 option 1 vs 2/3 |
+| Q4 | Ethics approval for recording? | **Already approved** | Live recording in Phase 4 is allowed (still via the certified lab amplifier, not a custom AFE) |
+| Q5 | Deadline and grading | Not announced; any day up to 2026-11-28. Graded on **demo, report, end-sem presentation** | Demo quality matters as much as results: plan a polished live/replay demo |
+| Q6 | Raw EEG (`data_cache/`) | User will obtain it | Unblocks full-set HIL and Phase 5 |
+
+## 2. Schedule
+
+Phases run in order (Phase 3 in parallel). Each step lists acceptance criteria. A step is done only when
+they are met and committed.
+
+### Phase 0: Setup (budget ≤ 1 day)
+- [ ] Answer Q1–Q5.
+- [ ] Vivado available (Q1). Install the Digilent board files for Zybo Z7-10.
+- [ ] Get a fast simulator: Icarus (`iverilog`, e.g. via OSS CAD Suite for Windows) and,
+      if possible, **Verilator** (≈100× faster than Icarus here).
+- [ ] Start downloading the validation subjects' `rerefer` derivatives into
+      `data_cache/` **in the background** (`scripts/preprocessing/download_dataset.py`).
+      This is not a blocker for T0. It is needed only for full-set HIL and T2.
+- [ ] Start the literature review in parallel (Phase 3). It is independent of the RTL.
+
+**Accept:** `bash sim/run_sim.sh unit` passes locally; Vivado opens; download running.
+
+### Phase 1: Synthesis and timing, the critical path (budget ≤ 2 days)
+- [ ] `cd RTL && vivado -mode batch -source synth_vivado.tcl`. Fix the first-run issues.
+      Expected suspects:
+  - `$readmemh` paths
+  - BRAM inference of the 4096×60 ring and work RAM (must be BRAM, not LUTRAM or FFs)
+  - inferred DSPs on the 48×36 filter multiply
+  - the critical path through the 88-bit round/saturate (add one register stage in
+    `filtfilt_engine.v` if needed)
+- [ ] If 50 MHz fails, drop to **25 MHz**. Real time only needs about 5 MHz. Don't
+      spend more than half a day chasing timing.
+- [ ] Run `report_power` (vectorless is fine; SAIF from simulation if time allows).
+- [ ] Commit `reports/` with `utilization_impl.rpt`, `timing_impl.rpt`, `power.rpt`,
+      and a one-table summary: LUT, FF, BRAM36, DSP48, Fmax/WNS, power, latency in
+      cycles and ms.
+- [ ] Post-synthesis functional sim of at least 1 epoch, if time allows.
+
+**Accept:** routed design, WNS ≥ 0 at the chosen clock, no latches, resource table
+committed.
+
+### Phase 2: Board bring-up (budget ≤ 3 days)
+
+Two routes, with an explicit switch-over point.
+
+**Route P (primary): Zynq PS + AXI-Lite + PC host over UART**
+```
+PC (python hil_host.py) ─USB-UART─▶ PS (Vitis bare-metal) ─AXI-Lite─▶ pain_axi wrapper ─▶ pain_classifier_top (PL)
+                         ◀── class, logits, 16 codes, cycle count ──┘
+```
+- [ ] `RTL/pain_axi.v`: AXI-Lite slave around `pain_classifier_top`. Registers:
+  - sample write (cz/c3/c4 + trigger bit; each write = one `s_valid`)
+  - status (busy, result_valid, triggers_dropped)
+  - result class, 3 logits, 16 codes
+  - free-running cycle counter (to measure latency on silicon)
+- [ ] Block design: Zynq PS7 + `pain_axi`, PL clock from FCLK (50 or 25 MHz).
+- [ ] Vitis app: receive samples from UART, write them to PL, return results.
+- [ ] `scripts/hardware/hil_host.py`: sends `sim/ep_raw.mem` epochs, compares against
+      `sim/exp_cls.mem` / `exp_logit.mem` / `exp_q.mem`, prints PASS/FAIL per epoch.
+- Bandwidth check: 3 ch × 3 B × 1 kHz ≈ 9 kB/s real time. UART at 921600 baud ≈ 92 kB/s,
+  so replay runs **faster than real time** (the core only counts `s_valid` pulses, not
+  wall time).
+
+**Route F (fallback, PL only, no software):**
+- [ ] Wrapper with 1–2 committed epochs in a BRAM ROM (each epoch is about 5 BRAM36;
+      the core already uses about 25 of 60), button = trigger, LEDs = class plus a
+      "matches golden" LED.
+
+**Switch-over:** if Route P doesn't return a result over AXI after **1.5 days of effort**,
+build Route F (about 1 day) so a working board demo exists, then continue P if time
+remains.
+
+**Verify before writing constraints:**
+- Zybo Z7 sysclk pin and frequency (believed to be 125 MHz on K17) against Digilent's
+  master XDC.
+- That the on-board USB-UART goes to PS MIO, not PL pins (this is why Route P uses the PS).
+
+**Accept (P):** 10/10 committed epochs bit-exact on the board (class, logits, codes), plus
+a measured on-silicon latency. **Accept (F):** 1–2 epochs correct on LEDs, plus a demo
+video.
+
+### Phase 3: Literature review and comparison (in parallel, started 2026-11-16)
+
+Deliverable: `docs/literature_review.md` + `docs/references.bib`. **Rule: every number
+must be cited from the paper itself, fetched and read. Never from memory.** Mark the
+protocol on every row, because most published pain-EEG accuracies are within-subject,
+binary, small-N, or use leaky splits, and look far better than an honest cross-subject
+three-class number.
+
+Three comparison tables:
+1. **Software EEG pain decoding:** paper, year, stimulus (laser/heat/cold-pressor/chronic),
+   N subjects, channels, classes, **within- vs cross-subject**, split method, metric
+   (plain vs balanced), accuracy.
+2. **EEG/biosignal classifiers on FPGA/ASIC:** task (seizure, emotion, MI, ECG…),
+   device, LUT/FF/BRAM/DSP, clock, power, latency, accuracy. Normalize where possible.
+3. **Pain-specific hardware / wearable pain monitors:** expected to be very sparse.
+   Its sparseness is itself the gap statement.
+
+Seed sources. All are **unverified recall**: confirm each exists and read the numbers
+from the paper before using them.
+- The dataset paper for ds005284–ds005473 (likely `papers/2026.02.23.707488v1.full.pdf`;
+  read it first).
+- Huang, Hu, Iannetti et al., NeuroImage 2013: predicting pain from single-trial
+  laser-evoked potentials, within- and cross-individual.
+- Schulz et al., Cerebral Cortex 2012: decoding pain sensitivity from EEG.
+- Vijayakumar et al., IEEE TBME 2017: tonic thermal pain, random forests.
+- Misra et al., J Neurophysiol 2017: high-density EEG pain classification.
+- Systematic reviews of ML + EEG for pain (search "machine learning EEG pain
+  systematic review").
+- Marzbani et al. 2016, neurofeedback review (`papers/vamshi/`).
+- FPGA/ASIC EEG processors (e.g. Verma et al., JSSC 2010, seizure-detection SoC) and
+  the papers already in `papers/` (FPGA ECG classifier, DLMS on FPGA).
+
+**Novelty claims to defend.** Phrase each as "to our knowledge", and only after the
+review supports it:
+1. A cross-subject pain-intensity classifier validated on **678 subjects / 9 public
+   datasets / 5,722 held-out trials from unseen subjects**, implemented on FPGA.
+2. **Bit-exact integer equivalence** chain: float software → integer golden → RTL →
+   silicon.
+3. A **log/divide/sqrt-free quantizer** (`A·2^40 ≥ C_k·B` threshold search, one integer
+   sqrt) and **zero-phase filtfilt in hardware**, matching the training preprocessing
+   exactly.
+4. Honest evaluation: balanced accuracy, subject-disjoint split, and the measured
+   laser-power confound (stimulus intensity alone ≈ EEG features).
+
+**Accept:** three tables filled with cited numbers; a one-page "where our work sits"
+summary; gap statement written.
+
+### Phase 4: Real signal through the board (T1, budget ≤ 2 days)
+
+Pick the first option that applies:
+1. **Live lab EEG via PC bridge** (needs Q3 = streams and Q4 = allowed). Amplifier →
+   vendor SDK / LSL → Python → resample to 1 kHz → **average re-reference on the PC if
+   a full cap is worn** (this reproduces the training reference; only ICA is missing)
+   → pick Cz/C3/C4 → scale to 20-bit / 2⁻¹⁰ µV → UART → board. Trigger from a lab
+   stimulus marker, or a key press for the demo.
+2. **Existing lab recordings** (no new human recording) replayed live-paced at 1 kHz.
+3. **Public data live-paced replay** (always possible): stream held-out trials at real
+   1 kHz and show live classification on screen and LEDs.
+
+Optional, if `data_cache/` finished downloading: **full validation-set HIL**. Stream
+all 5,722 trials. At about 0.3 s each that's about 30 min. Report on-silicon
+dataset-macro balanced accuracy. It should equal the golden **0.4384**. This turns
+"bit-exact on 10 epochs" into "bit-exact on the entire validation set, on silicon",
+which is a strong headline.
+
+**Accept:** a recorded demo video, and a stated hardware accuracy with its protocol.
+
+### Phase 5: Stretch (T2, only if T0 and T1 are done; budget ≤ 2 days)
+
+Pick **at most one** measurement. Both need `data_cache/`.
+- **Reference-mismatch cost:** re-run features with `Cz − mastoid` (or the reference the
+  lab amp uses) instead of the average reference, then rescore. This quantifies open
+  issue #2 in `RTL_REPORT.md`, a real research contribution in a few hours of compute.
+- **Causal-filter cost:** replace `sosfiltfilt` with causal `sosfilt`, then rescore.
+  This is the first measured step toward Path C.
+
+Design-only (no human subjects, no new hardware): **ADS1299 interface spec + SPI
+master RTL + behavioural ADS1299 testbench model** (see §4). It shows the AFE path is
+engineered, not hand-waved.
+
+### Feature freeze: 3 days before the (announced or assumed 2026-11-28) deadline
+No new features after this. Bugs in demo-critical paths only.
+
+### Phase 6: Write-up (last 3 days; report + slides can start as soon as Phase 1 results exist)
+- [ ] Report: intro and motivation → literature review and gap → dataset and honest
+      evaluation protocol → model and feature selection (summarize `RESULTS.md`) →
+      hardware architecture (`RTL_REPORT.md`, `hardware.html`) → verification chain →
+      implementation results (resource/timing/power table) → on-board results →
+      comparison tables → limitations (stimulus-locked, reference/ICA mismatch,
+      accuracy ceiling) → future work (AFE, Path C, calibration).
+- [ ] Slides + demo video + viva prep (expected questions: why 44% is meaningful vs 33%
+      chance; why balanced accuracy; why the published 80–90% figures aren't
+      comparable; why filtfilt; why no DSP for wide multiplies).
+
+## 3. Numbers to use consistently in the report
+
+| Claim | Value | Source |
+|---|---|---|
+| Hardware model | `three_class__no_mvar`, 16 features, Cz/C3/C4 | `outputs/deploy/deployment_model.json` |
+| Hardware accuracy (golden = RTL) | **0.4384** dataset-macro balanced, 3 classes, unseen subjects | `outputs/deploy/rtl_golden_validation.json` |
+| Float model, same feature list | 0.4386 | `FPGA_DEPLOYMENT.md` |
+| Best float with AR columns (not built) | 0.4459 | `FPGA_DEPLOYMENT.md` |
+| Chance | 0.3333 | — |
+| Golden vs float class agreement | 100% of 5,722 trials | `rtl_golden_validation.json` |
+| Processing latency | 2.31 M cycles ≈ 46 ms @ 50 MHz (+2 s post-stimulus data) | `RTL_REPORT.md` |
+
+Don't quote 0.4459 as the hardware's accuracy. The built design is no-MVAR.
+
+## 4. Analog front end: options, ranked for this project
+
+| Option | Effort | Risk | Use it for |
+|---|---|---|---|
+| **PC bridge**: lab amplifier → SDK/LSL → PC → UART → PS → AXI → PL | Low | Low (lab amp is certified) | **T1 live demo** |
+| Amplifier analog output → Pmod ADC → PL | Medium | Depends on whether the amp has analog outs (rare) | Only if available |
+| **Own AFE: ADS1299** (TI eval kit or OpenBCI Cyton) → SPI on a Pmod → PL SPI master | High | **Human safety**: needs battery power, galvanic isolation and ethics approval | **Future work.** Design and simulate only, now |
+
+ADS1299 interface notes for the design-only deliverable. Confirm every figure against
+the datasheet.
+- SPI master in PL (mode 1). `DRDY` falling edge starts a 24-bit status word + 8 × 24-bit
+  channel read; `START` / `RESET` / `PWDN` on GPIO; data rate configurable to 1 kSPS.
+- Format converter to the core's input: ADS1299 LSB = 2·V_REF / gain / 2²⁴. Multiply by
+  a constant to reach LSB 2⁻¹⁰ µV, then saturate to signed 20-bit (±512 µV).
+- Reference: use SRB/bias electrodes to match whatever reference the retrained model
+  expects (ties into the Phase 5 reference-mismatch measurement).
+- Mains: India is 50 Hz. The model's gamma band stops at 45 Hz, but a notch before the
+  core is still wise for a real front end.
+
+## 5. Path C (continuous, per-user neurofeedback index): future work only
+
+What it needs: causal filters, sliding 1–2 s windows with running power, no ERP
+features, writable per-user bias registers, artifact gate, feedback output (HDMI /
+audio codec / LEDs), and **new training data** (tonic or spontaneous pain), which this
+project can't collect in time. Present it as a designed roadmap. The Phase 5
+causal-filter measurement, if done, is its first data point. The RTL blocks that carry
+over are the filter engine, feature engine, quantizer and linear classifier.
+
+## 6. Risks
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| Vivado not available / install slow | Medium | Start install on day 1; lab machine as backup |
+| Timing fails at 50 MHz | Medium | 25 MHz is fine (needs about 5 MHz); add a pipeline register in `filtfilt_engine.v` |
+| BRAM over-use / bad inference | Low–Med | Check the utilization report first; 60 BRAM36 available, about 25 estimated |
+| PS/AXI bring-up stalls | Medium | Switch to Route F after 1.5 days of effort |
+| No board access | Low? | Post-implementation sim + reports as the demo |
+| Ethics blocks live recording | High | Live demo uses public or existing data; never on the critical path |
+| Literature numbers wrong | Medium | Cite only from fetched papers; mark the protocol on every row |
+| Icarus too slow to iterate | High | Verilator; run single epochs; rely on unit tests |
+| Data download too slow/large | Medium | Not needed for T0; only full-set HIL and T2 depend on it |
+
+## 7. Progress log
+
+Update this as phases complete (date, what was done, evidence/commit).
+
+- 2026-11-16: plan written. Vivado and `data_cache/` absent on this PC.
+- 2026-11-16: Q1/Q2/Q4/Q5 answered (see §1); dates relaxed to "as fast as possible"; Phase 3 started.
