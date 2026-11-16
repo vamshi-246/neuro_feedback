@@ -267,3 +267,4 @@ Update this as phases complete (date, what was done, evidence/commit).
 - 2026-11-16: plan written. Vivado and `data_cache/` absent on this PC.
 - 2026-11-16: Q1/Q2/Q4/Q5 answered (see §1); dates relaxed to "as fast as possible"; Phase 3 started.
 - 2026-11-16: Phase 3 draft 1: `docs/literature_review.md` + `docs/references.bib`. Key finding: no FPGA/ASIC pain-EEG classifier found; external-validation studies (Mari 2023/2026) and qNOX (Kong 2025) support the honest-protocol argument. Open items listed in §6 of the review.
+- 2026-11-16: Phase 3 draft 2: SEC hardware rows verified (Verma, BioCNN, Wang 2018 XC7Z020); cold-pressor primaries and same-dataset work (Zhuang 2026, NeuroImage, N=936, no held-out classification) added; neurofeedback context added. Remaining full-text-only items in §7 of the review.
