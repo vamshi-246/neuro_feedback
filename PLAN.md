@@ -52,17 +52,17 @@ they are met and committed.
 **Accept:** `bash sim/run_sim.sh unit` passes locally; Vivado opens; download running.
 
 ### Phase 1: Synthesis and timing, the critical path (budget ≤ 2 days)
-- [ ] `cd RTL && vivado -mode batch -source synth_vivado.tcl`. Fix the first-run issues.
+- [x] `cd RTL && vivado -mode batch -source synth_vivado.tcl`. Fix the first-run issues.
       Expected suspects:
   - `$readmemh` paths
   - BRAM inference of the 4096×60 ring and work RAM (must be BRAM, not LUTRAM or FFs)
   - inferred DSPs on the 48×36 filter multiply
   - the critical path through the 88-bit round/saturate (add one register stage in
     `filtfilt_engine.v` if needed)
-- [ ] If 50 MHz fails, drop to **25 MHz**. Real time only needs about 5 MHz. Don't
+- [x] If 50 MHz fails, drop to **25 MHz**. Real time only needs about 5 MHz. Don't
       spend more than half a day chasing timing.
-- [ ] Run `report_power` (vectorless is fine; SAIF from simulation if time allows).
-- [ ] Commit `reports/` with `utilization_impl.rpt`, `timing_impl.rpt`, `power.rpt`,
+- [x] Run `report_power` (vectorless is fine; SAIF from simulation if time allows).
+- [x] Commit `reports/` with `utilization_impl.rpt`, `timing_impl.rpt`, `power.rpt`,
       and a one-table summary: LUT, FF, BRAM36, DSP48, Fmax/WNS, power, latency in
       cycles and ms.
 - [ ] Post-synthesis functional sim of at least 1 epoch, if time allows.
@@ -268,3 +268,4 @@ Update this as phases complete (date, what was done, evidence/commit).
 - 2026-11-16: Q1/Q2/Q4/Q5 answered (see §1); dates relaxed to "as fast as possible"; Phase 3 started.
 - 2026-11-16: Phase 3 draft 1: `docs/literature_review.md` + `docs/references.bib`. Key finding: no FPGA/ASIC pain-EEG classifier found; external-validation studies (Mari 2023/2026) and qNOX (Kong 2025) support the honest-protocol argument. Open items listed in §6 of the review.
 - 2026-11-16: Phase 3 draft 2: SEC hardware rows verified (Verma, BioCNN, Wang 2018 XC7Z020); cold-pressor primaries and same-dataset work (Zhuang 2026, NeuroImage, N=936, no held-out classification) added; neurofeedback context added. Remaining full-text-only items in §7 of the review.
+- 2026-11-16: Phase 1 done. Vivado 2024.2 is at `/tools/Xilinx/Vivado/2024.2` (not on PATH: `source settings64.sh`). Routed OOC at 50 MHz, WNS +7.279 ns, 5,323 LUT / 5,031 FF / 22.5 BRAM36 / 10 DSP48, 0.148 W, no latches; see `reports/SUMMARY.md`. RTL unchanged. Post-synth functional sim still open. Env: iverilog + verilator present; no Digilent board files (not needed for non-project flow; needed for Phase 2 block design); udev rules present; user not in `dialout` (needed for UART: `sudo usermod -aG dialout $USER`, then re-login); `data_cache/` absent.

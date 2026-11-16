@@ -113,7 +113,7 @@ explicitly, rather than implying they are wrong.
 | Gonzalez et al. 2020, *IEEE Access* 8:140896 (BioCNN) | EEG emotion (Emotiv Epoc+; DEAP, DREAMER, 5 in-house) | Spartan-6 (Digilent Atlys) | **11 GOps/W, 1.65 GOps, < 1 ms** | "competitive" (no % in abstract), subject-specific training | AB |
 | Wang, Shi, Choy 2018, *IEEE Access* (STFT + SVM, HLS) | Seizure, CHB-MIT, patient-specific | Zynq **XC7Z020**, 100 MHz | **380 mW** PL; **313 µs** per classification | sensitivity 98.4%, 0.356 false detections/h, 6 s mean latency | AB |
 | Wang et al. 2024, *Sensors* 25:33 | Closed-loop seizure detection and stimulation | 55 nm ASIC, FPGA-verified | detection every 64 ms | > 90% | AB |
-| **This work** | Pain intensity, 3 classes, cross-subject | **Zynq XC7Z010** | *Fill from Phase 1 reports*: LUT/FF/BRAM/DSP, Fmax, power. Latency 2.31 M cycles ≈ 46 ms @ 50 MHz after 2 s of data | **0.4384** balanced, 136 unseen subjects; RTL = golden bit-exact | — |
+| **This work** | Pain intensity, 3 classes, cross-subject | **Zynq XC7Z010** | 5,323 LUT / 5,031 FF / 22.5 BRAM36 / 10 DSP48 (routed, 50 MHz met, WNS +7.3 ns, est. Fmax ≈ 78 MHz, 0.148 W vectorless; `reports/SUMMARY.md`). Latency 2.31 M cycles ≈ 46 ms @ 50 MHz after 2 s of data | **0.4384** balanced, 136 unseen subjects; RTL = golden bit-exact | — |
 
 Notes for the comparison:
 - Almost every hardware paper evaluates on a small, within-dataset split (Bonn, MIT-BIH,
@@ -158,7 +158,7 @@ machine (several publisher hosts fail DNS here). Fill them from the PDFs if avai
 - [ ] Zhuang 2026 full text: does it report any held-out prediction score? If yes, add it to
       the comparison table as the closest same-data result.
 - [ ] Cao et al. ECG: venue/year and a clean read of their resource table.
-- [ ] Fill the "This work" row after Phase 1.
+- [x] Fill the "This work" row after Phase 1.
 
 Network note: on 2026-11-16, Europe PMC REST
 (`https://www.ebi.ac.uk/europepmc/webservices/rest/search?...&resultType=core`) and the
