@@ -22,3 +22,4 @@ RTL/*.rpt
 RTL/.Xil/
 sim/netlist/
 RTL/clockInfo.txt
+build/

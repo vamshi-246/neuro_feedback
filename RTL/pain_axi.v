@@ -32,7 +32,11 @@ module pain_axi #(
     parameter W_FILE    = "weights.mem",
     parameter B_FILE    = "bias.mem"
 ) (
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 aclk CLK" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF s_axi, ASSOCIATED_RESET aresetn" *)
     input  wire        aclk,
+    (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 aresetn RST" *)
+    (* X_INTERFACE_PARAMETER = "POLARITY ACTIVE_LOW" *)
     input  wire        aresetn,
     // AXI4-Lite slave
     input  wire [6:0]  s_axi_awaddr,

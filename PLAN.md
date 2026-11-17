@@ -79,14 +79,14 @@ Two routes, with an explicit switch-over point.
 PC (python hil_host.py) ─USB-UART─▶ PS (Vitis bare-metal) ─AXI-Lite─▶ pain_axi wrapper ─▶ pain_classifier_top (PL)
                          ◀── class, logits, 16 codes, cycle count ──┘
 ```
-- [ ] `RTL/pain_axi.v`: AXI-Lite slave around `pain_classifier_top`. Registers:
+- [x] `RTL/pain_axi.v`: AXI-Lite slave around `pain_classifier_top`. Registers:
   - sample write (cz/c3/c4 + trigger bit; each write = one `s_valid`)
   - status (busy, result_valid, triggers_dropped)
   - result class, 3 logits, 16 codes
   - free-running cycle counter (to measure latency on silicon)
-- [ ] Block design: Zynq PS7 + `pain_axi`, PL clock from FCLK (50 or 25 MHz).
-- [ ] Vitis app: receive samples from UART, write them to PL, return results.
-- [ ] `scripts/hardware/hil_host.py`: sends `sim/ep_raw.mem` epochs, compares against
+- [x] Block design: Zynq PS7 + `pain_axi`, PL clock from FCLK (50 or 25 MHz).
+- [~] Vitis app (done as BSP-free bare-metal `ps_app/`; written, **not compiled**: needs `sudo apt install gcc-arm-none-eabi`): receive samples from UART, write them to PL, return results.
+- [x] `scripts/hardware/hil_host.py` (selftest against a fake PS passes; not run on hardware): sends `sim/ep_raw.mem` epochs, compares against
       `sim/exp_cls.mem` / `exp_logit.mem` / `exp_q.mem`, prints PASS/FAIL per epoch.
 - Bandwidth check: 3 ch × 3 B × 1 kHz ≈ 9 kB/s real time. UART at 921600 baud ≈ 92 kB/s,
   so replay runs **faster than real time** (the core only counts `s_valid` pulses, not
@@ -101,7 +101,9 @@ PC (python hil_host.py) ─USB-UART─▶ PS (Vitis bare-metal) ─AXI-Lite─�
 build Route F (about 1 day) so a working board demo exists, then continue P if time
 remains.
 
-**Verify before writing constraints:**
+**Verified (2026-11-17, from the installed Digilent board files):** sysclk 125 MHz; the PS UART is on MIO48 (out)/MIO49 (in), i.e. PS UART1, so Route P uses the PS.
+
+**Verify before writing constraints (done, see above):**
 - Zybo Z7 sysclk pin and frequency (believed to be 125 MHz on K17) against Digilent's
   master XDC.
 - That the on-board USB-UART goes to PS MIO, not PL pins (this is why Route P uses the PS).
@@ -270,3 +272,4 @@ Update this as phases complete (date, what was done, evidence/commit).
 - 2026-11-16: Phase 3 draft 2: SEC hardware rows verified (Verma, BioCNN, Wang 2018 XC7Z020); cold-pressor primaries and same-dataset work (Zhuang 2026, NeuroImage, N=936, no held-out classification) added; neurofeedback context added. Remaining full-text-only items in §7 of the review.
 - 2026-11-16: Phase 1 done. Vivado 2024.2 is at `/tools/Xilinx/Vivado/2024.2` (not on PATH: `source settings64.sh`). Routed OOC at 50 MHz, WNS +7.279 ns, 5,323 LUT / 5,031 FF / 22.5 BRAM36 / 10 DSP48, 0.148 W, no latches; see `reports/SUMMARY.md`. RTL unchanged. Post-synth functional sim still open. Env: iverilog + verilator present; no Digilent board files (not needed for non-project flow; needed for Phase 2 block design); udev rules present; user not in `dialout` (needed for UART: `sudo usermod -aG dialout $USER`, then re-login); `data_cache/` absent.
 - 2026-11-17: Q1 updated (Vivado available on Ubuntu). Post-synth/post-impl functional sim with xsim: routed netlist, 10/10 epochs exact on class, logits, 16 codes and trigger-drop; internal B probe is bit-inverted by the optimizer (A exact). Post-synth netlist verified on epoch 5 only (script bug found and fixed). Details: `reports/POST_SYNTH_SIM.md`.
+- 2026-11-17: Phase 2, board-free part done. `RTL/pain_axi.v` (AXI-Lite, register map in the file header) passes 10/10 epochs bit-exact in Icarus driven only through AXI writes (class, logits, codes, stray-trigger drop, soft reset, on-chip latency counter 2,305,017-2,305,544 cycles); back-to-back epochs also pass. `vivado/build_bd.tcl` builds PS7 (FCLK0 50 MHz) + pain_axi at 0x40000000 to a routed bitstream in about 5 min: 5,958 LUT / 5,722 FF / 22.5 BRAM36, WNS +7.024 ns, hold +0.037 ns, DRC clean; whole-system power 1.576 W (PS dominates; PL core alone 0.148 W). Artifacts in `release/`, reports in `reports/bd/`. `ps_app/` (bare-metal UART<->AXI bridge) written, not compiled; `scripts/hardware/hil_host.py --selftest` passes. **Needs the board:** programming, UART bring-up, silicon 10/10 check, on-silicon latency, demo video. Runbook: `docs/board_bringup.md`. Route F not written.
