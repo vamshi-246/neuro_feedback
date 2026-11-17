@@ -29,3 +29,25 @@ packing, comparison only).
   with `-DBAUD=115200`).
 - ID register mismatch: bitstream not loaded, or address changed (check the address editor output in `build/bd.out`).
 - Switch-over to Route F after 1.5 days of effort (see PLAN.md).
+
+## Route F: PL-only demo (no PS, no PC, no software toolchain)
+`release/pain_demo.bit` (rebuild: `vivado -mode batch -source vivado/build_demo.tcl`, about 4 min; sources `RTL/pain_demo_top.v`,
+`vivado/zybo_demo.xdc`, ROMs `RTL/mem/demo_samples.mem` / `demo_expect.mem` from `scripts/hardware/gen_demo_rom.py`).
+Three committed epochs (0 = High, 1 = Moderate, 3 = Low) sit in BRAM and are replayed through the real core.
+
+Program it with Vivado Hardware Manager (Open Target -> Auto Connect -> Program Device -> `release/pain_demo.bit`), or
+`xsdb`: `connect; fpga -file release/pain_demo.bit`. Boot-mode jumper (JP5) on JTAG.
+
+| Control | Function |
+|---|---|
+| `sw[1:0]` | epoch: 0 = High, 1 = Moderate, 2 = Low |
+| `sw[3]` | 0 = replay as fast as the core accepts samples (about 50 ms); 1 = real-time pace, 1 kHz (about 3 s + 46 ms) |
+| `btn[0]` | start (press again after a result to run another) |
+| `btn[1]` | reset |
+| `led[0..2]` | Low / Moderate / High, one-hot, valid when the run is finished |
+| `led[3]` | blinks while running; afterwards lit = class + 3 logits + 16 codes all equal the golden model, dark = mismatch |
+
+Simulation (`bash sim/run_demo_sim.sh`, Icarus, ~1 min): sw=0, 1, 2 give the right class LED and match LED lit; sw=9 (paced mode,
+divider shortened in the testbench) passes; a deliberately corrupted expectation ROM leaves the class LED right and the match LED dark.
+Resources: 5,532 LUT, 5,137 FF, 46.5 BRAM36 (the sample ROM is about 24), WNS +7.007 ns at 50 MHz, 0.232 W, DRC clean (`reports/demo/`).
+Not tested on hardware: MMCM lock, pin mapping, button feel. The 125 MHz sysclk (K17) is confirmed from the Digilent board files.
