@@ -12,13 +12,17 @@ must be dropped, then class, 3 logits, 16 codes and 16 (A, B) pairs against the 
 | Post-synthesis | **5 only** | exact | exact | exact | yes | exact | exact | 2,305,032 |
 | Post-implementation (routed) | 0-9 | exact, 10/10 | exact, 10/10 | exact, 10/10 | yes, 10/10 | exact, 10/10 | complement, see below | 2,305,032 - 2,305,544 |
 
-**B probe in the routed netlist.** The testbench reads (A, B) from `u_fe.a_out/b_out` through the select port.
-In the routed netlist all 160 B reads (10 epochs x 16) equal the *bitwise complement* of the golden B, and all
-160 A reads are exact. This is consistent with Vivado storing B inverted and absorbing the inversion downstream;
-it is unsurprising that the 16 codes, which are computed from B, are exact in every epoch. The testbench prints
-FAIL for these because it compares B literally; the functional outputs (class, logits, codes) have zero mismatches
-(checked by script over all logs in `sim_logs/`). Not re-run with a polarity-aware B check, so treat the B row as
-"explained by evidence", not "proven equal".
+**B probe in the routed netlist (explained, netlist inspected).** The testbench reads (A, B) from
+`u_fe.a_out/b_out` through the select port. In the routed netlist all 160 B reads (10 epochs x 16) are the
+bitwise complement of the golden B; all 160 A reads are exact. Cause, found by inspecting the netlists:
+the 72 final LUT6 cells driving `feature_engine/b_out[0..71]` have an INIT table that is the exact 64-bit
+complement of the post-synthesis one in 72 of 72 cells (e.g. `64'h8B88888888888888` after synthesis,
+`64'h7477777777777777` after implementation; none identical, none other). So `opt_design`/`place_design`
+changed the polarity of this internal hierarchical port, compensating in the consumer (`threshold_quantizer`).
+The routed netlist's primary outputs are unaffected: class, logits, 16 codes and trigger-drop have zero
+mismatches in all 10 epochs (checked by script over `sim_logs/`), and the codes are computed from B.
+The testbench prints FAIL because it compares B literally. A polarity-aware re-run was not done, and the
+consumer-side compensation was not inspected line by line; the exact-code result is the evidence for it.
 
 **Not covered:** post-synthesis epochs 0-4 and 6-9 (an earlier 10-process run shared one `xsim.dir`, so all ten
 processes simulated epoch 5 only; fixed in `run_netlist_sim.sh`); SDF timing simulation (`post_impl.sdf` is
