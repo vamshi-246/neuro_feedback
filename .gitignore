@@ -20,3 +20,4 @@ sim/weights.mem
 sim/bias.mem
 RTL/*.rpt
 RTL/.Xil/
+sim/netlist/

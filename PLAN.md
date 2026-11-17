@@ -27,7 +27,7 @@ a submittable project on its own.
 
 | # | Question | Answer (2026-11-16) | Consequence |
 |---|---|---|---|
-| Q1 | Vivado available? | Being installed on this PC now | Phase 1 starts as soon as it finishes |
+| Q1 | Vivado available? | **Yes.** Vivado 2024.2 installed on this Ubuntu machine at `/tools/Xilinx/Vivado/2024.2` (`source settings64.sh`); Digilent board files in `~/.Xilinx/Vivado/2024.2/data/boards/board_files`; Zybo Z7 master XDC in `RTL/Zybo-Z7-Master.xdc` | Phase 1 done; Phase 2 unblocked |
 | Q2 | Zybo Z7-10 in hand? | Yes (currently with a friend; collect it) | Phase 2 as planned |
 | Q3 | Which CHCi amplifier; does it stream (LSL / SDK / TCP)? | **Pending:** user will check in the lab | Decides Phase 4 option 1 vs 2/3 |
 | Q4 | Ethics approval for recording? | **Already approved** | Live recording in Phase 4 is allowed (still via the certified lab amplifier, not a custom AFE) |
@@ -41,7 +41,7 @@ they are met and committed.
 
 ### Phase 0: Setup (budget ≤ 1 day)
 - [ ] Answer Q1–Q5.
-- [ ] Vivado available (Q1). Install the Digilent board files for Zybo Z7-10.
+- [x] Vivado available (Q1). Digilent board files for Zybo Z7-10 installed.
 - [ ] Get a fast simulator: Icarus (`iverilog`, e.g. via OSS CAD Suite for Windows) and,
       if possible, **Verilator** (≈100× faster than Icarus here).
 - [ ] Start downloading the validation subjects' `rerefer` derivatives into
@@ -65,7 +65,7 @@ they are met and committed.
 - [x] Commit `reports/` with `utilization_impl.rpt`, `timing_impl.rpt`, `power.rpt`,
       and a one-table summary: LUT, FF, BRAM36, DSP48, Fmax/WNS, power, latency in
       cycles and ms.
-- [ ] Post-synthesis functional sim of at least 1 epoch, if time allows.
+- [x] Post-synthesis functional sim of at least 1 epoch, if time allows (post-synth epoch 5 and post-impl epochs 0-9; see `reports/POST_SYNTH_SIM.md`).
 
 **Accept:** routed design, WNS ≥ 0 at the chosen clock, no latches, resource table
 committed.
@@ -269,3 +269,4 @@ Update this as phases complete (date, what was done, evidence/commit).
 - 2026-11-16: Phase 3 draft 1: `docs/literature_review.md` + `docs/references.bib`. Key finding: no FPGA/ASIC pain-EEG classifier found; external-validation studies (Mari 2023/2026) and qNOX (Kong 2025) support the honest-protocol argument. Open items listed in §6 of the review.
 - 2026-11-16: Phase 3 draft 2: SEC hardware rows verified (Verma, BioCNN, Wang 2018 XC7Z020); cold-pressor primaries and same-dataset work (Zhuang 2026, NeuroImage, N=936, no held-out classification) added; neurofeedback context added. Remaining full-text-only items in §7 of the review.
 - 2026-11-16: Phase 1 done. Vivado 2024.2 is at `/tools/Xilinx/Vivado/2024.2` (not on PATH: `source settings64.sh`). Routed OOC at 50 MHz, WNS +7.279 ns, 5,323 LUT / 5,031 FF / 22.5 BRAM36 / 10 DSP48, 0.148 W, no latches; see `reports/SUMMARY.md`. RTL unchanged. Post-synth functional sim still open. Env: iverilog + verilator present; no Digilent board files (not needed for non-project flow; needed for Phase 2 block design); udev rules present; user not in `dialout` (needed for UART: `sudo usermod -aG dialout $USER`, then re-login); `data_cache/` absent.
+- 2026-11-17: Q1 updated (Vivado available on Ubuntu). Post-synth/post-impl functional sim with xsim: routed netlist, 10/10 epochs exact on class, logits, 16 codes and trigger-drop; internal B probe is bit-inverted by the optimizer (A exact). Post-synth netlist verified on epoch 5 only (script bug found and fixed). Details: `reports/POST_SYNTH_SIM.md`.

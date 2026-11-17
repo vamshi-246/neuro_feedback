@@ -1,0 +1,36 @@
+
+****** xsim v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Tue Nov 17 03:58:44 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/snap/xsim_script.tcl
+# xsim {snap} -testplusarg E0=7 -testplusarg NEP=1 -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+  epoch 7: AB[0] rtl 000000000037fdc700 ffffffffffed3fffff gold 000000000037fdc700 000000000012c00000
+  epoch 7: AB[1] rtl 000000000488989ab1 ffffffffffda7fffff gold 000000000488989ab1 000000000025800000
+  epoch 7: AB[2] rtl 00000000005db08992 ffffffffffed3fffff gold 00000000005db08992 000000000012c00000
+  epoch 7: AB[3] rtl 00000002460771117c fffffffc695b811dc9 gold 00000002460771117c 0000000396a47ee236
+  epoch 7: AB[4] rtl 00000000000000376e fffffffffffffffbff gold 00000000000000376e 000000000000000400
+  epoch 7: AB[5] rtl 000000000000004bba fffffffffffffffbff gold 000000000000004bba 000000000000000400
+  epoch 7: AB[6] rtl ffffffffffffffebb4 fffffffffffffffbff gold ffffffffffffffebb4 000000000000000400
+  epoch 7: AB[7] rtl 0000000000315c186e ffffffffffed3fffff gold 0000000000315c186e 000000000012c00000
+  epoch 7: AB[8] rtl 000000000037fdc700 fffffffffffde37020 gold 000000000037fdc700 0000000000021c8fdf
+  epoch 7: AB[9] rtl 00000000016d602f76 ffffffffffed3fffff gold 00000000016d602f76 000000000012c00000
+  epoch 7: AB[10] rtl 00000000002856971f ffffffffffed3fffff gold 00000000002856971f 000000000012c00000
+  epoch 7: AB[11] rtl 000000000130e6a5a8 ffffffffffd7a968e0 gold 000000000130e6a5a8 00000000002856971f
+  epoch 7: AB[12] rtl fffffffffffffa4872 fffffffffffffcdfff gold fffffffffffffa4872 000000000000032000
+  epoch 7: AB[13] rtl 00000000000003ace7 fffffffffffffe6fff gold 00000000000003ace7 000000000000019000
+  epoch 7: AB[14] rtl 00000000002b9054e4 ffffffffffc80238ff gold 00000000002b9054e4 000000000037fdc700
+  epoch 7: AB[15] rtl 0000000024baa0f214 ffffffd1b72994c1c0 gold 0000000024baa0f214 0000002e48d66b3e3f
+epoch 7: class 0, 16 mismatches, processing 2305068 cycles, 115 filler samples
+FAIL pain_classifier_top: 16 mismatches
+$finish called at time : 23170976 ns : File "/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/Testbench/tb_netlist_top.v" Line 129
+run: Time (s): cpu = 00:00:02 ; elapsed = 02:28:48 . Memory (MB): peak = 1316.328 ; gain = 0.000 ; free physical = 4901 ; free virtual = 14113
+exit
+INFO: xsimkernel Simulation Memory Usage: 332364 KB (Peak: 394964 KB), Simulation CPU Usage: 8926750 ms
+INFO: [Common 17-206] Exiting xsim at Tue Nov 17 06:27:38 2026...
