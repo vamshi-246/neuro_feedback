@@ -11,9 +11,10 @@ LEDs: led0 = busy, led1 = result done, led3:2 = class (0 Low, 1 Moderate, 2 High
 1. `getent group dialout` must list your user (log out and in after `usermod`). The Zybo shows two serial ports; the PS UART is
    usually `/dev/ttyUSB1` (check `dmesg` after plugging in).
 2. Cable drivers: udev rules for Digilent/Xilinx USB are already installed. Replug the cable after any rule change.
-3. PS app toolchain (not installed; the Vitis install has no ARM compiler): `sudo apt install gcc-arm-none-eabi make`, then
-   `make -C ps_app`.
-4. `python3 -c "import serial"` works already (pyserial 3.5).
+3. PS app: `gcc-arm-none-eabi` and `make` are installed (2026-11-19); `make -C ps_app` builds `ps_app/pain_ps.elf`
+   (1,428 B, no warnings). A prebuilt copy is committed as `release/pain_ps.elf`, which `load_board.sh` uses if
+   `ps_app/pain_ps.elf` is absent.
+4. `python3 -c "import serial"` works already (pyserial 3.5; also importable from `.venv/bin/python`).
 
 ## Run
 ```
@@ -23,6 +24,33 @@ python3 scripts/hardware/hil_host.py --port /dev/ttyUSB1  # 10 epochs, PASS/FAIL
 ```
 No board: `python3 scripts/hardware/hil_host.py --selftest` exercises the host logic against a fake PS (protocol,
 packing, comparison only).
+
+### Full validation set on silicon (Phase 4, T1): the one command
+```
+.venv/bin/python scripts/hardware/hil_fullset.py run --port /dev/ttyUSB1
+```
+Streams all 5,722 validation trials (136 unseen subjects), checks class + 3 logits + 16 codes of every trial against
+the golden model, prints dataset-macro balanced accuracy, writes `outputs/hil_fullset/hil_fullset_board.json`
+(small; commit it). About 0.36 s of UART per trial at 921600 baud, so expect roughly 35-40 min. Add `--limit 200`
+for a quick spread-out subset first.
+- Needs the precomputed archive `outputs/hil_fullset/hil_fullset.npz` (gitignored, ~200 MB). Build it once with
+  `.venv/bin/python scripts/hardware/hil_fullset.py prepare` (needs `data_cache/`; about 1 h on 3-4 cores).
+- No board: `hil_fullset.py run --selftest` (fake PS+PL; recomputes golden from the received bytes for the first 3
+  trials, exact-window lookup for the rest).
+- **Epoch window.** The bitstream keeps 1,000 samples before the trigger. ds005286 and ds005291 have their stimulus at
+  1.1 s of a 3.0 s epoch, so their last 100 window samples are padded (last sample held). Expected outputs are
+  golden on exactly what is streamed, so bit-exactness is checked on every trial; the summary reports both the
+  board-window accuracy and the native-epoch accuracy (= `evaluate_golden.py`'s 0.4384).
+
+### Live-paced demo (Phase 4, option 3)
+```
+.venv/bin/python scripts/hardware/hil_live.py --port /dev/ttyUSB1 --trials 10
+```
+Streams held-out trials at the real 1 kHz rate (absolute 1 ms schedule, 10-sample bursts) and shows the live state:
+STREAMING (progress bar with the stimulus marker), WAITING, then RESULT with the board's class, the true rating
+class, the golden check and a running tally; ends with the measured pacing and a confusion matrix. `--seed` picks a
+different set of trials; `--source sim` uses the 10 committed vectors instead of the archive (true class shown as
+`?`). No board: `--selftest` (measured 999.6 samples/s mean over 3 trials on 2026-11-19).
 
 ## If it does not work
 - No `PAIN` reply: wrong port, PS app not running, or baud (default 921600; try `--baud 115200` and rebuild the app
