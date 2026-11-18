@@ -47,8 +47,13 @@ def butter_sos(low, high):
     return butter(4, [low / (FS / 2), high / (FS / 2)], btype="bandpass", output="sos")
 
 
-def load_subject(dataset_id, subject_id, cache_dir=None):
-    """Admitted trials of one subject: (data[3, samples, trials], onset, epoch_index)."""
+def load_subject(dataset_id, subject_id, cache_dir=None, with_ratings=False):
+    """Admitted trials of one subject: (data[3, samples, trials], onset, epoch_index).
+
+    The admission rules are the ones build_rich_pilot.process_subject_rich applies, so
+    the trials are the rows of the feature archives. with_ratings=True appends the
+    numeric ratings of those trials as a fourth return value.
+    """
 
     from build_dataset import ONSET_TOLERANCE_SAMPLES
     from dataset_registry import REGISTRY
@@ -74,6 +79,9 @@ def load_subject(dataset_id, subject_id, cache_dir=None):
         keep.append(t)
         epochs.append(t + 1)
     data = rec.data[np.ix_(ch, np.arange(rec.data.shape[1]), keep)].astype(np.float64)
+    if with_ratings:
+        return (data, int(round(expected)), np.asarray(epochs, dtype=np.int64),
+                np.asarray(rec.ratings[keep], dtype=np.float64))
     return data, int(round(expected)), np.asarray(epochs, dtype=np.int64)
 
 

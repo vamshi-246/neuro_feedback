@@ -1,0 +1,19 @@
+{
+  "mode": "selftest (fake board; hw_golden recomputed from received bytes on the first 3 trials, exact-window lookup of golden on the rest)",
+  "trials": 5722,
+  "subjects": 136,
+  "bit_exact_trials": 5722,
+  "mismatched_trials": 0,
+  "dataset_macro_board": 0.4395206820791302,
+  "dataset_macro_expected_board_window": 0.4395206820791302,
+  "dataset_macro_native_epoch_golden": 0.4384028364271686,
+  "padded_trials": 543,
+  "padded_trials_class_changed_vs_native": 6,
+  "latency_cycles_min_max": [
+    2305000,
+    2305000
+  ],
+  "wall_s": 262.4,
+  "split_source": "reconstructed: train_lstm.subject_split(seed=20260725) over outputs/all9_full/all9_qc.json successful_subject_keys (678); trials via hw_common.load_subject, labels via bin_rating",
+  "first_failures": []
+}

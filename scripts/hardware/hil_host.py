@@ -73,21 +73,20 @@ class Board:
         self.s.flush()
 
 
-def run_epoch(b: Board, vec, e, timeout=30.0):
-    words = vec["raw"][e * N_SAMPLES:(e + 1) * N_SAMPLES]
-    b.wr(R_CTRL, 1)                                 # soft reset: clears buffer + counters
-    time.sleep(0.01)
-    t0 = time.time()
-    b.push_epoch(words)
-    t_push = time.time() - t0
+def wait_done(b: Board, timeout=30.0):
+    """Poll STATUS until DONE; returns the last status word."""
     t1 = time.time()
     while True:
         st = b.rd(R_STATUS)
         if st & 2:
-            break
+            return st
         if time.time() - t1 > timeout:
             raise TimeoutError("DONE flag never set")
         time.sleep(0.005)
+
+
+def read_result(b: Board):
+    """Class, 3 logits, 16 codes, latency and sample count from pain_axi."""
     cls = b.rd(R_CLASS) & 3
     logits = []
     for k in range(3):
@@ -96,27 +95,54 @@ def run_epoch(b: Board, vec, e, timeout=30.0):
     codes = []
     for k in range(4):
         codes += list(b.rd(R_CODES + k).to_bytes(4, "little"))
-    lat = b.rd(R_LATENCY)
-    npush = b.rd(R_NPUSH)
+    return dict(cls=cls, logits=logits, codes=codes, lat=b.rd(R_LATENCY), npush=b.rd(R_NPUSH))
+
+
+def run_words(b: Board, words, timeout=30.0):
+    """Soft reset, push one 3000-sample epoch (trigger at 1000), wait, read back."""
+    b.wr(R_CTRL, 1)                                 # soft reset: clears buffer + counters
+    time.sleep(0.01)
+    t0 = time.time()
+    b.push_epoch(words)
+    t_push = time.time() - t0
+    st = wait_done(b, timeout)
+    r = read_result(b)
+    r.update(dropped=st >> 16, t_push=t_push)
+    return r
+
+
+def compare(r, cls, logits, codes):
     errs = []
-    if cls != vec["cls"][e]:
-        errs.append(f"class {cls} != {vec['cls'][e]}")
-    if logits != vec["logit"][e * 3:e * 3 + 3]:
-        errs.append(f"logits {logits} != {vec['logit'][e*3:e*3+3]}")
-    if codes != vec["q"][e * 16:e * 16 + 16]:
-        errs.append(f"codes {codes} != {vec['q'][e*16:e*16+16]}")
-    if npush != N_SAMPLES:
-        errs.append(f"npush {npush} != {N_SAMPLES}")
-    return dict(ok=not errs, errs=errs, cls=cls, lat=lat, dropped=st >> 16, t_push=t_push)
+    if r["cls"] != cls:
+        errs.append(f"class {r['cls']} != {cls}")
+    if r["logits"] != list(logits):
+        errs.append(f"logits {r['logits']} != {list(logits)}")
+    if r["codes"] != list(codes):
+        errs.append(f"codes {r['codes']} != {list(codes)}")
+    if r["npush"] != N_SAMPLES:
+        errs.append(f"npush {r['npush']} != {N_SAMPLES}")
+    return errs
+
+
+def run_epoch(b: Board, vec, e, timeout=30.0):
+    words = vec["raw"][e * N_SAMPLES:(e + 1) * N_SAMPLES]
+    r = run_words(b, words, timeout)
+    errs = compare(r, vec["cls"][e], vec["logit"][e * 3:e * 3 + 3], vec["q"][e * 16:e * 16 + 16])
+    r.update(ok=not errs, errs=errs)
+    return r
 
 
 # ---------------------------------------------------------------- selftest fake board
 class FakeSerial:
     """Implements the PS app protocol and a pain_axi stand-in that returns the golden result for
-    whichever epoch's samples were pushed (identified from the first sample). Tests host logic only."""
-    def __init__(self, vec):
+    whichever epoch's samples were pushed (identified from the first sample). Tests host logic only.
+
+    responder: optional callable(samples) -> (cls, logits[3], codes[16]) for vector sets other than
+    sim/*.mem (used by hil_fullset.py and hil_live.py); vec is then unused."""
+    def __init__(self, vec=None, responder=None):
         self.vec, self.rx, self.tx = vec, bytearray(), bytearray()
         self.samples, self.done, self.lat = [], False, 0
+        self.responder, self._resp = responder, None
 
     def reset_input_buffer(self):
         self.tx.clear()
@@ -140,6 +166,8 @@ class FakeSerial:
         raise RuntimeError("fake: epoch not recognised")
 
     def _regs(self, r):
+        if self.responder is not None:
+            return self._regs_responder(r)
         e = self._epoch() if self.samples else 0
         v = self.vec
         if r == R_ID: return ID_VALUE
@@ -155,6 +183,24 @@ class FakeSerial:
         if r == R_NPUSH: return len(self.samples)
         return 0
 
+    def _regs_responder(self, r):
+        if r == R_ID: return ID_VALUE
+        if r == R_STATUS: return 2 if self.done else 0
+        if r == R_LATENCY: return 2305000
+        if r == R_NPUSH: return len(self.samples)
+        if r in (R_CLASS,) or R_LOGIT <= r < R_LOGIT + 6 or R_CODES <= r < R_CODES + 4:
+            if self._resp is None:
+                self._resp = self.responder(self.samples)
+            cls, logits, codes = self._resp
+            if r == R_CLASS: return cls
+            if R_LOGIT <= r < R_LOGIT + 6:
+                k, hi = divmod(r - R_LOGIT, 2)
+                x = logits[k] & ((1 << 40) - 1)
+                return (x >> 32) if hi else (x & 0xFFFFFFFF)
+            k = r - R_CODES
+            return int.from_bytes(bytes(codes[4 * k:4 * k + 4]), "little")
+        return 0
+
     def _parse(self):
         b = self.rx
         while b:
@@ -165,7 +211,7 @@ class FakeSerial:
                 if len(b) < 6: return
                 reg = b[1]
                 if reg == R_CTRL and b[2] & 1:
-                    self.samples, self.done = [], False
+                    self.samples, self.done, self._resp = [], False, None
                 del b[:6]
             elif c == ord("R"):
                 if len(b) < 2: return
