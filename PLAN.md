@@ -32,7 +32,7 @@ a submittable project on its own.
 | Q3 | Which CHCi amplifier; does it stream (LSL / SDK / TCP)? | **Pending:** user will check in the lab | Decides Phase 4 option 1 vs 2/3 |
 | Q4 | Ethics approval for recording? | **Already approved** | Live recording in Phase 4 is allowed (still via the certified lab amplifier, not a custom AFE) |
 | Q5 | Deadline and grading | Not announced; any day up to 2026-11-28. Graded on **demo, report, end-sem presentation** | Demo quality matters as much as results: plan a polished live/replay demo |
-| Q6 | Raw EEG (`data_cache/`) | User will obtain it | Unblocks full-set HIL and Phase 5 |
+| Q6 | Raw EEG (`data_cache/`) | **Downloaded 2026-11-19** (678 subjects, verified) | Unblocks full-set HIL and Phase 5 |
 
 ## 2. Schedule
 
@@ -40,14 +40,14 @@ Phases run in order (Phase 3 in parallel). Each step lists acceptance criteria. 
 they are met and committed.
 
 ### Phase 0: Setup (budget ≤ 1 day)
-- [ ] Answer Q1–Q5.
+- [x] Answer Q1–Q5 (Q3, the lab amplifier, is still pending; see §1).
 - [x] Vivado available (Q1). Digilent board files for Zybo Z7-10 installed.
-- [ ] Get a fast simulator: Icarus (`iverilog`, e.g. via OSS CAD Suite for Windows) and,
+- [x] (iverilog and verilator installed on Ubuntu) Get a fast simulator: Icarus (`iverilog`, e.g. via OSS CAD Suite for Windows) and,
       if possible, **Verilator** (≈100× faster than Icarus here).
-- [ ] Start downloading the validation subjects' `rerefer` derivatives into
+- [x] (done 2026-11-19: all 678 subjects, 19 GB) Start downloading the validation subjects' `rerefer` derivatives into
       `data_cache/` **in the background** (`scripts/preprocessing/download_dataset.py`).
       This is not a blocker for T0. It is needed only for full-set HIL and T2.
-- [ ] Start the literature review in parallel (Phase 3). It is independent of the RTL.
+- [x] Start the literature review in parallel (Phase 3). It is independent of the RTL.
 
 **Accept:** `bash sim/run_sim.sh unit` passes locally; Vivado opens; download running.
 
@@ -85,7 +85,7 @@ PC (python hil_host.py) ─USB-UART─▶ PS (Vitis bare-metal) ─AXI-Lite─�
   - result class, 3 logits, 16 codes
   - free-running cycle counter (to measure latency on silicon)
 - [x] Block design: Zynq PS7 + `pain_axi`, PL clock from FCLK (50 or 25 MHz).
-- [~] Vitis app (done as BSP-free bare-metal `ps_app/`; written, **not compiled**: needs `sudo apt install gcc-arm-none-eabi`): receive samples from UART, write them to PL, return results.
+- [~] Vitis app (done as BSP-free bare-metal `ps_app/`; written, **not compiled**; `gcc-arm-none-eabi` and `make` installed 2026-11-19, so it can now be built): receive samples from UART, write them to PL, return results.
 - [x] `scripts/hardware/hil_host.py` (selftest against a fake PS passes; not run on hardware): sends `sim/ep_raw.mem` epochs, compares against
       `sim/exp_cls.mem` / `exp_logit.mem` / `exp_q.mem`, prints PASS/FAIL per epoch.
 - Bandwidth check: 3 ch × 3 B × 1 kHz ≈ 9 kB/s real time. UART at 921600 baud ≈ 92 kB/s,
@@ -276,3 +276,4 @@ Update this as phases complete (date, what was done, evidence/commit).
 - 2026-11-17: Route F written: `RTL/pain_demo_top.v` (3 committed epochs, one per class, in BRAM; MMCM 125->50 MHz; btn start, sw epoch/pace, LEDs class + golden-match). Icarus: all three classes correct with match LED lit, paced mode passes, corrupted-expectation negative test leaves match LED dark. `release/pain_demo.bit` built: 5,532 LUT / 46.5 BRAM36, WNS +7.007 ns, DRC clean. Not yet on hardware.
 - 2026-11-19: `data_cache/` downloaded (678 subjects, 9 datasets, 19 GB, all verified by `download_dataset.py`; run with `.venv/bin/python`, a venv with scipy added because system pip is locked). The first Zybo was dead (no USB enumeration on the laptop); replacement due 2026-11-20, so nothing is tested on hardware yet.
 - 2026-11-19: Phase 3 draft 3: Vijayakumar 2017 (N=25, leave-one-subject-out, BCA), Misra 2017 (48 data points, non-subject-disjoint LOO, best-of-grid) and Mari 2023 upgraded to full text; Cao ECG resource table corrected (28 BRAM, not 0). Still abstract-only (paywalled): Huang 2013, Schulz 2012, Zhuang 2026, cold-pressor protocols. Details in §7 of the review.
+- 2026-11-19: user installed `gcc-arm-none-eabi` + `make`. Overnight unattended work (items 1–6, no board) handed to a new session via `docs/NEXT_SESSION.md`; Phase 5 deliberately not started (T2 gating).
