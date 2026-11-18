@@ -1,11 +1,11 @@
 # Literature review: EEG pain decoding and EEG classifiers in hardware
 
-Draft 2, 2026-11-16. Phase 3 of [PLAN.md](../PLAN.md). BibTeX entries are in
+Draft 3, 2026-11-19 (draft 2: 2026-11-16). Phase 3 of [PLAN.md](../PLAN.md). BibTeX entries are in
 [references.bib](references.bib).
 
 **How each number was checked.** Every row carries a *verification level*:
 
-- **FT**: read from the full text (local PDF in `papers/`).
+- **FT**: read from the full text (local PDF in `papers/`, or the open PMC / Europe PMC full text fetched 2026-11-19).
 - **AB**: read from the published abstract via the Europe PMC record.
 - **SEC**: taken from a review or secondary source, not yet checked against the
   original.
@@ -61,9 +61,9 @@ trials come from the same people. "Cross" means test subjects were never seen in
 |---|---|---|---|---|---|---|
 | Huang et al. 2013, *NeuroImage* 81:283 | Laser (LEP) | n/r in abstract | 2 (low/high) + continuous 0–10 | Within **and** cross-individual | **86.3% within, 80.3% cross** (binary, Naïve Bayes on single-trial LEP features; SD ≈ 8.4–8.5%) | AB |
 | Schulz et al. 2012, *Cereb Cortex* 22:1118 | Repeated identical painful (laser) stimuli | 23 (SEC: secondary listing; 60 laser stimuli each) | 2 (pain sensitivity) | Cross (trained on a group, predicting another individual) | **83%**; driven by ~8 Hz and ~80 Hz gamma responses | AB |
-| Vijayakumar et al. 2017, *IEEE TBME* 64:2988 | Tonic thermal | n/r in abstract | up to 10 (pain score 1–10) | "Independent test subject" (wavelet features of EEG independent components) | **89.45%** mean; gamma band most important | AB |
-| Misra et al. 2017, *J Neurophysiol* 117:786 | 4 s low/high pain stimulus, high-density EEG | n/r in abstract | 2 | Leave-one-out CV (unit left out not stated in abstract) | **89.58%**; features: medial-prefrontal theta and gamma, contralateral sensorimotor low beta | AB |
-| Mari et al. 2023, *Sci Rep* 13:242 | Painful stimulation (healthy) | 25 + 15 | 2 (high/low) | CV, then **external validation** on new people | **73.18% CV → 68.32% external → 60.42%** with new stimulation parameters | AB |
+| Vijayakumar et al. 2017, *IEEE TBME* 64:2988 | Tonic thermal | **25** | up to 10 (pain score 1–10) | **Cross (leave-one-subject-out)**: trained on 24, tested on the 25th; wavelet features of EEG independent components | **89.45 ± 1.05% balanced accuracy (BCA) for 10-way** (chance 10%); 95.33 ± 0.6% for 2-way. Same paper reports MCC = 0.466 for the inter-subject case. Gamma band most important. Metric is *balanced* accuracy over a non-uniform score distribution | FT (PMC5718188) |
+| Misra et al. 2017, *J Neurophysiol* 117:786 | 4 s thermal (forearm), low vs high pain, high-density EEG | 30 recruited; **48 data points** (the paper's error rate 0.1042 = 5/48), i.e. one ERSP feature vector per condition per subject, about 24 subjects if all contributed (our inference, N analysed not stated in the text read) | 2 | **Within-subject mixture, not subject-disjoint**: leave-one-out over data points, so the left-out subject's other-condition point stays in training. The reported 89.58% is the **maximum over a grid search of the SVM's C and γ** using that same LOO error (linear SVM: 81.25%) | **89.58%** (RBF SVM, 3 features: medial-prefrontal theta and gamma, contralateral sensorimotor low beta). Optimistic on two counts: best-of-grid, and non-disjoint LOO | FT (PMC5310233) |
+| Mari et al. 2023, *Sci Rep* 13:242 | Pneumatic pressure on the fingernail bed (healthy) | 25 (study 1: train + CV) + 15 (study 2: different participants, one overlap) | 2 (high/low) | CV, then **external validation** on new people; set two used new stimulation parameters | Best model (random forest): **73.18% CV → 68.32% external 1 → 60.42% external 2** | FT (PMC9816165) |
 | Mari et al. 2026, *J Pain* (106416) | Pneumatic pressure, 10 levels | 40 dev + 51 cross + 25 within | continuous + 2 | Internal, cross-subject external, temporal external | Binary **64% internal → 58% external**. Regression **did not beat a dummy mean predictor** | AB |
 | Afrasiabi et al. 2020, *Physiol Meas* 41(11) | Cold pressor | 32 | 5 | n/r in abstract | 85.6% (EEG synchronization features, dynamic ensemble selection) | AB |
 | Alenizi, Nezam et al. 2026, *Cogn Neurodyn* 20:141 | Cold pressor (until intolerable) | 44 | 5 | n/r in abstract | 88.5% (band-wise GNN) | AB |
@@ -107,7 +107,7 @@ explicitly, rather than implying they are wrong.
 |---|---|---|---|---|---|
 | Rizal et al. 2022, *Electronics* 11:3026 | Epilepsy (normal / inter-ictal / ictal), Hjorth + KNN | Zynq **XC7Z030** (PS UART → PL via GPIO), 100 MHz, 32-bit fixed point | LUT < 10%; result in **0.015 s** | 90.74%, Bonn dataset (3 classes) | FT |
 | Chen et al. 2018, ISLPED (CLINK) | Neurofeedback band filtering by compact LSTM | Zynq-7030 (128 ch), Virtex VU9P, 15 nm ASIC | **0.8 W** on Zynq-7030; 84% fewer operations than conventional filtering; 272.8 pJ/inference (ASIC) | n/a (filter approximation) | FT |
-| Cao et al. (FPGA ECG, Inception-ResNeXt + CWT) | ECG arrhythmia, 5-class MIT-BIH | Artix-7 XC7A35T (from their comparison table) | **200 mW dynamic**, 0.0767 mJ/inference, 0 BRAM | 99.5% | FT (abstract and table; the table layout is garbled in extraction, so re-check resource numbers) |
+| Cao et al. (FPGA ECG, Inception-ResNeXt + CWT; manuscript, venue not stated in the PDF) | ECG arrhythmia, 5-class MIT-BIH | Artix-7 **XC7A35T** (Arty A7-35), measured | Their Table I, w/ throughput balancing: **11,364 LUT / 21,118 FF / 28 BRAM / 0 DSP**; latency **0.350 ms**; power 1.02 W whole board (*) / 0.219 W; energy per inference 0.357 mJ (*) / **0.0767 mJ**; text: 200 mW dynamic. (*) = measured on the whole dev board, per the paper's footnote. Without balancing: 8,414 LUT, 1.78 ms | 99.5% (MIT-BIH 5-class; split not checked) | FT (Table I read with `pdftotext`) |
 | Verma et al. 2010, *IEEE JSSC* 45:804 | Seizure-detection front end + feature extraction SoC | 1 V SoC, 1 channel per chip (up to 18 worn) | **9 µJ per feature vector** at 0.5 Hz; local processing lowers system power **14×** | classifier off-chip | AB |
 | Chowdhury et al. 2022, *IEEE TBME* 69:314 | Depth of anaesthesia (mouse EEG), 2 features + logistic regression | FPGA | n/r in abstract | 94% per 1 s epoch, 16 mice | AB |
 | Gonzalez et al. 2020, *IEEE Access* 8:140896 (BioCNN) | EEG emotion (Emotiv Epoc+; DEAP, DREAMER, 5 in-house) | Spartan-6 (Digilent Atlys) | **11 GOps/W, 1.65 GOps, < 1 ms** | "competitive" (no % in abstract), subject-specific training | AB |
@@ -148,20 +148,17 @@ Notes for the comparison:
 
 ## 7. Remaining gaps (need full text: institutional access or the library)
 
-Phase 3 is complete enough for the report. These items could not be fetched from this
-machine (several publisher hosts fail DNS here). Fill them from the PDFs if available:
+Phase 3 is complete enough for the report. Updated 2026-11-19, when PMC and Europe PMC were reachable from this machine; the remaining items are paywalled (OUP and Elsevier return 403).
 
-- [ ] Subject counts for Huang 2013, Vijayakumar 2017 and Misra 2017. Confirm Schulz 2012
-      N = 23 from the original.
-- [ ] Validation unit for Misra 2017 (leave-one-trial vs leave-one-subject) and the cold-pressor
-      studies, so that the "protocol" column is exact.
-- [ ] Zhuang 2026 full text: does it report any held-out prediction score? If yes, add it to
-      the comparison table as the closest same-data result.
-- [ ] Cao et al. ECG: venue/year and a clean read of their resource table.
+- [x] Vijayakumar 2017: N = 25, leave-one-subject-out (FT).
+- [x] Misra 2017: 30 recruited, 48 data points, LOO over data points (not subject-disjoint), accuracy is best-of-grid (FT).
+- [x] Mari 2023: stimulus and sample sizes (FT).
+- [x] Cao et al. ECG: resource table read cleanly. **Corrects draft 2: BRAM is 28, not 0.** Venue and year still not stated in the PDF (the file metadata is an unrelated journal template); `references.bib` keeps the "venue to confirm" flag. An arXiv and Europe PMC title search found nothing.
+- [ ] Subject count for Huang 2013 (abstract does not state it), and confirm Schulz 2012 N = 23 from the original. Both need the paywalled full text.
+- [ ] Validation unit for the cold-pressor studies (Afrasiabi 2020, Alenizi/Nezam 2026), so that the "protocol" column is exact.
+- [ ] Zhuang 2026 full text (Elsevier 403). The abstract was re-read on 2026-11-19: it reports no held-out prediction score; the full text could still contain one.
 - [x] Fill the "This work" row after Phase 1.
 
-Network note: on 2026-11-16, Europe PMC REST
-(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?...&resultType=core`) and the
-Semantic Scholar Graph API (`https://api.semanticscholar.org/graph/v1/paper/DOI:<doi>`)
-worked from this machine. ncbi.nlm.nih.gov, openneuro.org, doaj.org, dspace.mit.edu and
-frontiersin.org did not resolve.
+Note: `papers/2026.02.23.707488v1.full.pdf`, which PLAN.md guessed was the dataset paper, is an unrelated bioRxiv preprint (an implantable neural-interrogation device, Darie et al. 2026). The dataset reference is Zhao et al. 2025 (*Sci Data*), cited from its abstract only.
+
+Network note: on 2026-11-19, Europe PMC REST (search and `fullTextXML` for open-access papers), `pmc.ncbi.nlm.nih.gov` HTML and the E-utilities worked from this machine. Semantic Scholar rate-limited (429). academic.oup.com and sciencedirect.com returned 403. On 2026-11-16, ncbi.nlm.nih.gov, openneuro.org, doaj.org, dspace.mit.edu and frontiersin.org did not resolve, so the network here varies between sessions.
