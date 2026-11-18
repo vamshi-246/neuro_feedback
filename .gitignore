@@ -24,3 +24,4 @@ sim/netlist/
 RTL/clockInfo.txt
 build/
 .venv/
+ps_app/*.elf
