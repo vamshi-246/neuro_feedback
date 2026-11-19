@@ -26,18 +26,19 @@ an FPGA (Xilinx Zynq-7010, `xc7z010clg400-1`, Digilent Zybo Z7-10) and asks two 
    measured in software is the accuracy of the chip?
 
 The answers are: 0.4384 dataset-macro balanced accuracy on 136 unseen subjects, against
-0.3333 chance [`outputs/deploy/rtl_golden_validation.json`]; and yes, through a bit-exact
-chain from float software to integer golden model to RTL to netlist (§6), with silicon results
-pending (§8).
+0.3333 chance [`outputs/deploy/rtl_golden_validation.json`]; and yes. Float software and the
+integer golden model agree on the class of every validation trial (identical accuracy), and the
+golden model, RTL and netlist agree bit for bit (§6). Silicon results are pending (§8).
 
 **Contributions** (each phrased as far as the literature review supports, §2):
 - To our knowledge, the first held-out-subject classification benchmark on the 678-participant
   laser-evoked EEG dataset of Zhao et al. 2025 [`docs/literature_review.md` §2].
 - To our knowledge, the first FPGA/ASIC implementation of EEG-based pain-intensity
   classification; we found none [`docs/literature_review.md` §1, §4].
-- A **bit-exact equivalence chain** (float → integer golden → RTL → post-implementation
-  netlist), verified on all 5,722 validation trials at the golden level and on every committed
-  test epoch at the RTL and netlist levels.
+- A **verified equivalence chain**: float → integer golden is **class-exact** on all 5,722
+  validation trials (identical accuracy; 99.80% of 8-bit codes identical, the rest off by one).
+  Golden → RTL → post-synthesis and post-implementation netlists is **bit-exact** on every
+  committed test epoch.
 - A quantizer with **no log, divide or square-root unit** (threshold search `A·2^40 ≥ C_k·B`,
   one exact integer square root), and **zero-phase `filtfilt` in hardware** that matches scipy's
   `sosfiltfilt` including its edge handling [`RTL_REPORT.md` §4].
@@ -102,9 +103,12 @@ Labels: Low (rating < 4), Moderate (4 to < 7), High (≥ 7), from the lab's rati
 
 ### 3.2 Split
 One locked subject split, drawn per dataset (60/20/20 of each dataset's subjects; seed 20260725,
-`train_lstm.subject_split`). No subject appears in two splits. All model selection (feature pool
-size, hyperparameters, quantizer bounds) used training subjects only, with subject-grouped CV.
-The test split has never been scored [`RESULTS.md` header; `winning_config.py` docstring].
+`train_lstm.subject_split` defaults). The split was reproduced exactly from the committed subject
+list [`scripts/hardware/val_split.py`; field-for-field match in
+`outputs/deploy/rtl_golden_validation_ubuntu.json`]. No subject appears in two splits. All model
+selection (feature pool size, hyperparameters, quantizer bounds) used training subjects only,
+with subject-grouped CV. The test split has never been scored [`RESULTS.md` header;
+`winning_config.py` docstring].
 Validation: **136 subjects, 5,722 trials** [`outputs/deploy/rtl_golden_validation.json`].
 
 ### 3.3 Metric
