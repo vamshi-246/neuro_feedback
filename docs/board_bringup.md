@@ -1,6 +1,10 @@
 # Board bring-up runbook (Zybo Z7-10, Route P)
 
-Built and simulated without the board; **nothing below has run on hardware yet.**
+**Route P ran on the replacement Zybo Z7-10 on 2026-11-20**: 10/10 committed epochs bit-exact, the full validation
+set 5,722/5,722 bit-exact (dataset-macro 0.4395 on the board window), live 1 kHz replay 10/10. Logs in
+`reports/board/`, summary in `outputs/hil_fullset/hil_fullset_board.json`. UART was `/dev/ttyUSB1`; `/dev/ttyUSB*` are
+already `crw-rw-rw-` and the user is in `dialout`. Route F (below) is built and simulated but has not been run on
+the board.
 
 Artifacts (committed in `release/`): `pain_z7.bit`, `pain_z7.xsa`, `ps7_init.tcl`.
 Rebuild: `vivado -mode batch -source vivado/build_bd.tcl` (about 5 min; reports go to `reports/bd/`).

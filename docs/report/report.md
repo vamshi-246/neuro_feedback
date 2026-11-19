@@ -1,8 +1,8 @@
 # A bit-exact FPGA classifier for cross-subject EEG pain intensity
 
-*Report draft 1, 2026-11-19. Markdown on purpose: the final format is decided later. Every number
-carries its repo source in brackets; nothing is quoted from memory. Placeholders marked
-`TODO(board)` are filled once the replacement Zybo Z7-10 is running.*
+*Report draft 2, 2026-11-20 (on-board results added). Markdown on purpose: the final format is
+decided later. Every number carries its repo source in brackets; nothing is quoted from memory.
+Remaining `TODO(board)` items: on-board power measurement and the demo video.*
 
 ---
 
@@ -28,7 +28,8 @@ an FPGA (Xilinx Zynq-7010, `xc7z010clg400-1`, Digilent Zybo Z7-10) and asks two 
 The answers are: 0.4384 dataset-macro balanced accuracy on 136 unseen subjects, against
 0.3333 chance [`outputs/deploy/rtl_golden_validation.json`]; and yes. Float software and the
 integer golden model agree on the class of every validation trial (identical accuracy), and the
-golden model, RTL and netlist agree bit for bit (§6). Silicon results are pending (§8).
+golden model, RTL, netlist and **silicon** agree bit for bit: all 5,722 validation trials were
+streamed through the Zybo Z7-10 with zero mismatches (§6, §8).
 
 **Contributions** (each phrased as far as the literature review supports, §2):
 - To our knowledge, the first held-out-subject classification benchmark on the 678-participant
@@ -38,7 +39,8 @@ golden model, RTL and netlist agree bit for bit (§6). Silicon results are pendi
 - A **verified equivalence chain**: float → integer golden is **class-exact** on all 5,722
   validation trials (identical accuracy; 99.80% of 8-bit codes identical, the rest off by one).
   Golden → RTL → post-synthesis and post-implementation netlists is **bit-exact** on every
-  committed test epoch.
+  committed test epoch, and golden → **silicon** is bit-exact on **all 5,722 validation trials**
+  (class, 3 logits, 16 codes per trial).
 - A quantizer with **no log, divide or square-root unit** (threshold search `A·2^40 ≥ C_k·B`,
   one exact integer square root), and **zero-phase `filtfilt` in hardware** that matches scipy's
   `sosfiltfilt` including its edge handling [`RTL_REPORT.md` §4].
@@ -221,8 +223,9 @@ Design decisions [`RTL_REPORT.md` §4–5]:
 | Post-synthesis netlist (xsim) | 16 A, 16 B, codes, logits, class, trigger drop | 10 epochs | **10/10 exact, A and B included**; latency 2,305,032–2,305,544 cycles, equal to post-implementation epoch for epoch | `reports/POST_SYNTH_SIM.md` |
 | Full-set HIL host, fake board | class, logits, codes per trial; accuracy | 5,722 trials | 5,722/5,722 (host logic only); board-window macro 0.4395, native 0.4384 | `outputs/hil_fullset/hil_fullset_selftest.json` |
 | Route F demo (Icarus) | class LEDs, match LED, negative test | 3 epochs + paced mode | pass; corrupted expectation leaves match LED dark | `docs/board_bringup.md` |
-| **Silicon (HIL), 10 committed epochs** | class, logits, codes | 10 epochs | `TODO(board)` | `hil_host.py` |
-| **Silicon (HIL), full validation set** | class, logits, codes, accuracy | 5,722 trials | `TODO(board)` | `hil_fullset.py` |
+| **Silicon (HIL), 10 committed epochs** | class, logits, codes, sample count | 10 epochs | **10/10 bit-exact**; on-chip latency equal to simulation epoch for epoch | `reports/board/hil_host_10epochs.log` |
+| **Silicon (HIL), full validation set** | class, 3 logits, 16 codes per trial; accuracy | **5,722 trials, 136 subjects** | **5,722/5,722 bit-exact**, 0 mismatches (two complete runs) | `outputs/hil_fullset/hil_fullset_board.json` |
+| **Silicon, live-paced 1 kHz replay** | same, at real-time pacing | 10 random trials | 10/10 bit-exact, 999.9 samples/s | `reports/board/hil_live_10trials.log` |
 
 The golden model is the contract: the RTL has to match it bit for bit, and the golden model is
 validated separately against float software.
@@ -257,19 +260,35 @@ estimates that include static power. The on-board power measurement is `TODO(boa
 
 ## 8. On-board results
 
-`TODO(board)`: the replacement Zybo Z7-10 arrives 2026-11-20; the first board did not enumerate on
-USB. Planned measurements, all scripted [`docs/board_bringup.md`]:
-- `TODO(board)` 10/10 committed epochs bit-exact through PS → AXI → PL (`hil_host.py`).
-- `TODO(board)` on-silicon latency from the cycle counter (simulation: 2,305,017–2,305,544
-  cycles).
-- `TODO(board)` full validation set on silicon (`hil_fullset.py run`): bit-exact trial count and
-  dataset-macro balanced accuracy. Expected to equal the golden model on every trial. Note: the
-  bitstream keeps 1,000 pre-trigger samples, so for ds005286 and ds005291 (onset at 1.1 s) the
-  host pads the last 100 samples of the 3 s window (543 trials; see `hil_fullset.py`). Expected
-  board-window accuracy **0.4395** (6 trials change class against the native epoch); native-epoch
-  0.4384 [`outputs/hil_fullset/hil_fullset_selftest.json`].
-- `TODO(board)` live-paced replay at 1 kHz (`hil_live.py`) and demo video; Route F LED demo as
-  fallback.
+Setup: Digilent Zybo Z7-10 (replacement board; the first did not enumerate on USB), programmed over
+JTAG with `scripts/hardware/load_board.sh` (`release/pain_z7.bit`, `ps7_init.tcl`,
+`release/pain_ps.elf`). The PC talks to the bare-metal PS app over the on-board USB-UART at 921600
+baud; the PS writes samples into `pain_axi` over AXI-Lite. Route P worked first time, so the Route F
+fallback was not needed [`docs/board_bringup.md`].
+
+| Measurement | Result | Source |
+|---|---|---|
+| 10 committed test epochs (8 real, stress, all-zero) | **10/10 bit-exact** (class, 3 logits, 16 codes, 3,000 samples counted) | `reports/board/hil_host_10epochs.log` |
+| On-silicon processing latency (cycle counter) | 2,305,032–2,305,544 cycles on the 10 epochs, **identical to simulation epoch for epoch**; 2,304,948–2,305,544 cycles over the full set; **46.1 ms** at 50 MHz | same; `hil_fullset_board.json` |
+| **Full validation set on silicon** | **5,722/5,722 trials bit-exact**, 136 unseen subjects, 0 mismatches; repeated in a second complete run, also 0 mismatches | `outputs/hil_fullset/hil_fullset_board.json`; `reports/board/hil_fullset_run*.log` |
+| Dataset-macro balanced accuracy, measured on the board | **0.4395** (the board window), equal to its golden expectation 0.4395206820791302 | `hil_fullset_board.json` |
+| Same model on native epochs (golden = float class) | 0.4384 | `hil_fullset_board.json`, `rtl_golden_validation.json` |
+| Live-paced replay at 1 kHz | 10 random held-out trials, 10/10 bit-exact, pacing 999.9 samples/s | `reports/board/hil_live_10trials.log` |
+
+**Why the board reports 0.4395 rather than 0.4384.** The bitstream keeps 1,000 samples before the
+trigger. ds005286 and ds005291 put the stimulus 1.1 s into a 3.0 s epoch, so for their 543
+validation trials the last 100 samples of the board's window are padded (last sample held). 6 of
+those trials change class against the native epoch. The board matched its golden expectation on
+every one of the 5,722 trials, so the difference is entirely in the input window, not the hardware.
+0.4384 stays the model's headline accuracy; 0.4395 is what this board measured on this replay.
+
+**Host-side timing.** One trial takes about 0.64 s end to end, so the full set takes 61 min: about
+0.36 s to push 33 kB over the UART, plus USB round-trips for about 16 register reads. In the live
+demo, the result appears about 277 ms after the last sample. The core needs 46 ms of that; the rest
+is USB-serial latency on the host side.
+
+`TODO(board)`: demo video; on-board power measurement (needs a USB power meter or a shunt; the
+vectorless estimates in §7 stand until then).
 
 ## 9. Comparison
 
@@ -325,7 +344,9 @@ classes, which is why the number is lower and why it's the honest one [review §
    0.4384 stays the headline: it is the model's accuracy on the native epochs.
 6. **Netlist timing simulation.** The netlist simulations are functional; `post_impl.sdf` is
    generated but not simulated [`reports/POST_SYNTH_SIM.md`].
-7. **Silicon.** `TODO(board)`: no measurement on hardware yet.
+7. **Silicon power not measured.** Power figures are Vivado vectorless estimates; on-board
+   measurement is `TODO(board)`. Live EEG through the board (lab amplifier → PC → UART) is not yet
+   done; all silicon results so far replay public recordings.
 
 ## 11. Future work
 

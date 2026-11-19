@@ -85,8 +85,8 @@ PC (python hil_host.py) ─USB-UART─▶ PS (Vitis bare-metal) ─AXI-Lite─�
   - result class, 3 logits, 16 codes
   - free-running cycle counter (to measure latency on silicon)
 - [x] Block design: Zynq PS7 + `pain_axi`, PL clock from FCLK (50 or 25 MHz).
-- [x] Vitis app (done as BSP-free bare-metal `ps_app/`; compiled 2026-11-19, `release/pain_ps.elf`, 1,428 B; not yet run on hardware): receive samples from UART, write them to PL, return results.
-- [x] `scripts/hardware/hil_host.py` (selftest against a fake PS passes; not run on hardware): sends `sim/ep_raw.mem` epochs, compares against
+- [x] Vitis app (done as BSP-free bare-metal `ps_app/`; compiled 2026-11-19, `release/pain_ps.elf`, 1,428 B; runs on the board, 2026-11-20): receive samples from UART, write them to PL, return results.
+- [x] `scripts/hardware/hil_host.py` (**10/10 bit-exact on the board, 2026-11-20**): sends `sim/ep_raw.mem` epochs, compares against
       `sim/exp_cls.mem` / `exp_logit.mem` / `exp_q.mem`, prints PASS/FAIL per epoch.
 - Bandwidth check: 3 ch × 3 B × 1 kHz ≈ 9 kB/s real time. UART at 921600 baud ≈ 92 kB/s,
   so replay runs **faster than real time** (the core only counts `s_valid` pulses, not
@@ -171,7 +171,7 @@ Pick the first option that applies:
 3. **Public data live-paced replay** (always possible): stream held-out trials at real
    1 kHz and show live classification on screen and LEDs.
 
-Optional, if `data_cache/` finished downloading: **full validation-set HIL**. Stream
+- [x] (2026-11-20: 5,722/5,722 bit-exact on silicon, board-window 0.4395; live-paced replay 10/10; demo video still to record) Optional, if `data_cache/` finished downloading: **full validation-set HIL**. Stream
 all 5,722 trials. At about 0.3 s each that's about 30 min. Report on-silicon
 dataset-macro balanced accuracy. It should equal the golden **0.4384**. This turns
 "bit-exact on 10 epochs" into "bit-exact on the entire validation set, on silicon",
@@ -285,3 +285,4 @@ Update this as phases complete (date, what was done, evidence/commit).
   - Item 5, **done**. `make -C ps_app` needed `-lgcc` (`__aeabi_uidiv` for the baud divisor); `-Wall -Wextra` clean; 1,428 B text vs 192 KB OCM; ARM-to-Thumb `blx` checked. `release/pain_ps.elf` committed; `load_board.sh` falls back to it and creates `build/`. UART protocol unchanged; `hil_host.py --selftest` 10/10. Commit 4d38e06.
   - Item 6, **done (draft 1)**. `docs/report/report.md`: all sections of the Phase 6 outline, each number with its repo source, `TODO(board)` for silicon. Commit 7d24e66, updated in the log commit.
   - Nothing blocked. Still waiting for the board (replacement due 2026-11-20): programming, `hil_host.py` 10/10, on-silicon latency, `hil_fullset.py run`, `hil_live.py` demo video. Doc inconsistency noticed but not edited: `FPGA_DEPLOYMENT.md` says "132 unseen subjects"; the JSON and this run say 136.
+- 2026-11-20: **board day, Route P works on silicon.** Replacement Zybo Z7-10 enumerates (FT2232H, `/dev/ttyUSB0/1`); `load_board.sh` programmed bitstream + PS init + `release/pain_ps.elf` first time. `hil_host.py`: **10/10 epochs bit-exact**, on-chip latency 2,305,032-2,305,544 cycles, identical to simulation epoch for epoch (46.1 ms @ 50 MHz). `hil_fullset.py run`: **5,722/5,722 trials bit-exact, 136 subjects, 0 mismatches**, twice (the first run's summary crashed on an import bug that only the board path hit; fixed, rerun), board dataset-macro **0.4395206820791302** = golden board-window expectation; native-epoch 0.4384 unchanged (difference = 543 padded onset-1100 trials, 6 class changes). `hil_live.py`: 10 trials at 999.9 samples/s, 10/10 bit-exact. T0 accept met (Phase 2 P: 10/10 + measured latency). Phase 4: stated hardware accuracy done; **demo video not yet recorded** (needs the user). Not measured: on-board power. Evidence: `reports/board/`, `outputs/hil_fullset/hil_fullset_board.json`.
