@@ -9,7 +9,7 @@ must be dropped, then class, 3 logits, 16 codes and 16 (A, B) pairs against the 
 
 | Netlist | Epochs | Class | Logits (3) | Codes (16) | Stray trigger dropped | A (16) | B (16) | Latency (cycles) |
 |---|---|---|---|---|---|---|---|---|
-| Post-synthesis | **5 only** | exact | exact | exact | yes | exact | exact | 2,305,032 |
+| Post-synthesis | 0-9 | exact, 10/10 | exact, 10/10 | exact, 10/10 | yes, 10/10 | exact, 10/10 | exact, 10/10 | 2,305,032 - 2,305,544 |
 | Post-implementation (routed) | 0-9 | exact, 10/10 | exact, 10/10 | exact, 10/10 | yes, 10/10 | exact, 10/10 | complement, see below | 2,305,032 - 2,305,544 |
 
 **B probe in the routed netlist (explained, netlist inspected).** The testbench reads (A, B) from
@@ -24,7 +24,14 @@ mismatches in all 10 epochs (checked by script over `sim_logs/`), and the codes 
 The testbench prints FAIL because it compares B literally. A polarity-aware re-run was not done, and the
 consumer-side compensation was not inspected line by line; the exact-code result is the evidence for it.
 
-**Not covered:** post-synthesis epochs 0-4 and 6-9 (an earlier 10-process run shared one `xsim.dir`, so all ten
-processes simulated epoch 5 only; fixed in `run_netlist_sim.sh`); SDF timing simulation (`post_impl.sdf` is
+**Post-synthesis, all 10 epochs (2026-11-19).** `bash sim/run_netlist_sim.sh synth 10` with the fixed script (one
+`xsim.dir` copy per epoch), 10 parallel processes, 174 min wall on 12 cores. Every epoch prints `0 mismatches` and
+PASS; the testbench's mismatch count covers the 16 A, 16 B, 16 codes, 3 logits, class and the stray-trigger drop.
+Classes 2 1 2 0 2 1 2 0 2 0, equal to `sim/exp_cls.mem`; latencies equal the post-implementation run epoch for epoch.
+B is exact here, which confirms that the B complement seen in the routed netlist is introduced after synthesis
+(opt/place), as the LUT INIT comparison above shows. Logs: `sim_logs/postsynth_top_ep0.log` ... `ep9.log` (the
+earlier `postsynth_epoch5.log` is kept as it was).
+
+**Not covered:** SDF timing simulation (`post_impl.sdf` is
 generated but not simulated); the RTL itself passed all 10 epochs earlier (`RTL_REPORT.md`).
 Speed: about 2.5 h for 10 parallel epochs on 12 cores.

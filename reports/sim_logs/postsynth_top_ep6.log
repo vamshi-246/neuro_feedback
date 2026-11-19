@@ -1,0 +1,20 @@
+
+****** xsim v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Thu Nov 19 03:26:37 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/snap/xsim_script.tcl
+# xsim {snap} -testplusarg E0=6 -testplusarg NEP=1 -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+epoch 6: class 2, 0 mismatches, processing 2305472 cycles, 115 filler samples
+PASS pain_classifier_top: epochs 6..6 bit-exact
+$finish called at time : 23175016 ns : File "/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/Testbench/tb_netlist_top.v" Line 129
+run: Time (s): cpu = 00:00:02 ; elapsed = 02:53:27 . Memory (MB): peak = 1268.332 ; gain = 0.000 ; free physical = 4575 ; free virtual = 13469
+exit
+INFO: xsimkernel Simulation Memory Usage: 333940 KB (Peak: 396540 KB), Simulation CPU Usage: 10044300 ms
+INFO: [Common 17-206] Exiting xsim at Thu Nov 19 06:20:09 2026...
