@@ -26,3 +26,5 @@ build/
 .venv/
 ps_app/*.elf
 ps_app/test_chain_host
+outputs/arm_chain/cache/
+outputs/arm_chain/cache_r*/

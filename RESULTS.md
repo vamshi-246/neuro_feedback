@@ -518,6 +518,53 @@ exactly.
 **Still not measured:** the lab's manual trial deletion and bad-channel interpolation, which happen before ICA. All
 the variants above inherit them.
 
+## Live preprocessing on the ARM, on raw recordings (measured 2026-11-20/21)
+
+`scripts/live/arm_chain.py` (bit-exact reference), `ps_app/arm_chain.c` (the C the ARM runs);
+`outputs/arm_chain/arm_chain_eval.json` (r >= 0.6) and `arm_chain_eval_r0.4.json` (r >= 0.4).
+
+**Setup.** In the product, the amplifier feeds the Zynq ARM directly; in the lab, the laptop only forwards raw amplifier
+frames. The ARM chain, all integer:
+1. average reference as `N*x - sum`, for Cz/C3/C4 only (exact; filtering is linear, so only three channels need filtering);
+2. 1st-order DC removal (0.078 Hz);
+3. +-4 mV clamp;
+4. 50 Hz notch (4 Hz wide);
+5. conversion to the PL's 20-bit / 2^-10 uV samples.
+
+The input stands in for an amplifier: the lab's raw continuous recordings (`derivatives/session_merged_data`), every
+channel, unfiltered, unreferenced, resampled to 1 kHz, int24 at 2^-5 uV. Subset: 3 validation subjects per dataset
+(the smallest files), 27 subjects.
+
+**Bit-exactness.** `arm_chain.c`, compiled natively, equals the Python reference on every sample of all 24 locatable
+recordings, about 46 million frames (`arm_chain.py ctest`).
+
+**Locating the trials.** The lab's event latencies (`urevent`) drift away from the published continuous files part-way
+through most recordings: early trials align at lag 0 with r > 0.9, later ones are off by thousands of samples. Only
+ds005284 was consistent. Scored with those latencies, the chain looked like 0.3559 against 0.4831 on lab epochs; that
+gap was misalignment, not the chain. Trials are therefore located from the data:
+- every event marker of the continuous file is a candidate onset;
+- the lab epoch is correlated with the raw stream (average reference, 1-30 Hz, central channels) at each candidate;
+- a trial is kept if the best r clears a threshold and beats the runner-up by 0.1.
+
+This uses EEG only, never labels or predictions. ds005285 matches nothing (0 of 480 trials), so its continuous files
+evidently do not correspond to its epochs. ds005280 sub-020 also matches nothing.
+
+| trial-location threshold | trials (subjects) | lab epochs | ARM chain on raw stream | + +-100 uV reject | same class |
+|---|---|---|---|---|---|
+| r >= 0.6 | 840 (23) | 0.4373 | **0.4545** | 0.4564 (1.0% rejected) | 87.1% |
+| r >= 0.4 | 958 (24) | 0.4737 | **0.4459** | 0.4483 (1.1% rejected) | 84.6% |
+
+**Reading.**
+- On the same trials, the ARM chain on raw, unfiltered, uncleaned data scores between -2.8 and +1.7 points of the
+  lab-processed epochs. No input sample saturates.
+- These subsets are about 1/6 of the validation set, so the noise is larger than the usual +-0.7. Read the result as
+  "roughly on par, no large loss", not as a precise delta.
+- Located trials lean towards ones where raw and cleaned data agree; the looser threshold shows the direction of that
+  bias is small.
+- This is consistent with the earlier measurements (no ICA -1.0; no 30 Hz low-pass, no measurable effect).
+- Not covered: bad-channel handling. Robust averaging that drops outlier channels gained points on ds005280 under the
+  old misaligned scoring; it was not re-measured with located trials.
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

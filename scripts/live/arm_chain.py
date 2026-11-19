@@ -50,6 +50,7 @@ CLAMP_UV = 4000           # notch input clamp, uV
 PICK = ("Cz", "C3", "C4")
 NOTCH_F0, NOTCH_BW = 50.0, 4.0   # Indian mains; narrow so the 30-45 Hz gamma band is kept
 PER_DATASET = 3
+EXCLUDED = {}   # ds005285 (no urevent table) is located by match_triggers like every dataset
 
 
 # ------------------------------------------------------------------ filter design (shared with C)
@@ -73,10 +74,12 @@ def run_chain(x24, chan_labels, eeg_labels, coef=None):
     coef = coef or coefficients()
     idx = [chan_labels.index(c) for c in eeg_labels]
     n = len(idx)
-    s = x24[idx].sum(axis=0)
+    s = np.zeros(x24.shape[1], np.int64)
+    for i in idx:
+        s += x24[i]
     out = np.empty((3, x24.shape[1]), np.int64)
     for k, ch in enumerate(PICK):
-        r = n * x24[chan_labels.index(ch)] - s
+        r = n * x24[chan_labels.index(ch)].astype(np.int64) - s
         out[k] = channel_filter(r, n, coef)
     return out
 
@@ -189,7 +192,7 @@ def ctest(args):
     subprocess.run(["gcc", "-O2", "-Wall", "-Wextra", "-o", exe,
                     os.path.join(REPO, "ps_app", "test_chain_host.c"),
                     os.path.join(REPO, "ps_app", "arm_chain.c")], check=True)
-    keys = [tuple(k.split("/")) for k in args.subjects]
+    keys = [tuple(k.split("/")) for k in args.subjects if k.split("/")[0] not in EXCLUDED]
     allok = True
     for ds, sub in keys:
         x24, L, trig, rl = load_stream(ds, sub)
@@ -282,20 +285,73 @@ def load_stream(ds, sub):
     sp, fp = cont_paths(ds, sub)
     g = _eeglab(sp)
     nb, pn, fs = int(g("nbchan")), int(g("pnts")), float(g("srate"))
-    x = np.fromfile(fp, "<f4").reshape((nb, pn), order="F").astype(np.float64)
+    x = np.fromfile(fp, "<f4").reshape((nb, pn), order="F")    # float32: x * 32 is exact
     labels = [ic.canonical(c.labels) for c in np.atleast_1d(g("chanlocs"))]
     if abs(fs - 1000.0) > 1e-9:
         r = Fraction(1000, int(round(fs))).limit_denominator(1000)
-        x = resample_poly(x, r.numerator, r.denominator, axis=1)
-    x24 = np.clip(np.round(x * (1 << IN_LSB_EXP)), -(1 << 23), (1 << 23) - 1).astype(np.int64)
+        x = resample_poly(x.astype(np.float64), r.numerator, r.denominator, axis=1)
+    # int32 holds int24 exactly; kept narrow so 7-million-frame recordings fit in memory
+    x24 = np.clip(np.round(x * (1 << IN_LSB_EXP)), -(1 << 23), (1 << 23) - 1).astype(np.int32)
+    del x
     gr = _eeglab(os.path.join(REPO, "data_cache", ds, f"{sub}_rerefer.set"))
-    ur = np.atleast_1d(gr("urevent"))
-    ev = np.atleast_1d(gr("event"))
-    trig = {}
-    for e in ev:
-        trig[int(e.epoch)] = int(round(float(ur[int(e.urevent) - 1].latency)))
     rr_labels = [ic.canonical(c.labels) for c in np.atleast_1d(gr("chanlocs"))]
+    cand = sorted({int(round((float(e.latency) - 1) * 1000.0 / fs)) for e in np.atleast_1d(g("event"))
+                   if str(e.type).strip().lower() not in ("boundary",)})
+    trig = match_triggers(ds, sub, x24, labels, rr_labels, cand)
     return x24, labels, trig, rr_labels
+
+
+MATCH_CH = ("Cz", "C3", "C4", "Fz", "Pz", "FCz", "CPz", "F3", "F4", "P3", "P4")
+MATCH_MIN_R = float(os.environ.get("ARM_MATCH_MIN_R", "0.6"))   # sensitivity runs override this
+MATCH_MARGIN = 0.1
+
+
+def match_triggers(ds, sub, x24, labels, rr_labels, cand):
+    """Locate each of the lab's kept epochs in the raw stream FROM THE DATA, because the stored
+    event latencies drift away from the published continuous file part-way through many recordings
+    (checked: early trials align at lag 0 with r > 0.9, later ones are off by thousands of samples).
+
+    For each rerefer epoch, every stimulus/event marker of the continuous file is a candidate onset.
+    The raw stream (average reference over the lab's channel set, 1-30 Hz zero-phase, on up to 11
+    central channels) is cut at each candidate and correlated with the lab epoch (same channels,
+    same band). The best candidate is accepted only if r >= MATCH_MIN_R and it beats the runner-up
+    by MATCH_MARGIN; otherwise the epoch is left out (counted by the caller). EEG only: labels and
+    predictions are never used. Returns {epoch number (1-based): 0-based... 1-based onset sample}."""
+    from scipy.signal import butter, sosfiltfilt
+    import ica_cleaning as ic
+    rr = ic.load_eeglab(os.path.join(REPO, "data_cache", ds, f"{sub}_rerefer.set"))
+    from dataset_registry import REGISTRY
+    onset = int(round(REGISTRY[ds].pre_stim_s * 1000))
+    chs = [c for c in MATCH_CH if c in labels and c in rr["labels"]]
+    avg_idx = [labels.index(c) for c in rr_labels if c in labels]
+    sos = butter(4, [1 / 500, 30 / 500], "bandpass", output="sos")
+    mean = np.zeros(x24.shape[1], np.float64)
+    for i in avg_idx:
+        mean += x24[i]
+    mean /= len(avg_idx)
+    stream = np.stack([sosfiltfilt(sos, x24[labels.index(c)] - mean) / (1 << IN_LSB_EXP) for c in chs])
+    lab = sosfiltfilt(sos, rr["data"][[rr["labels"].index(c) for c in chs]], axis=1)   # [ch, 3000, trials]
+    n = lab.shape[1]
+    good = [c for c in cand if c - onset >= 0 and c - onset + n <= stream.shape[1]]
+    segs = np.stack([stream[:, c - onset:c - onset + n] for c in good], axis=0)        # [cand, ch, n]
+    segs = segs.reshape(len(good), -1)
+    segs = (segs - segs.mean(1, keepdims=True)) / (segs.std(1, keepdims=True) + 1e-9)
+    trig, stats = {}, {"epochs": lab.shape[2], "matched": 0}
+    for k in range(lab.shape[2]):
+        v = lab[:, :, k].reshape(-1)
+        v = (v - v.mean()) / (v.std() + 1e-9)
+        r = segs @ v / v.size
+        order = np.argsort(r)[::-1]
+        best, second = r[order[0]], (r[order[1]] if len(order) > 1 else -1.0)
+        if best >= MATCH_MIN_R and best - second >= MATCH_MARGIN:
+            trig[k + 1] = good[order[0]] + 1                # 1-based, as EEGLAB latencies
+            stats["matched"] += 1
+    MATCH_STATS[f"{ds}/{sub}"] = stats
+    return trig
+
+
+MATCH_STATS = {}
+
 
 
 # ------------------------------------------------------------------ evaluation
@@ -313,10 +369,17 @@ def _eval_subject(key):
     out = run_chain(x24, labels, eeg)
     keep, wins = [], []
     for k, ep in enumerate(np.asarray(epochs)):
+        if int(ep) not in trig:                            # not located in the raw stream
+            continue
         t = trig[int(ep)] - 1                              # 0-based trigger sample
         if t - 1000 >= 0 and t + 2000 <= out.shape[1]:
             keep.append(k)
             wins.append(out[:, t - 1000:t + 2000])
+    if not wins:                                           # nothing located (e.g. ds005285)
+        e = np.array([], np.int64)
+        return dict(dataset=np.array([], str), label=e, cls_arm=e, cls_lab=e, reject=np.array([], bool),
+                    n_ch_avg=len(eeg), saturated_fraction=0.0, key=f"{ds}/{sub}",
+                    dropped=int(len(epochs)), unmatched=int(sum(int(x) not in trig for x in epochs)))
     win = np.stack(wins, axis=2)
     res_arm = hg.golden(win, 1000, model, tables)
     res_lab = hg.golden(hg.quantize_input(data[:, :, keep]), onset, model, tables)
@@ -325,24 +388,40 @@ def _eval_subject(key):
     return dict(dataset=np.array([ds] * len(keep)), label=labels_cls[keep],
                 cls_arm=np.array([r["cls"] for r in res_arm]), cls_lab=np.array([r["cls"] for r in res_lab]),
                 reject=rej, n_ch_avg=len(eeg), saturated_fraction=sat, key=f"{ds}/{sub}",
-                dropped=int(len(epochs) - len(keep)))
+                dropped=int(len(epochs) - len(keep)), unmatched=int(sum(int(e) not in trig for e in epochs)))
 
 
 def evaluate(args):
     from multiprocessing import Pool
     import winning_config as wc
     with open(os.path.join(CONT, "subset.json")) as fh:
-        keys = [tuple(k) for k in json.load(fh)]
-    parts, t0 = [], time.time()
-    with Pool(args.workers) as pool:
-        for i, p in enumerate(pool.imap_unordered(_eval_subject, keys)):
-            parts.append(p)
-            print(f"  {i + 1}/{len(keys)} {p['key']} ({time.time() - t0:.0f}s)", flush=True)
+        keys = [tuple(k) for k in json.load(fh) if k[0] not in EXCLUDED]
+    import pickle
+    tag = "" if MATCH_MIN_R == 0.6 else f"_r{MATCH_MIN_R:g}"
+    cache = os.path.join(OUT_DIR, "cache" + tag)
+    os.makedirs(cache, exist_ok=True)
+    cpath = lambda k: os.path.join(cache, f"{k[0]}_{k[1]}.pkl")       # noqa: E731
+    todo = [k for k in keys if not os.path.exists(cpath(k))]
+    print(f"  {len(keys) - len(todo)} subjects cached, {len(todo)} to run", flush=True)
+    t0 = time.time()
+    with Pool(args.workers, maxtasksperchild=1) as pool:      # noqa: SIM117
+        for i, p in enumerate(pool.imap_unordered(_eval_subject, todo)):
+            with open(cpath(p["key"].split("/")), "wb") as fh:          # resumable across restarts
+                pickle.dump(p, fh)
+            print(f"  {i + 1}/{len(todo)} {p['key']} ({time.time() - t0:.0f}s)", flush=True)
+    parts = []
+    for k in keys:
+        with open(cpath(k), "rb") as fh:
+            parts.append(pickle.load(fh))
     cat = lambda k: np.concatenate([p[k] for p in parts])       # noqa: E731
     y, d, ca, cl, rej = cat("label"), cat("dataset"), cat("cls_arm"), cat("cls_lab"), cat("reject")
     res = {
-        "subjects": len(parts), "trials": int(y.size),
-        "trials_outside_recording": int(sum(p["dropped"] for p in parts)),
+        "subjects": len(parts), "subjects_with_trials": sum(p["label"].size > 0 for p in parts),
+        "trials": int(y.size),
+        "located_per_subject": {p["key"]: f"{p['label'].size}/{p['label'].size + p['dropped']}" for p in parts},
+        "trials_not_located_in_raw_stream": int(sum(p.get("unmatched", 0) for p in parts)),
+        "trials_dropped_total": int(sum(p["dropped"] for p in parts)),
+        "trial_location": f"data match, r >= {MATCH_MIN_R}, margin {MATCH_MARGIN} (match_triggers)",
         "dataset_macro": {"lab_epochs_golden": wc.dataset_macro(y, cl, d)[0],
                           "arm_chain_golden": wc.dataset_macro(y, ca, d)[0],
                           "arm_chain_golden_after_reject": wc.dataset_macro(y[~rej], ca[~rej], d[~rej])[0]},
@@ -353,10 +432,11 @@ def evaluate(args):
                   "notch_bw_hz": NOTCH_BW, "clamp_uV": CLAMP_UV, "in_lsb": f"2^-{IN_LSB_EXP} uV",
                   "coef_q": COEF_Q, "frac": FRAC},
         "subset": [p["key"] for p in parts],
+        "excluded_datasets": EXCLUDED,
     }
     print(json.dumps({k: v for k, v in res.items() if k != "subset"}, indent=2))
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "arm_chain_eval.json"), "w") as fh:
+    with open(os.path.join(OUT_DIR, f"arm_chain_eval{tag}.json"), "w") as fh:
         json.dump(res, fh, indent=2)
 
 

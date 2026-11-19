@@ -110,5 +110,11 @@ in `data_cache/continuous/` (`.venv/bin/python scripts/live/arm_chain.py downloa
 Checked without the board (2026-11-20):
 - `arm_chain.c` compiled natively equals the Python reference bit for bit on whole recordings (`arm_chain.py ctest`).
 - `arm_stream.py --selftest` passes: protocol, 4 Mbaud switch, result queue, reject flags, hash.
+- `arm_chain.c` equals the Python reference on all 24 locatable raw recordings (~46 M frames).
+- Accuracy offline, same trials (`RESULTS.md` "Live preprocessing on the ARM"): ARM chain on raw recordings is within
+  -2.8 to +1.7 points of the lab-processed epochs (85-87% same class).
 - ARM-side cost and timing at 4 Mbaud are **not** measured. If overruns appear, lower `--baud` to 3,000,000 or
   stream `--paced`.
+- `arm_stream.py` locates trials from the data (`match_triggers`); pick subjects whose trials were located
+  (`outputs/arm_chain/arm_chain_eval.json`, `located_per_subject`), e.g. ds005473/sub-011 (129/130) or
+  ds005284/sub-015 (16/16).

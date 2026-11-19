@@ -201,7 +201,7 @@ def main():
     x24, labels, trig, rr_labels = ac.load_stream(ds, sub)
     eeg = [c for c in rr_labels if c in labels]
     _, _, epochs, ycls = vs.load_validation_subject(ds, sub)
-    trials = [(int(e) , trig[int(e)] - 1, int(y)) for e, y in zip(epochs, ycls)]
+    trials = [(int(e), trig[int(e)] - 1, int(y)) for e, y in zip(epochs, ycls) if int(e) in trig]
     trials = [t for t in trials if t[1] - PRE >= 0 and t[1] + POST <= x24.shape[1]]
     if a.trials:
         trials = trials[:a.trials]
