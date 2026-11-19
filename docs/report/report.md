@@ -349,12 +349,13 @@ classes, which is why the number is lower and why it's the honest one [review §
    [`outputs/reference_mismatch/reference_mismatch.json`, `reference_mismatch_golden.json`;
    `RESULTS.md`]. **ICA cleaning, measured:** with the lab's filters and average reference but
    no ICA, accuracy is 0.4280 (−1.0, inside noise); dropping the 30 Hz low-pass too gives 0.4460
-   (no measurable effect). Automatic ICA, with a component marker learned from the lab's manual
-   marks (F1 0.68 against them), is *worse* than none: 0.3930 on the lab's decomposition and 0.3828
-   live-style, because wrong removals cut the evoked potential the features rely on. So the live
-   chain is: 1–100 Hz band-pass + notch → average reference → Cz/C3/C4, with a ±100 µV trial reject
-   and no automatic ICA [`outputs/ica_cleaning/ica_cleaning.json`; `RESULTS.md`]. The lab's manual
-   trial deletion before ICA remains unmeasured.
+   (no measurable effect). Automatic ICA with the standard ICLabel classifier is also inside noise:
+   0.4427–0.4460 when fitted live-style (cross-fitted, so no trial cleans itself). A component marker
+   we trained on the lab's own marks was clearly *worse* (0.3828–0.3930), because its wrong
+   removals cut the evoked potential the features rely on. So the live chain is: 1–100 Hz band-pass
+   + notch → average reference → Cz/C3/C4, with a ±100 µV trial reject; ICA is optional and, if
+   used, marked by ICLabel's conservative eye-blink rule [`outputs/ica_cleaning/ica_cleaning.json`;
+   `RESULTS.md`]. The lab's manual trial deletion before ICA remains unmeasured.
 4. **Laser-power confound.** Stimulus intensity alone predicts nearly as well as EEG; EEG adds
    +1.88 points on top of it [`RESULTS.md`].
 5. **Epoch window vs bitstream.** The core is built with 1 s pre-trigger. Two of nine datasets have

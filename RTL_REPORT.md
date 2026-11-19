@@ -212,9 +212,10 @@ followed by the two vector scripts. The RTL needs no change unless the feature l
      (0.4438, inside noise). That refit is a ROM-only change, verified at golden level (100%
      class agreement on 5,722 trials, ROM widths fit). **Cleaning part, measured
      (2026-11-20, `RESULTS.md` "ICA cleaning cost"):** with the lab's filters and average
-     reference but no ICA, 0.4280 (−1.0, inside noise). Automatic ICA marking is worse than
-     none (−4.5 to −5.6 points), because wrong removals cut the evoked potential. Live path:
-     no automatic ICA, plus a ±100 µV trial reject.
+     reference but no ICA, 0.4280 (−1.0, inside noise). Automatic ICA with ICLabel is also
+     inside noise (0.4427–0.4460 live-style). A marker learned from the lab's own marks was
+     clearly worse (−4.5 to −5.6 points), because wrong removals cut the evoked potential.
+     Live path: ICA optional (ICLabel, eye-blink p > 0.8), plus a ±100 µV trial reject.
    - **Fix, in order of effort:**
      1. **Re-reference the training data to match the device before retraining.** Most of
         these datasets also recorded a mastoid or earlobe channel; re-run the feature

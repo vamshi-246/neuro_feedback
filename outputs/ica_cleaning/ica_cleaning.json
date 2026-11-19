@@ -88,5 +88,22 @@
       "ds005293": 0.3661,
       "ds005473": 0.3682
     }
+  },
+  "iclabel": {
+    "trials": 5722,
+    "subjects": 136,
+    "failed_subjects": [],
+    "dataset_macro": {
+      "iclabel_lab_argmax": 0.43794235553904903,
+      "iclabel_lab_eye_p80": 0.4326537293688653,
+      "iclabel_xfit_argmax": 0.44269079601109573,
+      "iclabel_xfit_eye_p80": 0.4459819264212573
+    },
+    "components_removed_mean": {
+      "lab_argmax": 18.389705882352942,
+      "lab_eye_p80": 3.3529411764705883,
+      "xfit_argmax": 18.80698529411765,
+      "xfit_eye_p80": 3.327205882352941
+    }
   }
 }

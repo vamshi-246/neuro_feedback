@@ -24,7 +24,8 @@ From mark_ica this script builds, per validation subject, five versions of Cz/C3
   none_rej   `none`, but trials with any |Cz/C3/C4| > 100 uV in -0.5..1.0 s rejected (the cheap
              fallback in RTL_REPORT 9.2); scored on the kept trials, coverage reported
 
-Automatic marking (no ICLabel; installing it was not permitted in this session) is LEARNED from the
+ICLabel (mne-icalabel 0.10.0) is evaluated by `iclabel` with two rules fixed on training subjects.
+Our own automatic marking is LEARNED from the
 lab's own manual marks: `calibrate` fits a balanced logistic regression over 10 per-component features
 (frontal and horizontal topography ratios, 1-10 Hz correlation with frontal and F7-F8 proxies, 7-45 Hz
 spectral slope, temporal-site ratio, kurtosis, variance share, stimulus-locked SNR, Cz share of the
@@ -40,6 +41,7 @@ over the same validation trials.
     .venv/bin/python scripts/live/ica_cleaning.py calibrate               # learn the marker
     .venv/bin/python scripts/live/ica_cleaning.py evaluate                # ~30-60 min
     .venv/bin/python scripts/live/ica_cleaning.py nolp                    # adds the no-low-pass score
+    .venv/bin/python scripts/live/ica_cleaning.py iclabel                 # ICLabel variants (mne-icalabel)
 """
 import argparse
 import json
@@ -323,6 +325,151 @@ def _f1(y, p):
     return 2 * tp / max(float(p.sum() + y.sum()), 1.0)
 
 
+# ------------------------------------------------------------------ ICLabel
+
+ICLABEL_CLASSES = ["brain", "muscle artifact", "eye blink", "heart beat", "line noise", "channel noise",
+                   "other"]
+
+
+def to_epochs(x, labels):
+    """[ch, pnts, trials] uV -> MNE EpochsArray, standard_1005 positions (case-insensitive), CAR."""
+    import mne
+    mne.set_log_level("ERROR")
+    ep = mne.EpochsArray(np.transpose(x, (2, 0, 1)) * 1e-6, mne.create_info(labels, 1000.0, "eeg"))
+    ep.set_montage("standard_1005", match_case=False, on_missing="ignore")
+    with ep.info._unlock():
+        ep.info["highpass"], ep.info["lowpass"] = 1.0, 100.0   # the mark_ica data are 1-100 Hz
+    return ep.set_eeg_reference("average")
+
+
+def iclabel_proba(ep, ica):
+    """ICLabel class probabilities [k, 7]. As EEGLAB's ICLabel: channels without a scalp position
+    (e.g. ECG in ds005280) are left out of the topography only; activations use every channel."""
+    from mne_icalabel.iclabel import features as F
+    from mne_icalabel.iclabel.network import run_iclabel
+    icawinv, _ = F._retrieve_eeglab_icawinv(ica)
+    icaact = F._compute_ica_activations(ep, ica)
+    pos = {ch["ch_name"]: ch["loc"][:3] for ch in ep.info["chs"]}
+    keep = [i for i, n in enumerate(ica.ch_names) if np.all(np.isfinite(pos[n])) and np.any(pos[n] != 0)]
+    topo = F._eeg_topoplot(ep, icawinv[keep], [ica.ch_names[i] for i in keep])
+    psd = F._eeg_rpsd(ep, ica, icaact)
+    autocorr = F._eeg_autocorr_fftw(ep, ica, icaact)
+    # backend=None: the library default "pytorch" fails its own option check in mne-icalabel 0.10.0
+    return np.asarray(run_iclabel(topo * 0.99, psd * 0.99, autocorr * 0.99, backend=None))
+
+
+def iclabel_reject(proba, rule):
+    """Components to remove. Both rules were fixed from the 36 TRAINING subjects
+    (outputs/ica_cleaning/iclabel_rules_vs_lab_training.json), never from validation:
+    'argmax'  top class is not brain/other: the usual default, best F1 against the lab's marks
+    'eye_p80' eye-blink probability > 0.8: highest precision, fewest removals (least ERP risk)"""
+    if rule == "argmax":
+        return np.flatnonzero(~np.isin(proba.argmax(1), [0, 6])).tolist()
+    return np.flatnonzero(proba[:, 2] > 0.8).tolist()
+
+
+ICL_RULES = ("argmax", "eye_p80")
+
+
+def _iclabel_subject(key):
+    """ICLabel variants on one validation subject: on the lab's decomposition and on our own
+    4-fold cross-fitted extended Infomax, each with both rules."""
+    import mne
+    import hw_common as hc
+    import val_split as vs
+    mne.set_log_level("ERROR")
+    ds, sub = key
+    data, onset, epochs, labels_cls = vs.load_validation_subject(ds, sub)
+    path = mark_ica_paths(ds, sub)[0]
+    mi = load_eeglab(path)
+    labels = mi["labels"]
+    x = mi["data"][:, :, np.asarray(epochs) - 1]
+    pick = [labels.index(c) for c in hc.CHANNELS]
+    pr = iclabel_proba(to_epochs(x, labels), lab_ica_mne(path))
+    out, counts = {}, {}
+    for r in ICL_RULES:
+        bad = iclabel_reject(pr, r)
+        counts[f"lab_{r}"] = len(bad)
+        out[f"iclabel_lab_{r}"] = lab_tail(remove_components(x, mi, np.array(bad, int)))[pick]
+    n = x.shape[2]
+    nf = min(4, n)
+    fold = np.random.default_rng(0).permutation(n) % nf
+    xf = {r: np.empty_like(x) for r in ICL_RULES}
+    for r in ICL_RULES:
+        counts[f"xfit_{r}"] = 0
+    for f in range(nf):
+        test = fold == f
+        rank = int(min(np.linalg.matrix_rank(x[:, :, ~test].reshape(len(labels), -1)[:, ::7]),
+                       len(labels) - 1, 40))
+        ica = mne.preprocessing.ICA(n_components=rank, method="infomax", fit_params=dict(extended=True),
+                                    random_state=97, max_iter=500)
+        ep_fit = to_epochs(x[:, :, ~test], labels)
+        ica.fit(ep_fit)
+        prf = iclabel_proba(ep_fit, ica)
+        ep_app = to_epochs(x[:, :, test], labels)
+        for r in ICL_RULES:
+            bad = iclabel_reject(prf, r)
+            counts[f"xfit_{r}"] += len(bad) / nf
+            xf[r][:, :, test] = np.transpose(ica.apply(ep_app.copy(), exclude=bad).get_data(), (1, 2, 0)) * 1e6
+    for r in ICL_RULES:
+        out[f"iclabel_xfit_{r}"] = lab_tail(xf[r])[pick]
+    feats = {k: hc.float_features(v, onset) for k, v in out.items()}
+    return dict(feats=feats, label=labels_cls, dataset=np.array([ds] * n), counts=counts)
+
+
+def _safe_iclabel(key):
+    try:
+        return _iclabel_subject(key)
+    except Exception as exc:                                  # noqa: BLE001 - logged, run continues
+        return f"{key[0]}/{key[1]}: {exc!r}"
+
+
+def iclabel_eval(args):
+    """Score the ICLabel variants on the validation set; merge into ica_cleaning.json."""
+    from multiprocessing import Pool
+    import hw_common as hc
+    import val_split as vs
+    import winning_config as wc
+    from reference_mismatch import hw_predict
+    parts, failed, t0 = [], [], time.time()
+    subs = vs.validation_subjects()
+    with Pool(args.workers) as pool:
+        for i, p in enumerate(pool.imap_unordered(_safe_iclabel, subs)):
+            (parts if isinstance(p, dict) else failed).append(p)
+            if not isinstance(p, dict):
+                print("  FAILED", p, flush=True)
+            print(f"  {i + 1}/{len(subs)} subjects ({time.time() - t0:.0f}s)", flush=True)
+    m = hc.load_model()
+    W, b = np.array(m["folded_form"]["W_eff"]), np.array(m["folded_form"]["b_eff"])
+    lo = np.array([c["quantizer_low"] for c in m["columns"]])
+    hi = np.array([c["quantizer_high"] for c in m["columns"]])
+    y = np.concatenate([p["label"] for p in parts])
+    d = np.concatenate([p["dataset"] for p in parts])
+    names = list(parts[0]["feats"])
+    res = {"trials": int(y.size), "subjects": len(parts), "failed_subjects": failed,
+           "dataset_macro": {}, "components_removed_mean": {}}
+    for k in names:
+        pred = hw_predict(np.concatenate([p["feats"][k] for p in parts]), W, b, lo, hi)
+        res["dataset_macro"][k] = wc.dataset_macro(y, pred, d)[0]
+    for c in parts[0]["counts"]:
+        res["components_removed_mean"][c] = float(np.mean([p["counts"][c] for p in parts]))
+    print(json.dumps(res, indent=2))
+    path = os.path.join(OUT_DIR, "ica_cleaning.json")
+    with open(path, encoding="utf-8") as fh:
+        r = json.load(fh)
+    r["iclabel"] = res
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(r, fh, indent=2)
+
+
+def lab_ica_mne(set_path):
+    import mne
+    mne.set_log_level("ERROR")
+    ica = mne.preprocessing.read_ica_eeglab(set_path)
+    ica.ch_names = [canonical(c) for c in ica.ch_names]
+    return ica
+
+
 # ------------------------------------------------------------------ per-subject evaluation
 
 def _mne_ica_clean(x_fit, x_apply, labels, seed=97):
@@ -504,10 +651,13 @@ def main():
     e = sp.add_parser("evaluate")
     e.add_argument("--workers", type=int, default=10)
     e.add_argument("--limit", type=int, default=0, help="spread-out subset of N subjects")
+    il = sp.add_parser("iclabel")
+    il.add_argument("--workers", type=int, default=11)
     n = sp.add_parser("nolp")
     n.add_argument("--workers", type=int, default=10)
     a = ap.parse_args()
-    {"download": download, "calibrate": calibrate, "evaluate": evaluate, "nolp": nolp}[a.cmd](a)
+    {"download": download, "calibrate": calibrate, "evaluate": evaluate, "nolp": nolp,
+     "iclabel": iclabel_eval}[a.cmd](a)
 
 
 if __name__ == "__main__":

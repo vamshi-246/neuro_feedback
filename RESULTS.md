@@ -467,23 +467,39 @@ exactly.
 | **no ICA**: lab filters and average reference, no component removed | **0.4280** | 83.6% |
 | no ICA and no 30 Hz low-pass: 1-100 Hz and notch, average reference only | 0.4460 | — |
 | no ICA, trials with any \|x\| > 100 uV rejected | 0.4280 on the 99.8% of trials kept | — |
-| automatic marking on the lab's own ICA decomposition | 0.3930 | 70.7% |
-| **automatic ICA, live-style** (own extended Infomax, fitted on 75% of a subject's trials, applied to the other 25%, 4-fold) | **0.3828** | 67.6% |
+| our learned marker on the lab's own ICA decomposition | 0.3930 | 70.7% |
+| our learned marker, live-style ICA (own extended Infomax, fitted on 75% of a subject's trials, applied to the other 25%, 4-fold) | 0.3828 | 67.6% |
+| ICLabel, standard rule (remove if top class is not brain/other), lab's decomposition | 0.4379 | — |
+| ICLabel, conservative rule (eye blink p > 0.8), lab's decomposition | 0.4327 | — |
+| **ICLabel, standard rule, live-style ICA** (18.8 components removed on average) | **0.4427** | — |
+| **ICLabel, conservative rule, live-style ICA** (3.3 components removed on average) | **0.4460** | — |
 
 - **Reproduction check.** The median max difference from `rerefer` is 0.05 uV. ds005280 sub-190 is the exception:
   its published marks evidently don't match what was removed for `rerefer` (RMS difference 3.8 uV). Five more
   subjects differ by 1-2.7 uV.
 - **Skipping ICA costs about 1 point** (0.4384 -> 0.4280), inside the ~1.5-point bar. Skipping the 30 Hz low-pass as
   well gives 0.4460. That is also inside noise; read it as "no measurable effect", not a gain.
-- **Automatic ICA is worse than no ICA**: -4.5 points on the lab's decomposition, -5.6 live-style.
-  - The marker was learned from the lab's own manual marks on 36 training subjects: logistic regression over 10
+- **Our learned marker is worse than no ICA**: -4.5 points on the lab's decomposition, -5.6 live-style.
+  - It was learned from the lab's own manual marks on 36 training subjects: logistic regression over 10
     per-component features (topography, eye-proxy correlations, spectral slope, kurtosis, variance share,
     stimulus-locked SNR).
   - It agrees with the lab at subject-grouped-CV F1 0.68 (precision 0.64, recall 0.73). Gradient boosting reached
     0.71, not enough to change the conclusion.
   - Every wrong removal takes part of the evoked response with it, and 10 of the 16 features are ERP or low-band
-    power at Cz. ICLabel, the standard automatic classifier, was not tested: installing it was not permitted in
-    this session.
+    power at Cz. Its strongest cue, variance share, flags the large evoked components the lab kept.
+- **ICLabel (mne-icalabel 0.10.0) is safe.** All four ICLabel variants score within noise of the lab's manual
+  cleaning (0.4327-0.4460 vs 0.4384), including both live-style ones.
+  - Both rules were fixed on the 36 training subjects before validation was scored
+    (`outputs/ica_cleaning/iclabel_rules_vs_lab_training.json`).
+  - ICLabel agrees with the lab's marks less than our marker does (best F1 0.48; the conservative rule has precision
+    0.78 but removes only 3 components per subject against the lab's 10). Its mistakes evidently spare the evoked
+    response.
+  - Implementation note: as in EEGLAB's ICLabel, channels without a scalp position (the ECG channel in ds005280) are
+    left out of the topography feature only.
+  - Implementation note: mne-icalabel 0.10.0's default `backend="pytorch"` fails its own option check, so the
+    script passes `backend=None`.
+- **None of the cleaning choices is measurably different from the lab's.** The no-ICA, ICLabel and no-low-pass
+  variants all sit inside the ~1.5-point noise bar around 0.4384. Only our learned marker was clearly worse.
 - **Amplitude rejection does nothing here**, because the lab already deleted the bad trials by hand. A live stream
   has no such deletion, so the +-100 uV reject stays a sensible guard there.
 
@@ -494,8 +510,10 @@ exactly.
 4. Scale to 20-bit / 2^-10 uV and stream with the stimulus trigger.
 5. The 30 Hz low-pass is optional (no measurable effect).
 6. Add a +-100 uV trial reject in place of the lab's manual trial deletion.
-7. **No automatic ICA.** If ICA is wanted, an expert marks components by hand on a calibration recording, as the
-   lab did; the fixed unmixing matrix is then applied per sample.
+7. ICA is optional (no measurable gain). If used, fit extended Infomax on a calibration recording, mark components
+   with **ICLabel using the conservative eye-blink rule (p > 0.8)**, and apply the fixed unmixing matrix per sample.
+   It removes about 3 components and stayed within noise of the lab (0.4460 live-style). Never use the learned
+   marker in `marker.json` for cleaning.
 
 **Still not measured:** the lab's manual trial deletion and bad-channel interpolation, which happen before ICA. All
 the variants above inherit them.
