@@ -1,0 +1,15 @@
+{
+  "trials": 5722,
+  "subjects": 136,
+  "golden_vs_float_refit_mastoid_class_agreement": 1.0,
+  "dataset_macro_golden_refit_mastoid": 0.4438415556877068,
+  "input_clip_sample_fraction": {
+    "avg": 0.0,
+    "mastoid": 0.0
+  },
+  "trials_with_any_clipped_sample": {
+    "avg": 0,
+    "mastoid": 0
+  },
+  "note": "refit model built in memory only; RTL/mem and deployment_model.json untouched"
+}

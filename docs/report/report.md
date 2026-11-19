@@ -335,7 +335,13 @@ classes, which is why the number is lower and why it's the honest one [review §
    monitoring with no trigger [`RTL_REPORT.md` §9.1].
 3. **Reference and ICA mismatch.** Training data were average-re-referenced over 32–64 channels
    and ICA-cleaned before Cz/C3/C4 were picked. A 3-electrode device can't reproduce either step.
-   The accuracy loss is **unmeasured** [`RTL_REPORT.md` §9.2].
+   **Reference, measured:** the shipped model fed linked-mastoid-referenced input drops from 0.4384
+   to 0.4051 (−3.3 points; −4.1 on the six datasets with true mastoid channels). Refitting the head
+   and 8-bit bounds on mastoid-referenced training data recovers it (0.4438, inside noise). That
+   refit changes only the ROM contents; it is verified bit-exact at golden level (100% class
+   agreement, 5,722 trials) and fits the RTL widths
+   [`outputs/reference_mismatch/reference_mismatch.json`, `reference_mismatch_golden.json`;
+   `RESULTS.md`]. **ICA cleaning: still unmeasured.**
 4. **Laser-power confound.** Stimulus intensity alone predicts nearly as well as EEG; EEG adds
    +1.88 points on top of it [`RESULTS.md`].
 5. **Epoch window vs bitstream.** The core is built with 1 s pre-trigger. Two of nine datasets have
@@ -350,9 +356,9 @@ classes, which is why the number is lower and why it's the honest one [review §
 
 ## 11. Future work
 
-- **Reference-mismatch cost** (planned Phase 5 measurement, gated): recompute features with
-  `Cz − mastoid` instead of the average reference and rescore; only the ROMs change
-  [`PLAN.md` Phase 5; `RTL_REPORT.md` §9.2].
+- **Ship the mastoid-referenced ROMs** for a real 3-electrode device. The cost is measured and
+  recoverable (§10.3); it needs only `hw_golden.py --write-mem` from a mastoid-refit export and a
+  rebuilt bitstream. Next: measure the ICA-cleaning half on pre-ICA derivatives.
 - **Causal-filter cost:** replace `sosfiltfilt` with `sosfilt` and rescore. This is the first step
   toward continuous operation [`PLAN.md` Phase 5].
 - **Path C, a continuous per-user neurofeedback index:** causal filters, sliding 1–2 s windows,

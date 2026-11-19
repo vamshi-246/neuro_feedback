@@ -1,0 +1,130 @@
+{
+  "trials": {
+    "train": 16930,
+    "validation": 5722
+  },
+  "subjects": {
+    "train": 406,
+    "validation": 136
+  },
+  "reference_pairs": {
+    "ds005285": [
+      "M1",
+      "M2"
+    ],
+    "ds005286": [
+      "M1",
+      "M2"
+    ],
+    "ds005291": [
+      "M1",
+      "M2"
+    ],
+    "ds005280": [
+      "TP9",
+      "TP10"
+    ],
+    "ds005289": [
+      "TP9",
+      "TP10"
+    ],
+    "ds005473": [
+      "TP9",
+      "TP10"
+    ],
+    "ds005284": [
+      "TP7",
+      "TP8"
+    ],
+    "ds005292": [
+      "TP7",
+      "TP8"
+    ],
+    "ds005293": [
+      "TP7",
+      "TP8"
+    ]
+  },
+  "dataset_macro_validation": {
+    "deployed@avg (sanity: must be 0.4384)": 0.4384028364271686,
+    "control: refit@avg": 0.4384028364271686,
+    "deployed@mastoid (no retrain)": 0.405053123023644,
+    "refit@mastoid (ROM-only retrain)": 0.4438415556877068
+  },
+  "per_dataset_validation": {
+    "deployed@avg (sanity: must be 0.4384)": {
+      "ds005280": 0.4429,
+      "ds005284": 0.4601,
+      "ds005285": 0.4645,
+      "ds005286": 0.4277,
+      "ds005289": 0.2912,
+      "ds005291": 0.429,
+      "ds005292": 0.3811,
+      "ds005293": 0.4341,
+      "ds005473": 0.615
+    },
+    "control: refit@avg": {
+      "ds005280": 0.4429,
+      "ds005284": 0.4601,
+      "ds005285": 0.4645,
+      "ds005286": 0.4277,
+      "ds005289": 0.2912,
+      "ds005291": 0.429,
+      "ds005292": 0.3811,
+      "ds005293": 0.4341,
+      "ds005473": 0.615
+    },
+    "deployed@mastoid (no retrain)": {
+      "ds005280": 0.3912,
+      "ds005284": 0.4431,
+      "ds005285": 0.3737,
+      "ds005286": 0.4495,
+      "ds005289": 0.2879,
+      "ds005291": 0.4269,
+      "ds005292": 0.3883,
+      "ds005293": 0.388,
+      "ds005473": 0.4968
+    },
+    "refit@mastoid (ROM-only retrain)": {
+      "ds005280": 0.4465,
+      "ds005284": 0.5447,
+      "ds005285": 0.4626,
+      "ds005286": 0.4125,
+      "ds005289": 0.269,
+      "ds005291": 0.4734,
+      "ds005292": 0.3693,
+      "ds005293": 0.4113,
+      "ds005473": 0.6054
+    }
+  },
+  "class_agreement_with_deployed_avg": {
+    "deployed@avg (sanity: must be 0.4384)": 1.0,
+    "control: refit@avg": 1.0,
+    "deployed@mastoid (no retrain)": 0.6607829430269136,
+    "refit@mastoid (ROM-only retrain)": 0.8336246067808458
+  },
+  "feature_corr_avg_vs_mastoid_validation": {
+    "Cz:delta:w0:log_absolute": 0.9206,
+    "Cz:erp_erp_rms": 0.932,
+    "Cz:theta:w0:log_absolute": 0.9429,
+    "C3-C4:delta:coupling": 0.7602,
+    "Cz:erp_p2_amplitude": 0.9033,
+    "Cz:erp_n2p2_amplitude": 0.9379,
+    "Cz:erp_n2_amplitude": 0.9409,
+    "C3:delta:w0:log_absolute": 0.7984,
+    "Cz:w0:delta_over_gamma": 0.8184,
+    "Cz:delta:w1:log_absolute": 0.9014,
+    "C4:delta:w0:log_absolute": 0.8185,
+    "C4:w0:beta_over_delta": 0.7828,
+    "Cz:erp_p2_window_mean": 0.9495,
+    "Cz:erp_n2_window_mean": 0.9651,
+    "Cz:w0:beta_over_delta": 0.8746,
+    "Cz:hjorth_mobility": 0.8321
+  },
+  "dataset_macro_validation_true_mastoid_6_datasets": {
+    "deployed@avg (sanity: must be 0.4384)": 0.44504841094997166,
+    "control: refit@avg": 0.44504841094997166,
+    "deployed@mastoid (no retrain)": 0.4043375767730288,
+    "refit@mastoid (ROM-only retrain)": 0.4448841811631003
+  }
+}

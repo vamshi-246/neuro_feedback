@@ -394,6 +394,53 @@ What that costs, in full:
 - **No AR solver, no FFT beyond two bands, no coupling matrix.**
 - **7 of 8 columns signed.**
 
+## Reference-mismatch cost (Phase 5, measured 2026-11-20)
+
+`scripts/hardware/reference_mismatch.py`; numbers in `outputs/reference_mismatch/reference_mismatch.json` and
+`reference_mismatch_golden.json`. Training labels come from the 406 training subjects (16,930 trials); scores are on
+the 136 validation subjects (5,722 trials), dataset-macro balanced, through the 8-bit hardware path. The test split
+was not loaded.
+
+**Question.** The training data are average-referenced: training "Cz" is Cz minus the mean of 32-64 scalp channels.
+A 3-electrode device can't form that average and would record against a physical reference. How much accuracy does
+that cost, for the 16 features the hardware already computes?
+
+**Method.** Linked-mastoid re-referencing is exact from the stored data, because the average is subtracted from every
+channel alike: `Cz_avg - mean(M1, M2)_avg = Cz_raw - mean(M1, M2)_raw`. The reference pair per dataset:
+- M1/M2 for ds005285, ds005286 and ds005291;
+- TP9/TP10 for ds005280, ds005289 and ds005473;
+- TP7/TP8, the nearest temporal sites (no mastoid channel recorded), for ds005284, ds005292 and ds005293.
+
+The same 16 features and the same fitting code (`export_deployment.fit_head`, `fit_uint8_bounds`) are used throughout.
+Only the reference changes. The cleaning already in the `rerefer` derivative is kept (ICA, `RTL_REPORT.md` §9.2), so
+this measures the reference part of open issue 2, not the cleaning part.
+
+| condition | all 9 datasets | 6 true-mastoid datasets | same class as shipped model |
+|---|---|---|---|
+| shipped model, average reference (sanity) | 0.4384 | 0.4450 | 100% |
+| control: head refitted here, average reference | 0.4384 | 0.4450 | 100% |
+| **shipped model fed mastoid-referenced input (no retrain)** | **0.4051** | **0.4043** | 66.1% |
+| **head + 8-bit bounds refitted on mastoid-referenced training data** | **0.4438** | **0.4449** | 83.4% |
+
+- **The control reproduces the shipped model trial for trial.** Features recomputed from `data_cache/` plus the
+  rebuilt training split give exactly the deployed weights' predictions. This validates the pipeline without the
+  original archives.
+- **Without retraining, the reference change costs 3.3 points** (4.1 on the true-mastoid datasets). That is past the
+  ~1.5-point bar for a real difference. The ERP features move most in scale (on one ds005285 subject, N2-P2 rose from
+  42 to 59 uV), which pushes codes into the wrong bins.
+- **Refitting the head and bounds on mastoid-referenced training data removes the cost.** 0.4438 vs 0.4384 is inside
+  noise; read it as "no measurable cost", not as a gain. Same 16 features, so no reselection.
+- **Hardware, ROM-only change, verified at golden level.** The refitted thresholds and weights pass the RTL width
+  asserts. The bit-exact integer model on mastoid-referenced validation epochs agrees with the float refit on 100% of
+  5,722 trials (0.4438). No input sample reaches the +-512 uV clip under either reference. The refit model was built in
+  memory only: `RTL/mem/` and `deployment_model.json` are unchanged, and the shipped model is still the
+  average-reference one.
+- Per dataset (refit vs shipped@avg) the TP7/TP8 proxy datasets go both ways (ds005284 +8.5, ds005292 -1.2, ds005293
+  -2.3 points), so the 6-dataset column is the cleaner estimate.
+
+**Still open:** the cleaning half. A raw device stream also lacks the ICA cleaning these derivatives carry. Measuring
+that needs the pre-ICA derivatives, which this project hasn't downloaded.
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

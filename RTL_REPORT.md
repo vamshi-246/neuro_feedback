@@ -202,8 +202,13 @@ followed by the two vector scripts. The RTL needs no change unless the feature l
      for the average, or for ICA, simply are not there. Whatever physical reference the
      analog front end uses (an ear clip, a mastoid electrode, two electrodes differenced)
      gives `Cz_raw − (something else)`, a different number from what the weights, the
-     8-bit bounds and the filter coefficients were fitted on. The size of the resulting
-     accuracy loss is currently unmeasured.
+     8-bit bounds and the filter coefficients were fitted on. **Measured (2026-11-20) for
+     the reference part** (linked mastoids, `RESULTS.md` "Reference-mismatch cost"): feeding
+     mastoid-referenced input to the shipped model costs 3.3 points (0.4384 → 0.4051).
+     Refitting the head and 8-bit bounds on mastoid-referenced training data recovers it
+     (0.4438, inside noise). That refit is a ROM-only change, verified at golden level (100%
+     class agreement on 5,722 trials, ROM widths fit). The cleaning (ICA) part is still
+     unmeasured.
    - **Fix, in order of effort:**
      1. **Re-reference the training data to match the device before retraining.** Most of
         these datasets also recorded a mastoid or earlobe channel; re-run the feature
