@@ -333,9 +333,15 @@ classes, which is why the number is lower and why it's the honest one [review §
    diagnosis"].
 2. **Stimulus-locked.** N2/P2 features need a known stimulus onset; the product goal is continuous
    monitoring with no trigger [`RTL_REPORT.md` §9.1].
-3. **Reference and ICA mismatch.** Training data were average-re-referenced over 32–64 channels
-   and ICA-cleaned before Cz/C3/C4 were picked. A 3-electrode device can't reproduce either step.
-   **Reference, measured:** the shipped model fed linked-mastoid-referenced input drops from 0.4384
+3. **Reference and ICA preprocessing.** Training data were average-re-referenced over 32–64
+   channels and ICA-cleaned before Cz/C3/C4 were picked; the three electrodes are the output of
+   feature selection (Cz carries 13 of the 16 features), not a limit on what is recorded. **With a
+   full-cap lab amplifier (the planned live path, `PLAN.md` Phase 4 option 1) the PC computes the
+   same average reference before picking the three channels, so the reference matches training.**
+   ICA would also have to run on the PC for an exact match (for example, an unmixing matrix fitted
+   on a calibration recording and applied per sample); that is not built. The reference matters
+   only for a future device that physically has three electrodes plus a reference (e.g. the
+   ADS1299 front end). For that case, **measured:** the shipped model fed linked-mastoid-referenced input drops from 0.4384
    to 0.4051 (−3.3 points; −4.1 on the six datasets with true mastoid channels). Refitting the head
    and 8-bit bounds on mastoid-referenced training data recovers it (0.4438, inside noise). That
    refit changes only the ROM contents; it is verified bit-exact at golden level (100% class

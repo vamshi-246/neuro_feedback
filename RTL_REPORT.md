@@ -202,8 +202,11 @@ followed by the two vector scripts. The RTL needs no change unless the feature l
      for the average, or for ICA, simply are not there. Whatever physical reference the
      analog front end uses (an ear clip, a mastoid electrode, two electrodes differenced)
      gives `Cz_raw − (something else)`, a different number from what the weights, the
-     8-bit bounds and the filter coefficients were fitted on. **Measured (2026-11-20) for
-     the reference part** (linked mastoids, `RESULTS.md` "Reference-mismatch cost"): feeding
+     8-bit bounds and the filter coefficients were fitted on. **This applies only to a
+     device with three physical electrodes:** with a full-cap lab amplifier, the PC
+     computes the same average reference before picking Cz/C3/C4 (`PLAN.md` Phase 4,
+     option 1), so the reference matches training. **Measured (2026-11-20) for the
+     three-electrode case, reference part** (linked mastoids, `RESULTS.md` "Reference-mismatch cost"): feeding
      mastoid-referenced input to the shipped model costs 3.3 points (0.4384 → 0.4051).
      Refitting the head and 8-bit bounds on mastoid-referenced training data recovers it
      (0.4438, inside noise). That refit is a ROM-only change, verified at golden level (100%

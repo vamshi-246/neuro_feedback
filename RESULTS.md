@@ -402,8 +402,10 @@ the 136 validation subjects (5,722 trials), dataset-macro balanced, through the 
 was not loaded.
 
 **Question.** The training data are average-referenced: training "Cz" is Cz minus the mean of 32-64 scalp channels.
-A 3-electrode device can't form that average and would record against a physical reference. How much accuracy does
-that cost, for the 16 features the hardware already computes?
+**Scope:** with a full-cap lab amplifier (the planned live path) the PC forms that same average before picking
+Cz/C3/C4, so nothing here applies to it. The question is for a future device that physically has only three
+electrodes plus a reference (such as an ADS1299 wearable), which can't form the average. How much accuracy does
+recording against a physical reference cost, for the 16 features the hardware already computes?
 
 **Method.** Linked-mastoid re-referencing is exact from the stored data, because the average is subtracted from every
 channel alike: `Cz_avg - mean(M1, M2)_avg = Cz_raw - mean(M1, M2)_raw`. The reference pair per dataset:
