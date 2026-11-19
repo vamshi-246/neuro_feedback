@@ -65,7 +65,7 @@ they are met and committed.
 - [x] Commit `reports/` with `utilization_impl.rpt`, `timing_impl.rpt`, `power.rpt`,
       and a one-table summary: LUT, FF, BRAM36, DSP48, Fmax/WNS, power, latency in
       cycles and ms.
-- [x] Post-synthesis functional sim of at least 1 epoch, if time allows (post-synth epoch 5 and post-impl epochs 0-9; see `reports/POST_SYNTH_SIM.md`).
+- [x] Post-synthesis functional sim of at least 1 epoch, if time allows (post-synth and post-impl, epochs 0-9 each, 2026-11-19; see `reports/POST_SYNTH_SIM.md`).
 
 **Accept:** routed design, WNS ≥ 0 at the chosen clock, no latches, resource table
 committed.
@@ -85,7 +85,7 @@ PC (python hil_host.py) ─USB-UART─▶ PS (Vitis bare-metal) ─AXI-Lite─�
   - result class, 3 logits, 16 codes
   - free-running cycle counter (to measure latency on silicon)
 - [x] Block design: Zynq PS7 + `pain_axi`, PL clock from FCLK (50 or 25 MHz).
-- [~] Vitis app (done as BSP-free bare-metal `ps_app/`; written, **not compiled**; `gcc-arm-none-eabi` and `make` installed 2026-11-19, so it can now be built): receive samples from UART, write them to PL, return results.
+- [x] Vitis app (done as BSP-free bare-metal `ps_app/`; compiled 2026-11-19, `release/pain_ps.elf`, 1,428 B; not yet run on hardware): receive samples from UART, write them to PL, return results.
 - [x] `scripts/hardware/hil_host.py` (selftest against a fake PS passes; not run on hardware): sends `sim/ep_raw.mem` epochs, compares against
       `sim/exp_cls.mem` / `exp_logit.mem` / `exp_q.mem`, prints PASS/FAIL per epoch.
 - Bandwidth check: 3 ch × 3 B × 1 kHz ≈ 9 kB/s real time. UART at 921600 baud ≈ 92 kB/s,
@@ -196,7 +196,7 @@ engineered, not hand-waved.
 No new features after this. Bugs in demo-critical paths only.
 
 ### Phase 6: Write-up (last 3 days; report + slides can start as soon as Phase 1 results exist)
-- [ ] Report: intro and motivation → literature review and gap → dataset and honest
+- [~] (draft 1 in `docs/report/report.md`, 2026-11-19; on-board results are `TODO(board)`) Report: intro and motivation → literature review and gap → dataset and honest
       evaluation protocol → model and feature selection (summarize `RESULTS.md`) →
       hardware architecture (`RTL_REPORT.md`, `hardware.html`) → verification chain →
       implementation results (resource/timing/power table) → on-board results →
@@ -277,3 +277,11 @@ Update this as phases complete (date, what was done, evidence/commit).
 - 2026-11-19: `data_cache/` downloaded (678 subjects, 9 datasets, 19 GB, all verified by `download_dataset.py`; run with `.venv/bin/python`, a venv with scipy added because system pip is locked). The first Zybo was dead (no USB enumeration on the laptop); replacement due 2026-11-20, so nothing is tested on hardware yet.
 - 2026-11-19: Phase 3 draft 3: Vijayakumar 2017 (N=25, leave-one-subject-out, BCA), Misra 2017 (48 data points, non-subject-disjoint LOO, best-of-grid) and Mari 2023 upgraded to full text; Cao ECG resource table corrected (28 BRAM, not 0). Still abstract-only (paywalled): Huang 2013, Schulz 2012, Zhuang 2026, cold-pressor protocols. Details in §7 of the review.
 - 2026-11-19: user installed `gcc-arm-none-eabi` + `make`. Overnight unattended work (items 1–6, no board) handed to a new session via `docs/NEXT_SESSION.md`; Phase 5 deliberately not started (T2 gating).
+- 2026-11-19 (overnight, unattended, items 1-6 of `docs/NEXT_SESSION.md`; no board):
+  - Item 1, **done**. The split checkpoint and feature archives are not on this machine (they stayed on the Windows PC). `scripts/hardware/val_split.py` rebuilds the validation set from the committed `all9_qc.json` subject list and the split seed 20260725 (`evaluate_golden.py --split-from-seed`). `outputs/deploy/rtl_golden_validation_ubuntu.json` matches the committed file in **every field**: 5,722 trials, 136 subjects, class agreement 1.0, both dataset-macro 0.4384028364271686, identical code-mismatch fractions. Only `float_codes_match_archive` is null (no archive). `unittest`: 64 OK. Commit 8e3ee28.
+  - Item 2, **done, with an explained deviation**. `scripts/hardware/hil_fullset.py prepare` builds `outputs/hil_fullset/hil_fullset.npz` (gitignored); `run --selftest` gives 5,722/5,722 bit-exact, 136 subjects. Deviation: the bitstream keeps 1,000 pre-trigger samples, but ds005286/ds005291 have onset 1100 in 3,000-sample epochs, so 543 trials get 100 padded samples. 6 of those change class: expected **board-window accuracy 0.4395206820791302**, native-epoch 0.4384028364271686 (= item 1). Both are reported. 0.4384 stays the headline. The board-day command is in `docs/board_bringup.md`. Commit aa775a5.
+  - Item 3, **done**. `scripts/hardware/hil_live.py`: 1 kHz paced replay with STREAMING / WAITING / RESULT, true class and tally. Selftest: 3 trials, 3/3 bit-exact, pacing 999.6 samples/s mean. Commit f426604.
+  - Item 4, **done**. Post-synthesis netlist, epochs 0-9: 10/10 exact on A, B, codes, logits, class and trigger-drop (174 min). B is exact here (the routed-netlist B complement comes from opt/place). `reports/POST_SYNTH_SIM.md` updated, logs in `reports/sim_logs/postsynth_top_ep*.log`. Commit 6e1e2e8.
+  - Item 5, **done**. `make -C ps_app` needed `-lgcc` (`__aeabi_uidiv` for the baud divisor); `-Wall -Wextra` clean; 1,428 B text vs 192 KB OCM; ARM-to-Thumb `blx` checked. `release/pain_ps.elf` committed; `load_board.sh` falls back to it and creates `build/`. UART protocol unchanged; `hil_host.py --selftest` 10/10. Commit 4d38e06.
+  - Item 6, **done (draft 1)**. `docs/report/report.md`: all sections of the Phase 6 outline, each number with its repo source, `TODO(board)` for silicon. Commit 7d24e66, updated in the log commit.
+  - Nothing blocked. Still waiting for the board (replacement due 2026-11-20): programming, `hil_host.py` 10/10, on-silicon latency, `hil_fullset.py run`, `hil_live.py` demo video. Doc inconsistency noticed but not edited: `FPGA_DEPLOYMENT.md` says "132 unseen subjects"; the JSON and this run say 136.

@@ -209,12 +209,13 @@ Design decisions [`RTL_REPORT.md` §4–5]:
 |---|---|---|---|---|
 | Float reference vs training archive | identical features | 2 subjects | identical | `RTL_REPORT.md` §7 |
 | Integer golden vs float software | class, codes, accuracy | **all 5,722 validation trials, 136 subjects** | class agreement **100%**; dataset-macro 0.4384 both; 99.80% of codes identical, rest off by 1 | `rtl_golden_validation.json` |
-| Same, re-run on Ubuntu with a reconstructed split | as above | as above | see note below | `rtl_golden_validation_ubuntu.json` (if committed) |
+| Same, re-run on Ubuntu with a reconstructed split | as above | as above | **identical in every field** (trials, subjects, both accuracies, code fractions, per-feature mismatch) | `rtl_golden_validation_ubuntu.json` |
 | `filtfilt_engine` RTL vs golden | filter outputs | 6 bands, 1,500 samples each | bit-exact | `RTL_REPORT.md` §7 |
 | `pain_classifier_top` RTL vs golden (Icarus) | 32 A/B, 16 codes, 3 logits, class, stray-trigger drop | 10 epochs: 8 real (4 datasets, all 3 classes), 1 saturation stress, 1 all-zero | **10/10 bit-exact** | `RTL_REPORT.md` §7 |
 | `pain_axi` (AXI-Lite) vs golden (Icarus) | same, driven only through AXI writes | 10 epochs + back-to-back | 10/10 bit-exact; on-chip latency counter 2,305,017–2,305,544 cycles | `PLAN.md` log 2026-11-17 |
 | Post-implementation netlist (xsim) | class, logits, codes, trigger drop | 10 epochs | **10/10 exact** (internal B probe bit-inverted by the optimizer; explained, primary outputs exact) | `reports/POST_SYNTH_SIM.md` |
-| Post-synthesis netlist (xsim) | same | 10 epochs | see `reports/POST_SYNTH_SIM.md` | `reports/POST_SYNTH_SIM.md` |
+| Post-synthesis netlist (xsim) | 16 A, 16 B, codes, logits, class, trigger drop | 10 epochs | **10/10 exact, A and B included**; latency 2,305,032–2,305,544 cycles, equal to post-implementation epoch for epoch | `reports/POST_SYNTH_SIM.md` |
+| Full-set HIL host, fake board | class, logits, codes per trial; accuracy | 5,722 trials | 5,722/5,722 (host logic only); board-window macro 0.4395, native 0.4384 | `outputs/hil_fullset/hil_fullset_selftest.json` |
 | Route F demo (Icarus) | class LEDs, match LED, negative test | 3 epochs + paced mode | pass; corrupted expectation leaves match LED dark | `docs/board_bringup.md` |
 | **Silicon (HIL), 10 committed epochs** | class, logits, codes | 10 epochs | `TODO(board)` | `hil_host.py` |
 | **Silicon (HIL), full validation set** | class, logits, codes, accuracy | 5,722 trials | `TODO(board)` | `hil_fullset.py` |
@@ -225,8 +226,8 @@ validated separately against float software.
 *Note on the Ubuntu re-run.* The split checkpoint and feature archives are gitignored and were
 not moved from the original Windows machine. `scripts/hardware/val_split.py` rebuilds the
 validation set from the committed subject list and the split seed. It can only be called the
-locked split if it reproduces 5,722 trials and 0.4384028364271686 exactly. The result of that
-check is logged in `PLAN.md` (2026-11-19).
+locked split if it reproduces 5,722 trials and 0.4384028364271686 exactly. It did: every field of
+the summary matches the committed file (2026-11-19, `PLAN.md` log).
 
 ## 7. Implementation results
 
@@ -260,8 +261,9 @@ USB. Planned measurements, all scripted [`docs/board_bringup.md`]:
 - `TODO(board)` full validation set on silicon (`hil_fullset.py run`): bit-exact trial count and
   dataset-macro balanced accuracy. Expected to equal the golden model on every trial. Note: the
   bitstream keeps 1,000 pre-trigger samples, so for ds005286 and ds005291 (onset at 1.1 s) the
-  host pads the last 100 samples of the 3 s window (see `hil_fullset.py`). Both the board-window
-  and the native-epoch accuracies are reported.
+  host pads the last 100 samples of the 3 s window (543 trials; see `hil_fullset.py`). Expected
+  board-window accuracy **0.4395** (6 trials change class against the native epoch); native-epoch
+  0.4384 [`outputs/hil_fullset/hil_fullset_selftest.json`].
 - `TODO(board)` live-paced replay at 1 kHz (`hil_live.py`) and demo video; Route F LED demo as
   fallback.
 
@@ -313,9 +315,10 @@ classes, which is why the number is lower and why it's the honest one [review §
    The accuracy loss is **unmeasured** [`RTL_REPORT.md` §9.2].
 4. **Laser-power confound.** Stimulus intensity alone predicts nearly as well as EEG; EEG adds
    +1.88 points on top of it [`RESULTS.md`].
-5. **Epoch window vs bitstream.** The core is built with 1 s pre-trigger; two of nine datasets have
-   a 1.1 s pre-stimulus epoch, so board replay of those trials pads 100 samples
-   [`scripts/hardware/hil_fullset.py`].
+5. **Epoch window vs bitstream.** The core is built with 1 s pre-trigger. Two of nine datasets have
+   a 1.1 s pre-stimulus epoch, so board replay of those 543 trials pads 100 samples, and 6 of them
+   change class (board-window 0.4395 vs 0.4384) [`outputs/hil_fullset/hil_fullset_selftest.json`].
+   0.4384 stays the headline: it is the model's accuracy on the native epochs.
 6. **Netlist timing simulation.** The netlist simulations are functional; `post_impl.sdf` is
    generated but not simulated [`reports/POST_SYNTH_SIM.md`].
 7. **Silicon.** `TODO(board)`: no measurement on hardware yet.
