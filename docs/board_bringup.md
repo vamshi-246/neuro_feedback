@@ -83,3 +83,32 @@ Simulation (`bash sim/run_demo_sim.sh`, Icarus, ~1 min): sw=0, 1, 2 give the rig
 divider shortened in the testbench) passes; a deliberately corrupted expectation ROM leaves the class LED right and the match LED dark.
 Resources: 5,532 LUT, 5,137 FF, 46.5 BRAM36 (the sample ROM is about 24), WNS +7.007 ns at 50 MHz, 0.232 W, DRC clean (`reports/demo/`).
 Not tested on hardware: MMCM lock, pin mapping, button feel. The 125 MHz sysclk (K17) is confirmed from the Digilent board files.
+
+## Live preprocessing on the ARM (Phase 4, live path): NOT yet run on the board
+Product view: amplifier → **ARM** (preprocessing) → PL classifier. In the lab the laptop only forwards the amplifier's
+raw frames (every channel, int24 at 2⁻⁵ µV, 1 kHz), standing in for the front-end chip. The PS app (`ps_app/main.c` +
+`ps_app/arm_chain.c`) does:
+1. average reference (exact integer form `N·x − Σx`, only for Cz/C3/C4);
+2. 0.078 Hz DC removal;
+3. ±4 mV clamp and 50 Hz notch;
+4. conversion to the PL's 20-bit / 2⁻¹⁰ µV samples;
+5. the ±100 µV trial-reject flag.
+
+Results are queued on the ARM, so none are lost while streaming continues. The UART switches to 4 Mbaud at run time
+(64 channels need about 194 kB/s); the old `hil_host.py` / `hil_live.py` commands are unchanged.
+
+Board-day steps (rebuild and reload the PS app first: `make -C ps_app`, then `bash scripts/hardware/load_board.sh
+ps_app/pain_ps.elf`):
+```
+.venv/bin/python scripts/live/arm_stream.py --port /dev/ttyUSB1 --subject ds005284/sub-001            # verify, link speed
+.venv/bin/python scripts/live/arm_stream.py --port /dev/ttyUSB1 --subject ds005284/sub-001 --paced    # real-time 1 kHz demo
+```
+Pass = every result bit-exact with the golden model on the Python chain's output, the ARM's sample hash equal to Python's
+(checks every sample, not just the results), matching reject flags, and 0 UART overruns. Needs the continuous recording
+in `data_cache/continuous/` (`.venv/bin/python scripts/live/arm_chain.py download`).
+
+Checked without the board (2026-11-20):
+- `arm_chain.c` compiled natively equals the Python reference bit for bit on whole recordings (`arm_chain.py ctest`).
+- `arm_stream.py --selftest` passes: protocol, 4 Mbaud switch, result queue, reject flags, hash.
+- ARM-side cost and timing at 4 Mbaud are **not** measured. If overruns appear, lower `--baud` to 3,000,000 or
+  stream `--paced`.

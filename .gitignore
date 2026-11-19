@@ -25,3 +25,4 @@ RTL/clockInfo.txt
 build/
 .venv/
 ps_app/*.elf
+ps_app/test_chain_host
