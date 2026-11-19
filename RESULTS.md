@@ -443,6 +443,63 @@ this measures the reference part of open issue 2, not the cleaning part.
 **Still open:** the cleaning half. A raw device stream also lacks the ICA cleaning these derivatives carry. Measuring
 that needs the pre-ICA derivatives, which this project hasn't downloaded.
 
+## ICA cleaning cost, and the live preprocessing chain (measured 2026-11-20)
+
+`scripts/live/ica_cleaning.py`; numbers in `outputs/ica_cleaning/ica_cleaning.json`, learned marker in
+`outputs/ica_cleaning/marker.json`. All scores: shipped model, 8-bit hardware path, the 136 validation subjects
+(5,722 trials), dataset-macro balanced. The test split was not loaded.
+
+**What the lab did.** From the lab's script on OpenNeuro (`code/preprocessing_*.m`), the chain is:
+1. 1-100 Hz band-pass and 48-58 Hz notch;
+2. epoch -1..2 s and baseline;
+3. **manual** bad-trial deletion and bad-channel interpolation;
+4. extended-Infomax ICA, then **manual** rejection of artefact components;
+5. **30 Hz low-pass**, then average reference, giving `rerefer` (our training data).
+
+OpenNeuro also publishes `derivatives/mark_ica`: the same epochs after ICA, with the rejected components marked but
+not yet removed (on average 10.1 of 32-64 per subject). That makes it possible to rebuild every variant below
+exactly.
+
+| Version of Cz/C3/C4 | Dataset-macro | Same class as training data |
+|---|---|---|
+| `rerefer` (training condition) | 0.4384 | 100% |
+| lab chain reproduced by this script (lab marks removed, 30 Hz low-pass, average reference) | 0.4391 | 99.7% |
+| **no ICA**: lab filters and average reference, no component removed | **0.4280** | 83.6% |
+| no ICA and no 30 Hz low-pass: 1-100 Hz and notch, average reference only | 0.4460 | — |
+| no ICA, trials with any \|x\| > 100 uV rejected | 0.4280 on the 99.8% of trials kept | — |
+| automatic marking on the lab's own ICA decomposition | 0.3930 | 70.7% |
+| **automatic ICA, live-style** (own extended Infomax, fitted on 75% of a subject's trials, applied to the other 25%, 4-fold) | **0.3828** | 67.6% |
+
+- **Reproduction check.** The median max difference from `rerefer` is 0.05 uV. ds005280 sub-190 is the exception:
+  its published marks evidently don't match what was removed for `rerefer` (RMS difference 3.8 uV). Five more
+  subjects differ by 1-2.7 uV.
+- **Skipping ICA costs about 1 point** (0.4384 -> 0.4280), inside the ~1.5-point bar. Skipping the 30 Hz low-pass as
+  well gives 0.4460. That is also inside noise; read it as "no measurable effect", not a gain.
+- **Automatic ICA is worse than no ICA**: -4.5 points on the lab's decomposition, -5.6 live-style.
+  - The marker was learned from the lab's own manual marks on 36 training subjects: logistic regression over 10
+    per-component features (topography, eye-proxy correlations, spectral slope, kurtosis, variance share,
+    stimulus-locked SNR).
+  - It agrees with the lab at subject-grouped-CV F1 0.68 (precision 0.64, recall 0.73). Gradient boosting reached
+    0.71, not enough to change the conclusion.
+  - Every wrong removal takes part of the evoked response with it, and 10 of the 16 features are ERP or low-band
+    power at Cz. ICLabel, the standard automatic classifier, was not tested: installing it was not permitted in
+    this session.
+- **Amplitude rejection does nothing here**, because the lab already deleted the bad trials by hand. A live stream
+  has no such deletion, so the +-100 uV reject stays a sensible guard there.
+
+**Live preprocessing chain this supports** (lab 64-channel cap -> PC -> board):
+1. 1-100 Hz band-pass and 48-58 Hz notch, as the lab did.
+2. Average reference over all scalp channels.
+3. Pick Cz/C3/C4.
+4. Scale to 20-bit / 2^-10 uV and stream with the stimulus trigger.
+5. The 30 Hz low-pass is optional (no measurable effect).
+6. Add a +-100 uV trial reject in place of the lab's manual trial deletion.
+7. **No automatic ICA.** If ICA is wanted, an expert marks components by hand on a calibration recording, as the
+   lab did; the fixed unmixing matrix is then applied per sample.
+
+**Still not measured:** the lab's manual trial deletion and bad-channel interpolation, which happen before ICA. All
+the variants above inherit them.
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

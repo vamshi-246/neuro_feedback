@@ -210,8 +210,11 @@ followed by the two vector scripts. The RTL needs no change unless the feature l
      mastoid-referenced input to the shipped model costs 3.3 points (0.4384 → 0.4051).
      Refitting the head and 8-bit bounds on mastoid-referenced training data recovers it
      (0.4438, inside noise). That refit is a ROM-only change, verified at golden level (100%
-     class agreement on 5,722 trials, ROM widths fit). The cleaning (ICA) part is still
-     unmeasured.
+     class agreement on 5,722 trials, ROM widths fit). **Cleaning part, measured
+     (2026-11-20, `RESULTS.md` "ICA cleaning cost"):** with the lab's filters and average
+     reference but no ICA, 0.4280 (−1.0, inside noise). Automatic ICA marking is worse than
+     none (−4.5 to −5.6 points), because wrong removals cut the evoked potential. Live path:
+     no automatic ICA, plus a ±100 µV trial reject.
    - **Fix, in order of effort:**
      1. **Re-reference the training data to match the device before retraining.** Most of
         these datasets also recorded a mastoid or earlobe channel; re-run the feature
