@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hil_host as hh    # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "scripts", "preprocessing"))   # winning_config, val_split deps
 ARCHIVE = os.path.join(REPO, "outputs", "hil_fullset", "hil_fullset.npz")
 N, TRIG = hh.N_SAMPLES, hh.TRIG_AT
 
@@ -193,6 +194,12 @@ def run(args):
                   f"({el / (k + 1):.2f} s/trial)", flush=True)
 
     sel = idx
+    out = args.out or os.path.join(os.path.dirname(args.archive),
+                                   "hil_fullset_selftest.json" if args.selftest
+                                   else "hil_fullset_board.json")
+    # raw per-trial board classes first, so a failure in the summary cannot lose the run
+    np.savez(out.replace(".json", "_raw.npz"), trial=sel, board_cls=got[sel],
+             latency=np.array(lat), mismatched=np.array([f["trial"] for f in fails], int))
     summary = {
         "mode": (f"selftest (fake board; hw_golden recomputed from received bytes on the first "
                  f"{args.live_golden} trials, exact-window lookup of golden on the rest)")
@@ -213,9 +220,6 @@ def run(args):
         "first_failures": fails[:20],
     }
     print(json.dumps({k: v for k, v in summary.items() if k != "first_failures"}, indent=2))
-    out = args.out or os.path.join(os.path.dirname(args.archive),
-                                   "hil_fullset_selftest.json" if args.selftest
-                                   else "hil_fullset_board.json")
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)
     print(("PASS" if nfail == 0 else "FAIL") + f": {len(sel) - nfail}/{len(sel)} trials bit-exact"
