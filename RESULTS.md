@@ -571,6 +571,77 @@ golden model on the Python chain's output, the ARM's sample hash equal to Python
 overruns. Real-time results appear <= 47-74 ms after the epoch ends. Details: `docs/board_bringup.md`,
 `reports/board/arm_stream_*.json`.
 
+## Toward a continuous device: causal filters and self-triggering (measured 2026-11-21)
+
+Asked by the user after the deadline moved to 2026-12-02 (this overrides Phase 5's "at most one measurement").
+"Continuous" is split into four measurable gates. Scripts: `scripts/hardware/causal_filter.py` (gates 1-2, locked
+split, all 5,722 validation trials) and `scripts/live/self_trigger.py` (gates 3-4, 27 raw continuous validation
+recordings, 840 located rated trials, 15 h of EEG). Outputs: `outputs/causal_filter/causal_filter.json`,
+`outputs/self_trigger/self_trigger*.json`. Dataset-macro balanced accuracy, 8-bit hardware path; refits change
+only head and bounds and are in memory only (nothing shipped changes).
+
+**Gate 1: causal filters instead of zero-phase.** The six causal Butterworth bands delay the signal by their group
+delay at band centre: delta 275 ms, theta 208, gamma 55, beta 49, ERP 29, broadband 19 ms. Epochs are prefixed with
+a 1 s odd reflection so the filter starts as if it had been running.
+
+| variant | validation | hardware change |
+|---|---|---|
+| zero-phase, shipped (control; refit here gives the same) | 0.4384 | none |
+| causal, shipped weights and bounds | 0.3967 (-4.2) | forward-only filter |
+| causal, head + bounds refit | 0.4250 (-1.3, borderline) | + ROMs |
+| causal, all windows 120 ms later (D picked on training subjects), refit | **0.4344** (-0.4) | + window constants |
+| causal, each band advanced by its own group delay, refit | **0.4368** (-0.2) | + per-band window offsets |
+
+Causal filtering costs nothing measurable once the windows allow for the filter delay. The result is ready 120 ms
+later (at onset + 1.12 s instead of after the 2 s epoch plus reverse pass). Caveat: the lab's own zero-phase EEGLAB
+filters are still in the epochs; gate 4 removes that caveat by using raw recordings.
+
+**Gate 2: how precise must a trigger be?** Shipped model, onset moved by the trigger error:
+
+| error (ms) | -200 | -100 | -50 | -25 | 0 | +25 | +50 | +100 | +200 |
+|---|---|---|---|---|---|---|---|---|---|
+| validation | 0.3710 | 0.4191 | 0.4298 | 0.4379 | 0.4384 | 0.4421 | 0.4466 | 0.4496 | 0.4584 |
+| training | 0.3905 | 0.4333 | 0.4507 | 0.4535 | 0.4564 | 0.4594 | 0.4640 | 0.4646 | 0.4467 |
+
+Asymmetric: early triggers hurt (-100 ms costs ~2 points, -200 ms ~6), late ones up to +100 ms do not. Safe band:
+about -50 to +100 ms. (The validation rise at +200 ms is not on training subjects, so it is not read as a gain.)
+
+**Gate 3: can the device find the stimulus from the EEG alone?** Raw recording -> ARM chain (bit-exact model) ->
+causal 1-30 Hz at Cz -> matched filter against a 600 ms grand-average laser-evoked template from 80 training
+subjects (3,082 trials). Detection = local maximum of the template gain with r >= 0.4, no 100 uV artifact, 1.5 s
+refractory; available 600 ms after the onset it estimates. Threshold leave-one-subject-out for a target false-alarm
+rate (false alarm = more than 1.5 s from every event marker in the file).
+
+| false alarms / min | 0.5 | 1 | 2 | 5 |
+|---|---|---|---|---|
+| hits within +-50 ms (Cz) | 9.2% | 12.0% | 15.1% | 20.2% |
+| hits within +-100 ms (Cz) | 10.8% | 14.2% | 18.0% | 24.9% |
+| hits within +-50 ms (mean of Cz, C3, C4) | 1.4% | 3.0% | 7.6% | 15.2% |
+
+Threshold-independent bound: the *strongest* detection within 1.5 s of a real stimulus is within +-50 ms of it for
+only 27% of trials (35% within 100 ms; median offset +51 ms, 10-90% range -659 to +954 ms). Single-trial
+laser-evoked responses at one or three electrodes are too weak against ongoing EEG to time the stimulus. Many
+detections fall within 1.5 s of some marker (unrated stimuli, prompts, other modalities in ds005293): they are not
+counted as false alarms, which flatters the false-alarm rate if anything.
+
+**Gate 4: end to end, no marker.** For trials the detector does find, the class from features at the detected
+onset equals the class at the true onset for 97-98% of them (gate-1 causal model, D = 120). Accuracies on those
+77-170 detected trials are too few to read. With the true onset, the continuous causal stream (raw recording, ARM
+chain, running causal filters) scores 0.4653 with the causal model on all 840 trials (shipped model on the same
+stream: 0.4694; lab epochs zero-phase on the same trials: 0.4373). That subset swings by 2-3 points between
+variants (lab-epoch causal shipped gives 0.4573 there, but 0.3967 on the full set), so read it only as "no loss
+from running the filters continuously on raw data".
+
+**Conclusion.**
+- Sample-by-sample (causal) processing is feasible: no measurable accuracy cost with delay-compensated windows,
+  confirmed on raw continuous streams. This removes the epoch buffer and the reverse filter pass.
+- A device that runs continuously but still needs the stimulus time is therefore feasible today if the stimulus
+  comes with a marker (laser, contact-heat or any controlled stimulator outputs one), and tolerates a marker up to
+  ~50 ms early or ~100 ms late.
+- Finding the stimulus from EEG alone does not work with these features: 12% of trials at 1 false alarm/min.
+- A trigger-free index of ongoing (tonic) pain cannot be evaluated on these nine datasets, which are all brief
+  laser stimuli; it needs tonic-pain recordings and non-evoked features (Path C), and remains future work.
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

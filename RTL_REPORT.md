@@ -186,6 +186,11 @@ followed by the two vector scripts. The RTL needs no change unless the feature l
    pain on any person with no trigger. That needs a model retrained on untriggered
    windows. The filter engine, feature engine, quantizer and classifier carry over. The
    trigger logic would become a periodic window scheduler.
+   **Measured 2026-11-21** (`RESULTS.md`, "Toward a continuous device"): causal filters cost
+   nothing measurable with delay-compensated windows (0.4344-0.4368 vs 0.4384); a trigger may be
+   ~50 ms early to ~100 ms late; self-triggering from the EEG with a matched filter finds only 12%
+   of trials at 1 false alarm/min. Continuous causal operation therefore needs an external stimulus
+   marker; trigger-free monitoring needs non-evoked features and tonic-pain data.
 2. **Electrode reference and cleaning: the device sees a different signal than the model
    was trained on, even on the same 3 electrodes.** This is not about which channels were
    picked — it is about what each channel's voltage was measured *against*, and that was

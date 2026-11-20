@@ -349,7 +349,21 @@ classes, which is why the number is lower and why it's the honest one [review §
    model barely discriminates beyond the subject's own most common class [`RESULTS.md`, "The
    diagnosis"].
 2. **Stimulus-locked.** N2/P2 features need a known stimulus onset; the product goal is continuous
-   monitoring with no trigger [`RTL_REPORT.md` §9.1].
+   monitoring with no trigger [`RTL_REPORT.md` §9.1]. **Measured (four gates):**
+   - *Causal filters* (needed to process sample by sample) cost nothing measurable once the
+     windows allow for the filter delay: 0.4344 with all windows 120 ms later (picked on training
+     subjects) and 0.4368 with per-band offsets, vs 0.4384. The shipped weights alone drop to 0.3967.
+   - *Trigger precision:* an onset error from about −50 to +100 ms costs under 1 point; −100 ms
+     costs ~2 and −200 ms ~6.
+   - *Self-triggering from the EEG* (matched filter on the ARM-chain output of 27 raw recordings,
+     thresholds leave-one-subject-out) finds only 12% of trials within ±50 ms at 1 false alarm per
+     minute (20% at 5/min). Even the best detection near each stimulus is on time for only 27%.
+   - Detected trials keep their true-onset class 97–98%, and the continuous causal stream on raw
+     data shows no loss at the true onset.
+
+   So a continuous device is feasible **with an external stimulus marker**, not trigger-free with
+   these evoked features. A tonic-pain index cannot be tested on these laser datasets
+   [`RESULTS.md`, "Toward a continuous device"; `outputs/causal_filter/`, `outputs/self_trigger/`].
 3. **Reference and ICA preprocessing.** Training data were average-re-referenced over 32–64
    channels and ICA-cleaned before Cz/C3/C4 were picked; the three electrodes are the output of
    feature selection (Cz carries 13 of the 16 features), not a limit on what is recorded. **With a
@@ -392,8 +406,10 @@ classes, which is why the number is lower and why it's the honest one [review §
 - **Ship the mastoid-referenced ROMs** for a real 3-electrode device. The cost is measured and
   recoverable (§10.3); it needs only `hw_golden.py --write-mem` from a mastoid-refit export and a
   rebuilt bitstream. Next: measure the ICA-cleaning half on pre-ICA derivatives.
-- **Causal-filter cost:** replace `sosfiltfilt` with `sosfilt` and rescore. This is the first step
-  toward continuous operation [`PLAN.md` Phase 5].
+- **Causal (streaming) core:** measured free of accuracy cost with delay-compensated windows
+  (§10.2). Building it means a forward-only `filtfilt_engine`, new window constants and refit
+  ROMs; it removes the epoch buffer and the reverse pass, and the result is ready 1.12 s after
+  the stimulus.
 - **Path C, a continuous per-user neurofeedback index:** causal filters, sliding 1–2 s windows,
   no ERP features, writable per-user bias registers, artifact gate, feedback output. It needs new
   training data (tonic or spontaneous pain). The filter engine, feature engine, quantizer and
