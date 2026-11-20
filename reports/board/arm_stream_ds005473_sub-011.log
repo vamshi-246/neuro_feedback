@@ -1,0 +1,150 @@
+ds005473/sub-011: 63 ch, 63 averaged, 1776781 frames (1776.8 s), 129 triggers, 191 B/frame, link speed @ 4000000 baud
+  trial 1/129: board High     true High     reject 0
+  trial 2/129: board High     true High     reject 0
+  trial 3/129: board Low      true Moderate reject 0
+  trial 4/129: board High     true High     reject 0
+  trial 5/129: board Low      true Moderate reject 0
+  trial 6/129: board Moderate true Moderate reject 0
+  trial 7/129: board Low      true Moderate reject 0
+  trial 8/129: board High     true High     reject 0
+  trial 9/129: board Low      true Moderate reject 1
+  trial 10/129: board High     true Moderate reject 0
+  trial 11/129: board Low      true Moderate reject 0
+  trial 12/129: board High     true High     reject 0
+  trial 13/129: board Moderate true Moderate reject 1
+  trial 14/129: board High     true Moderate reject 0
+  trial 15/129: board Low      true Low      reject 0
+  trial 16/129: board High     true Moderate reject 0
+  trial 17/129: board Low      true Low      reject 0
+  trial 18/129: board Low      true Moderate reject 0
+  trial 19/129: board High     true High     reject 0
+  trial 20/129: board Low      true Low      reject 0
+  trial 21/129: board Low      true Moderate reject 0
+  trial 22/129: board Low      true Low      reject 0
+  trial 23/129: board Low      true Low      reject 0
+  trial 24/129: board High     true Moderate reject 0
+  trial 25/129: board Low      true Moderate reject 0
+  trial 26/129: board High     true Moderate reject 0
+  trial 27/129: board Low      true Low      reject 0
+  trial 28/129: board High     true Moderate reject 0
+  trial 29/129: board Low      true Low      reject 0
+  trial 30/129: board High     true High     reject 0
+  trial 31/129: board Low      true Moderate reject 0
+  trial 32/129: board Low      true Moderate reject 0
+  trial 33/129: board Low      true Low      reject 0
+  trial 34/129: board High     true High     reject 0
+  trial 35/129: board Low      true Low      reject 0
+  trial 36/129: board High     true Moderate reject 0
+  trial 37/129: board Low      true Low      reject 0
+  trial 38/129: board Low      true Moderate reject 0
+  trial 39/129: board Low      true Low      reject 0
+  trial 40/129: board Low      true Moderate reject 0
+  trial 41/129: board High     true High     reject 0
+  trial 42/129: board Low      true Low      reject 0
+  trial 43/129: board High     true Moderate reject 0
+  trial 44/129: board Low      true Low      reject 0
+  trial 45/129: board Low      true Low      reject 0
+  trial 46/129: board High     true High     reject 0
+  trial 47/129: board Low      true Low      reject 0
+  trial 48/129: board High     true High     reject 0
+  trial 49/129: board Low      true Low      reject 0
+  trial 50/129: board High     true Moderate reject 0
+  trial 51/129: board Low      true Moderate reject 0
+  trial 52/129: board High     true Moderate reject 0
+  trial 53/129: board Low      true Low      reject 0
+  trial 54/129: board High     true High     reject 0
+  trial 55/129: board Low      true Moderate reject 0
+  trial 56/129: board High     true Moderate reject 0
+  trial 57/129: board Low      true Low      reject 0
+  trial 58/129: board Low      true Low      reject 0
+  trial 59/129: board High     true High     reject 0
+  trial 60/129: board Low      true Moderate reject 0
+  trial 61/129: board Low      true Moderate reject 0
+  trial 62/129: board Low      true Moderate reject 0
+  trial 63/129: board Moderate true Low      reject 0
+  trial 64/129: board Low      true Low      reject 0
+  trial 65/129: board High     true Moderate reject 0
+  trial 66/129: board Low      true Low      reject 0
+  trial 67/129: board High     true High     reject 0
+  trial 68/129: board Low      true Low      reject 0
+  trial 69/129: board High     true Moderate reject 0
+  trial 70/129: board Low      true Low      reject 0
+  trial 71/129: board High     true Moderate reject 0
+  trial 72/129: board Low      true Low      reject 0
+  trial 73/129: board High     true High     reject 0
+  trial 74/129: board Low      true Low      reject 0
+  trial 75/129: board High     true Moderate reject 0
+  trial 76/129: board Low      true Low      reject 0
+  trial 77/129: board High     true High     reject 0
+  trial 78/129: board Low      true Moderate reject 0
+  trial 79/129: board High     true Moderate reject 0
+  trial 80/129: board Low      true Low      reject 0
+  trial 81/129: board High     true Moderate reject 0
+  trial 82/129: board Low      true Low      reject 0
+  trial 83/129: board Low      true Moderate reject 0
+  trial 84/129: board High     true High     reject 0
+  trial 85/129: board Moderate true Low      reject 0
+  trial 86/129: board High     true High     reject 0
+  trial 87/129: board Low      true Moderate reject 0
+  trial 88/129: board Low      true Low      reject 0
+  trial 89/129: board High     true Moderate reject 0
+  trial 90/129: board Low      true Low      reject 0
+  trial 91/129: board High     true High     reject 0
+  trial 92/129: board Low      true Low      reject 0
+  trial 93/129: board High     true High     reject 0
+  trial 94/129: board Low      true Low      reject 0
+  trial 95/129: board High     true High     reject 0
+  trial 96/129: board High     true Low      reject 0
+  trial 97/129: board High     true Moderate reject 0
+  trial 98/129: board Low      true Low      reject 0
+  trial 99/129: board High     true High     reject 0
+  trial 100/129: board Low      true Low      reject 0
+  trial 101/129: board High     true Moderate reject 0
+  trial 102/129: board Low      true Low      reject 0
+  trial 103/129: board Moderate true Moderate reject 0
+  trial 104/129: board Low      true Low      reject 0
+  trial 105/129: board Moderate true Low      reject 0
+  trial 106/129: board High     true High     reject 0
+  trial 107/129: board Low      true Low      reject 0
+  trial 108/129: board High     true High     reject 0
+  trial 109/129: board Low      true Moderate reject 0
+  trial 110/129: board Low      true Low      reject 0
+  trial 111/129: board High     true High     reject 0
+  trial 112/129: board Low      true Low      reject 0
+  trial 113/129: board High     true High     reject 0
+  trial 114/129: board Low      true Low      reject 0
+  trial 115/129: board High     true High     reject 0
+  trial 116/129: board Low      true Moderate reject 0
+  trial 117/129: board Low      true Low      reject 0
+  trial 118/129: board Low      true Low      reject 0
+  trial 119/129: board High     true High     reject 0
+  trial 120/129: board Low      true Low      reject 0
+  trial 121/129: board High     true Moderate reject 0
+  trial 122/129: board Low      true Low      reject 0
+  trial 123/129: board Low      true Low      reject 0
+  trial 124/129: board High     true High     reject 0
+  trial 125/129: board Low      true Moderate reject 0
+  trial 126/129: board Low      true Moderate reject 0
+  trial 127/129: board High     true Moderate reject 0
+  trial 128/129: board Low      true Moderate reject 0
+  trial 129/129: board High     true Moderate reject 0
+{
+  "subject": "ds005473/sub-011",
+  "mode": "board /dev/ttyUSB1",
+  "paced": false,
+  "baud": 4000000,
+  "frames": 1776781,
+  "channels": 63,
+  "averaged": 63,
+  "triggers": 129,
+  "results": 129,
+  "exact_vs_golden": 129,
+  "arm_hash_match": true,
+  "uart_overruns": 0,
+  "junk_bytes": 0,
+  "stream_s": 854.89,
+  "frames_per_s": 2078.4,
+  "correct_vs_rating": 77,
+  "result_seen_after_window_ms_max": null
+}
+PASS 

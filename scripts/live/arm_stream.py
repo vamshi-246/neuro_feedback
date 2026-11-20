@@ -225,9 +225,20 @@ def main():
         import serial
         ser = serial.Serial(a.port, 921600, timeout=2.0)
     link = Link(ser)
-    if not link.ping():
-        sys.exit("no PAIN reply (PS app running? right port?)")
-    if a.baud != 921600:
+
+    def try_ping():
+        try:
+            return link.ping()
+        except TimeoutError:
+            return False
+    if not try_ping():
+        # the PS app keeps the last switched rate (e.g. 4 Mbaud from a previous run)
+        if a.selftest or a.baud == 921600:
+            sys.exit("no PAIN reply (PS app running? right port?)")
+        ser.baudrate = a.baud
+        if not try_ping():
+            sys.exit("no PAIN reply at 921600 or %d baud (PS app running? right port?)" % a.baud)
+    elif a.baud != 921600:
         if link.cmd(b"B" + struct.pack("<I", a.baud), 2) != b"OK":
             sys.exit("baud switch refused")
         time.sleep(0.05)
@@ -238,6 +249,8 @@ def main():
     avg = [labels.index(c) for c in eeg]
     pick = [labels.index(c) for c in ac.PICK]
     link.cmd(b"C" + bytes([len(labels), len(avg)]) + bytes(avg) + bytes(pick))
+    # overrun/junk counters are cumulative since boot (a ping at the wrong rate counts as junk): use deltas
+    h0 = struct.unpack("<IIII", link.cmd(b"H", 16))
 
     fb = frames_bytes(x, tset)
     T = fb.shape[0]
@@ -245,6 +258,16 @@ def main():
           f"{len(tset)} triggers, {fb.shape[1]} B/frame, {'paced 1 kHz' if a.paced else 'link speed'} "
           f"@ {a.baud} baud" + ("  [SELFTEST]" if a.selftest else ""), flush=True)
     got = []
+    seen_after = []    # paced: frames (= ms) sent after the epoch's last sample when the result was first polled
+
+    def report(r, sent):
+        k = len(got) - 1
+        after = sent - (r["trig_frame"] + POST)
+        seen_after.append(after)
+        when = f"  result seen <= {after} ms after window end" if a.paced else ""
+        print(f"  trial {k + 1}/{len(tset)}: board {NAMES[r['cls']]:<8} true {NAMES[trials[k][2]]:<8}"
+              f" reject {r['reject']}{when}", flush=True)
+
     t0 = time.perf_counter()
     chunk = 10 if a.paced else 200
     for i in range(0, T, chunk):
@@ -253,24 +276,23 @@ def main():
             if lag > 0:
                 time.sleep(lag)
         ser.write(fb[i:i + chunk].tobytes())
-        if (i // chunk) % (50 if a.paced else 5) == 0:
+        sent = min(i + chunk, T)
+        if (i // chunk) % (2 if a.paced else 5) == 0:
             for r in link.poll_results():
                 got.append(r)
-                k = len(got) - 1
-                print(f"  trial {k + 1}/{len(tset)}: board {NAMES[r['cls']]:<8} true {NAMES[trials[k][2]]:<8}"
-                      f" reject {r['reject']}  latency {r['latency'] / 50e3:.1f} ms", flush=True)
+                report(r, sent)
     t_stream = time.perf_counter() - t0
     for _ in range(50):
         new = link.poll_results()
         for r in new:
             got.append(r)
-            k = len(got) - 1
-            print(f"  trial {k + 1}/{len(tset)}: board {NAMES[r['cls']]:<8} true {NAMES[trials[k][2]]:<8}"
-                  f" reject {r['reject']}  latency {r['latency'] / 50e3:.1f} ms", flush=True)
+            report(r, T)
         if len(got) >= len(tset):
             break
         time.sleep(0.05)
-    h = struct.unpack("<IIII", link.cmd(b"H", 16))
+    h = list(struct.unpack("<IIII", link.cmd(b"H", 16)))
+    h[2] -= h0[2]
+    h[3] -= h0[3]
 
     errs = []
     if len(got) != len(tset):
@@ -294,7 +316,9 @@ def main():
         "triggers": len(tset), "results": len(got), "exact_vs_golden": len(got) - sum("golden" in e for e in errs),
         "arm_hash_match": h[0] == ref_hash and h[1] == T, "uart_overruns": h[2], "junk_bytes": h[3],
         "stream_s": round(t_stream, 2), "frames_per_s": round(T / t_stream, 1),
-        "correct_vs_rating": int((y == c).sum()), "errors": errs[:20],
+        "correct_vs_rating": int((y == c).sum()),
+        "result_seen_after_window_ms_max": (max(seen_after) if a.paced and seen_after else None),
+        "errors": errs[:20],
     }
     print(json.dumps({k: v for k, v in summary.items() if k != "errors"}, indent=2))
     for e in errs[:20]:

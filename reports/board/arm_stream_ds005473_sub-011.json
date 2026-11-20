@@ -1,0 +1,20 @@
+{
+  "subject": "ds005473/sub-011",
+  "mode": "board /dev/ttyUSB1",
+  "paced": false,
+  "baud": 4000000,
+  "frames": 1776781,
+  "channels": 63,
+  "averaged": 63,
+  "triggers": 129,
+  "results": 129,
+  "exact_vs_golden": 129,
+  "arm_hash_match": true,
+  "uart_overruns": 0,
+  "junk_bytes": 0,
+  "stream_s": 854.89,
+  "frames_per_s": 2078.4,
+  "correct_vs_rating": 77,
+  "result_seen_after_window_ms_max": null,
+  "errors": []
+}

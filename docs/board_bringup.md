@@ -16,8 +16,8 @@ LEDs: led0 = busy, led1 = result done, led3:2 = class (0 Low, 1 Moderate, 2 High
    usually `/dev/ttyUSB1` (check `dmesg` after plugging in).
 2. Cable drivers: udev rules for Digilent/Xilinx USB are already installed. Replug the cable after any rule change.
 3. PS app: `gcc-arm-none-eabi` and `make` are installed (2026-11-19); `make -C ps_app` builds `ps_app/pain_ps.elf`
-   (1,428 B, no warnings). A prebuilt copy is committed as `release/pain_ps.elf`, which `load_board.sh` uses if
-   `ps_app/pain_ps.elf` is absent.
+   (4,608 B text, no warnings). A prebuilt, board-verified copy is committed as `release/pain_ps.elf`
+   (2026-11-20, ARM-chain build), which `load_board.sh` uses if `ps_app/pain_ps.elf` is absent.
 4. `python3 -c "import serial"` works already (pyserial 3.5; also importable from `.venv/bin/python`).
 
 ## Run
@@ -113,8 +113,31 @@ Checked without the board (2026-11-20):
 - `arm_chain.c` equals the Python reference on all 24 locatable raw recordings (~46 M frames).
 - Accuracy offline, same trials (`RESULTS.md` "Live preprocessing on the ARM"): ARM chain on raw recordings is within
   -2.8 to +1.7 points of the lab-processed epochs (85-87% same class).
-- ARM-side cost and timing at 4 Mbaud are **not** measured. If overruns appear, lower `--baud` to 3,000,000 or
-  stream `--paced`.
+- (superseded by the board results below)
 - `arm_stream.py` locates trials from the data (`match_triggers`); pick subjects whose trials were located
   (`outputs/arm_chain/arm_chain_eval.json`, `located_per_subject`), e.g. ds005473/sub-011 (129/130) or
   ds005284/sub-015 (16/16).
+
+On the board (2026-11-20), all PASS (`reports/board/arm_stream_*`):
+
+| run | frames | results bit-exact | ARM hash | overruns | rate |
+|---|---|---|---|---|---|
+| ds005284/sub-015, link speed | 209,915 (64 ch) | 16/16 | match | 0 | 2,012 frames/s |
+| ds005284/sub-015, `--paced` | 209,915 | 16/16 | match | 0 | 1,000.0 frames/s; results seen <= 47-74 ms after window end |
+| ds005473/sub-011, link speed | 1,776,781 (63 ch) | 129/129 (2 rejects matched) | match | 0 | 2,078 frames/s |
+
+The ARM keeps up with the 4 Mbaud link (about 2x real time), so ARM compute is not the limit. The old epoch-replay
+path still passes on this build (`reports/board/hil_host_10epochs_armapp.log`, 10/10, 46.1 ms).
+
+Bring-up problems met and fixed:
+- `ps7_init` failed with "Cannot halt processor core" on a board left running by another session:
+  `load_board.sh` now does `rst -system` first.
+- The app never answered: the core kept halting at PC 0x14/0x1C ("Hardware Breakpoint") in the BSS-clear loop.
+  hw_server arms the reset vector catch (DBGVCR bit 0, re-armed on every connection), and the loop shared a fetch
+  block with the reset vector. `startup.S` now branches to 0x40 first, so nothing runs in the vector area.
+- The PS app keeps the last baud rate (4 Mbaud after a run); `arm_stream.py` tries 921600 then `--baud`. A ping at
+  the wrong rate is counted as junk by the ARM, so the overrun/junk check uses deltas from the start of the run
+  (the first paced run, `..._paced_run1_junkcount.*`, was flagged FAIL for exactly this: 4 junk bytes, 16/16
+  bit-exact, hash match, 0 overruns).
+- The PL `LATENCY` register counts from the most recent pushed sample, so while streaming continuously it reads
+  near 0 and is not a processing time; paced runs report host-side "result seen after window end" instead.

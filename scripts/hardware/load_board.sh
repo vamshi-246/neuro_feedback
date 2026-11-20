@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Program the Zybo Z7-10: PL bitstream, PS init (clocks/MIO/DDR), then run the bare-metal PS app.
-# UNTESTED on hardware (written before the board was available). From the repo root:
+# Used on the board (2026-11-19/20). rst -system first: a board left halted by another debug
+# session failed ps7_init ("Cannot halt processor core"). From the repo root:
 #     source /tools/Xilinx/Vivado/2024.2/settings64.sh
 #     bash scripts/hardware/load_board.sh [elf]
 # The ELF defaults to ps_app/pain_ps.elf if built locally (make -C ps_app), else the committed
-# release/pain_ps.elf (built 2026-11-19 with arm-none-eabi-gcc 13.2.1).
+# release/pain_ps.elf (ARM-chain build, 2026-11-20, arm-none-eabi-gcc 13.2.1, verified on the board).
 # Board: JP5 jumper on JTAG (or QSPI) boot mode is fine; power via the PROG UART/JTAG micro-USB.
 set -e
 cd "$(dirname "$0")/../.."
@@ -18,6 +19,8 @@ mkdir -p build
 cat > build/load.tcl <<EOF
 connect
 targets -set -filter {name =~ "APU*"}
+rst -system
+after 1000
 source release/ps7_init.tcl
 ps7_init
 fpga -file release/pain_z7.bit

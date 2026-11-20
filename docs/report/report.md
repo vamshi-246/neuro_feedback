@@ -201,11 +201,16 @@ Design decisions [`RTL_REPORT.md` §4–5]:
 
 **System integration** [`docs/board_bringup.md`; `PLAN.md` Phase 2]:
 - **Route P:** Zynq PS7 (FCLK0 50 MHz) → AXI-Lite → `pain_axi` wrapper at 0x40000000 → core. A
-  bare-metal PS app (`ps_app/`, no BSP, 1,428 bytes of code) bridges the USB-UART to AXI. A PC
+  bare-metal PS app (`ps_app/`, no BSP, 4.6 kB of code) bridges the USB-UART to AXI. A PC
   host streams samples and reads results.
 - **Route F:** a PL-only fallback demo (`RTL/pain_demo_top.v`): three committed epochs in BRAM,
   buttons and LEDs, no software.
-- **Live path (designed):** lab amplifier → PC → UART → PS → AXI → PL. A custom analog front end
+- **Live path (built, verified on recorded data):** lab amplifier → PC (forwards raw frames only)
+  → 4 Mbaud UART → **ARM preprocessing** (`ps_app/arm_chain.c`: integer average reference over
+  all channels, 0.078 Hz DC removal, 50 Hz notch, conversion to 20-bit / 2⁻¹⁰ µV, ±100 µV trial
+  reject) → AXI → PL. The ARM does what the product's processor would do; the PC stands in for the
+  amplifier chip. A Python model of the chain (`scripts/live/arm_chain.py`) is the bit-exact
+  reference for the C. A custom analog front end
   (ADS1299) is design-only future work (§10), because recording a human with a custom front end
   needs galvanic isolation and a safety case.
 
@@ -274,6 +279,8 @@ fallback was not needed [`docs/board_bringup.md`].
 | Dataset-macro balanced accuracy, measured on the board | **0.4395** (the board window), equal to its golden expectation 0.4395206820791302 | `hil_fullset_board.json` |
 | Same model on native epochs (golden = float class) | 0.4384 | `hil_fullset_board.json`, `rtl_golden_validation.json` |
 | Live-paced replay at 1 kHz | 10 random held-out trials, 10/10 bit-exact, pacing 999.9 samples/s | `reports/board/hil_live_10trials.log` |
+| **ARM preprocessing on raw recordings**, link speed | ds005284/sub-015 (64 ch, 210 s): 16/16 results bit-exact; ds005473/sub-011 (63 ch, 1,777 s): 129/129 bit-exact, both reject flags matched. ARM sample hash = Python on every frame (1.99 M frames); 0 UART overruns; 2,012–2,078 frames/s sustained (2× real time; the 4 Mbaud link is the limit) | `reports/board/arm_stream_*.json`, `.log` |
+| **ARM preprocessing, real time** (1 kHz) | ds005284/sub-015, 210 s: 16/16 bit-exact, hash match, 0 overruns, 1,000.0 frames/s; each result seen ≤ 47–74 ms after the epoch's last sample (46 ms PL + ≤ 20 ms host polling) | `reports/board/arm_stream_ds005284_sub-015_paced.json` |
 
 **Why the board reports 0.4395 rather than 0.4384.** The bitstream keeps 1,000 samples before the
 trigger. ds005286 and ds005291 put the stimulus 1.1 s into a 3.0 s epoch, so for their 543
@@ -281,6 +288,16 @@ validation trials the last 100 samples of the board's window are padded (last sa
 those trials change class against the native epoch. The board matched its golden expectation on
 every one of the 5,722 trials, so the difference is entirely in the input window, not the hardware.
 0.4384 stays the model's headline accuracy; 0.4395 is what this board measured on this replay.
+
+**ARM preprocessing on silicon.** The PC sends every raw channel of the public continuous
+recordings (`session_merged_data`, int24, 191–194 bytes per frame) and nothing else; the ARM
+computes the average reference, filters, writes Cz/C3/C4 to the PL each millisecond and queues
+results. "Bit-exact" here means the board's class, logits and 16 codes equal the golden model run
+on the Python chain's output, and the ARM's hash over all its output samples equals Python's, so
+every preprocessed sample was checked, not only the results. Accuracy of this chain against the
+lab-processed epochs was measured offline (§10.3): roughly on par. Rated trials were located in the
+continuous files from the data itself, because the lab's stored event times drift from those files
+[`RESULTS.md`, "Live preprocessing on the ARM"].
 
 **Host-side timing.** One trial takes about 0.64 s end to end, so the full set takes 61 min: about
 0.36 s to push 33 kB over the UART, plus USB round-trips for about 16 register reads. In the live
@@ -336,10 +353,12 @@ classes, which is why the number is lower and why it's the honest one [review §
 3. **Reference and ICA preprocessing.** Training data were average-re-referenced over 32–64
    channels and ICA-cleaned before Cz/C3/C4 were picked; the three electrodes are the output of
    feature selection (Cz carries 13 of the 16 features), not a limit on what is recorded. **With a
-   full-cap lab amplifier (the planned live path, `PLAN.md` Phase 4 option 1) the PC computes the
-   same average reference before picking the three channels, so the reference matches training.**
-   ICA would also have to run on the PC for an exact match (for example, an unmixing matrix fitted
-   on a calibration recording and applied per sample); that is not built. The reference matters
+   full-cap lab amplifier (the live path, §5) the ARM computes the same average reference before
+   picking the three channels, so the reference matches training.** On the lab's raw recordings
+   (no filtering, no cleaning) the ARM chain scores within −2.8 to +1.7 points of the
+   lab-processed epochs on the same trials (0.4545 vs 0.4373 on 840 trials; 0.4459 vs 0.4737 on
+   958; 85–87% same class); the subsets are about 1/6 of the validation set, so read this as "no
+   large loss" [`outputs/arm_chain/arm_chain_eval*.json`]. ICA on the ARM is not built. The reference matters
    only for a future device that physically has three electrodes plus a reference (e.g. the
    ADS1299 front end). For that case, **measured:** the shipped model fed linked-mastoid-referenced input drops from 0.4384
    to 0.4051 (−3.3 points; −4.1 on the six datasets with true mastoid channels). Refitting the head
@@ -365,8 +384,8 @@ classes, which is why the number is lower and why it's the honest one [review §
 6. **Netlist timing simulation.** The netlist simulations are functional; `post_impl.sdf` is
    generated but not simulated [`reports/POST_SYNTH_SIM.md`].
 7. **Silicon power not measured.** Power figures are Vivado vectorless estimates; on-board
-   measurement is `TODO(board)`. Live EEG through the board (lab amplifier → PC → UART) is not yet
-   done; all silicon results so far replay public recordings.
+   measurement is `TODO(board)`. Live EEG from a person through the board is not yet done; all
+   silicon results so far replay public recordings (raw continuous recordings for the ARM chain).
 
 ## 11. Future work
 

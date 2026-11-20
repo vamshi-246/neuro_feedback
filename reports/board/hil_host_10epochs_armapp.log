@@ -1,0 +1,12 @@
+epoch class  latency cyc  ms@50MHz  push s  result
+    0     2      2305544     46.11    0.36  PASS
+    1     1      2305544     46.11    0.36  PASS
+    2     2      2305356     46.11    0.36  PASS
+    3     0      2305452     46.11    0.36  PASS
+    4     2      2305080     46.10    0.36  PASS
+    5     1      2305032     46.10    0.36  PASS
+    6     2      2305472     46.11    0.36  PASS
+    7     0      2305068     46.10    0.36  PASS
+    8     2      2305440     46.11    0.36  PASS
+    9     0      2305544     46.11    0.36  PASS
+PASS: 10/10 epochs bit-exact on the board

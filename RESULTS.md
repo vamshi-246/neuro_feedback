@@ -565,6 +565,12 @@ evidently do not correspond to its epochs. ds005280 sub-020 also matches nothing
 - Not covered: bad-channel handling. Robust averaging that drops outlier channels gained points on ds005280 under the
   old misaligned scoring; it was not re-measured with located trials.
 
+**On silicon (2026-11-20).** The C chain runs on the Zybo's ARM with raw frames streamed at 4 Mbaud: ds005284/sub-015
+(16 trials, at link speed and paced at 1 kHz) and ds005473/sub-011 (129 trials) give every result bit-exact with the
+golden model on the Python chain's output, the ARM's sample hash equal to Python's on all 1.99 M frames, and 0 UART
+overruns. Real-time results appear <= 47-74 ms after the epoch ends. Details: `docs/board_bringup.md`,
+`reports/board/arm_stream_*.json`.
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

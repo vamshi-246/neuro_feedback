@@ -1,0 +1,37 @@
+ds005284/sub-015: 64 ch, 64 averaged, 209915 frames (209.9 s), 16 triggers, 194 B/frame, paced 1 kHz @ 4000000 baud
+  trial 1/16: board High     true Moderate reject 0  latency 0.0 ms
+  trial 2/16: board High     true Moderate reject 0  latency 2.7 ms
+  trial 3/16: board High     true Moderate reject 0  latency 5.6 ms
+  trial 4/16: board High     true Moderate reject 0  latency 2.9 ms
+  trial 5/16: board High     true High     reject 0  latency 0.5 ms
+  trial 6/16: board High     true Moderate reject 0  latency 4.2 ms
+  trial 7/16: board High     true Moderate reject 0  latency 2.3 ms
+  trial 8/16: board High     true Moderate reject 0  latency 4.2 ms
+  trial 9/16: board High     true Moderate reject 0  latency 0.1 ms
+  trial 10/16: board Low      true Moderate reject 0  latency 2.2 ms
+  trial 11/16: board High     true Moderate reject 0  latency 4.2 ms
+  trial 12/16: board High     true Moderate reject 0  latency 5.8 ms
+  trial 13/16: board High     true Moderate reject 0  latency 5.4 ms
+  trial 14/16: board High     true High     reject 0  latency 2.1 ms
+  trial 15/16: board High     true Moderate reject 0  latency 2.1 ms
+  trial 16/16: board High     true Moderate reject 0  latency 3.7 ms
+{
+  "subject": "ds005284/sub-015",
+  "mode": "board /dev/ttyUSB1",
+  "paced": true,
+  "baud": 4000000,
+  "frames": 209915,
+  "channels": 64,
+  "averaged": 64,
+  "triggers": 16,
+  "results": 16,
+  "exact_vs_golden": 16,
+  "arm_hash_match": true,
+  "uart_overruns": 0,
+  "junk_bytes": 4,
+  "stream_s": 209.91,
+  "frames_per_s": 1000.0,
+  "correct_vs_rating": 2
+}
+  ERROR UART overruns 0, junk bytes 4
+FAIL 
