@@ -16,8 +16,8 @@ information is; these separate "tracks pain" from "estimates who is in more pain
     shuffled      trials shuffled within subject before windowing (3 shuffles): does adjacency matter?
     tracking r    window mean predicted score (logit High - logit Low) vs window mean rating, both
                   centred per subject, pooled Pearson r: does the device follow changes within a person?
-Statistics: windows overlap, so intervals are subject-level bootstrap (resample validation subjects,
-400 reps). Reported per N: windows, class counts, number of datasets dataset_macro averages.
+Statistics: windows overlap, so intervals are subject-level bootstrap (resample validation subjects within
+each dataset, 400 reps). Reported per N: windows, class counts, number of datasets dataset_macro averages.
 Latency: inter-stimulus interval per dataset measured from the located onsets in the raw continuous
 recordings (outputs/self_trigger/cache), consecutive epochs only.
 
@@ -77,11 +77,19 @@ def macro(y, p, ds):
     return wc.dataset_macro(y, p, ds)
 
 
+def strat_pick(subj_ds, rng):
+    """Subject resample stratified by dataset (dataset_macro averages per dataset, so each keeps its count)."""
+    subj_ds = np.asarray(subj_ds)
+    return np.concatenate([rng.choice(np.flatnonzero(subj_ds == d), (subj_ds == d).sum())
+                           for d in sorted(set(subj_ds.tolist()))])
+
+
 def boot_ci(sid, y, p, ds, n_subj, rng):
     by = [np.flatnonzero(sid == s) for s in range(n_subj)]
+    subj_ds = [ds[b[0]] if b.size else "" for b in by]
     vals = []
     for _ in range(BOOT):
-        pick = rng.integers(0, n_subj, n_subj)
+        pick = strat_pick(subj_ds, rng)
         rows = np.concatenate([by[s] for s in pick])
         if rows.size:
             vals.append(macro(y[rows], p[rows], ds[rows])[0])
@@ -270,6 +278,80 @@ def scenarios(z, task, L, rng):
     return out
 
 
+def rich_column(z, name):
+    r = np.load(os.path.join(REPO, "outputs", "rich_full", "rich_all9_features.npz"), allow_pickle=True)
+    key = {(d, s, int(e)): i for i, (d, s, e) in enumerate(zip(r["dataset_id"], r["subject_id"], r["epoch_index"]))}
+    idx = np.array([key.get((d, s, int(e)), key.get((d, s, int(e) - 1), -1))
+                    for d, s, e in zip(z["dataset"], z["subject"], z["epoch"])])
+    assert (idx >= 0).all() and (r["labels"][idx] == z["label"]).all()
+    return r[name][idx].astype(np.float64)
+
+
+def float_head_logits(Xtr, ytr, X, K):
+    from export_deployment import fit_head, fold_standardization
+    mean, sd, W, b = fit_head(Xtr, ytr, K)
+    W_eff, b_eff = fold_standardization(mean, sd, W, b)
+    return X @ W_eff.T + b_eff
+
+
+def calibration_controls(z, task, L_eeg, rng):
+    """What does the EEG add under calibration? Same trials for every arm (subjects with > 25 trials, first
+    20 for calibration, the rest scored; single trial). Arms, each uncalibrated and bias-calibrated:
+        eeg          the device head (hardware path)
+        labels_only  zero logits: calibration alone = a per-subject constant class from the first 20 ratings
+        laser        1-feature linear head on the stimulator setting (float), fitted on training subjects
+        eeg_laser    17-feature linear head (16 EEG + laser, float), fitted on training subjects
+    Paired subject bootstrap (same resamples for both sides) for calibrated - uncalibrated and eeg vs laser."""
+    label_fn = bin3 if task == "three_class" else (lambda r: (r >= 7).astype(int))
+    K = 3 if task == "three_class" else 2
+    tr = z["split"] == "train"
+    yall = z["label"] if task == "three_class" else z["severe"]
+    lp = rich_column(z, "laser_power")[:, None]
+    arms = {"eeg": L_eeg, "labels_only": np.zeros_like(L_eeg),
+            "laser": float_head_logits(lp[tr], yall[tr], lp, K),
+            "eeg_laser": float_head_logits(np.hstack([z["X"], lp])[tr], yall[tr], np.hstack([z["X"], lp]), K)}
+    va = np.flatnonzero(z["split"] == "val")
+    subjects = sorted(set(zip(z["dataset"][va], z["subject"][va])))
+    rest_rows, rest_sid, cal_sets = [], [], []
+    for d, s in subjects:
+        rows = va[(z["dataset"][va] == d) & (z["subject"][va] == s)]
+        rows = rows[np.argsort(z["epoch"][rows])]
+        if len(rows) <= CAL_TRIALS + 5:
+            continue
+        cal_sets.append((rows[:CAL_TRIALS], rows[CAL_TRIALS:]))
+    rows_all = np.concatenate([r for _, r in cal_sets])
+    sid = np.concatenate([[i] * len(r) for i, (_, r) in enumerate(cal_sets)])
+    y = label_fn(z["rating"][rows_all])
+    ds = z["dataset"][rows_all]
+    preds = {}
+    for name, L in arms.items():
+        Lc = L.copy()
+        for cal, rest in cal_sets:
+            Lc[rest] = L[rest] + calibrate_bias(L[cal], label_fn(z["rating"][cal]), K)
+        preds[name] = np.argmax(L[rows_all], 1)
+        preds[name + "+cal"] = np.argmax(Lc[rows_all], 1)
+    by = [np.flatnonzero(sid == i) for i in range(len(cal_sets))]
+    point = {k: round(macro(y, p, ds)[0], 4) for k, p in preds.items()}
+    pairs = [("eeg+cal", "eeg"), ("labels_only+cal", "labels_only"), ("laser+cal", "laser"),
+             ("eeg_laser+cal", "eeg_laser"), ("eeg+cal", "labels_only+cal"), ("eeg+cal", "laser+cal"),
+             ("eeg_laser+cal", "laser+cal"), ("eeg", "laser")]
+    diffs = {f"{a} - {b}": [] for a, b in pairs}
+    for _ in range(BOOT):
+        pick = strat_pick([ds[b[0]] for b in by], rng)
+        rr = np.concatenate([by[i] for i in pick])
+        m = {k: macro(y[rr], p[rr], ds[rr])[0] for k, p in preds.items()}
+        for a, b in pairs:
+            diffs[f"{a} - {b}"].append(m[a] - m[b])
+    out = dict(subjects=len(cal_sets), trials_scored=int(rows_all.size), dataset_macro=point,
+               paired_diff_ci95={k: [round(float(np.mean(v)), 4), round(float(np.percentile(v, 2.5)), 4),
+                                     round(float(np.percentile(v, 97.5)), 4)] for k, v in diffs.items()},
+               note="paired_diff: [mean, 2.5%, 97.5%]; eeg arm on the hardware path, laser arms float")
+    print(f"  {task} controls: {point}")
+    for k, v in out["paired_diff_ci95"].items():
+        print(f"     {k}: {v}")
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     z = tt.load()
@@ -280,6 +362,8 @@ def main():
     res["severe_linear_head"] = analyse(z, "severe", tt.logits(z["X"], *severe_head(z)), rng)
     res["scenarios_three_class"] = scenarios(z, "three_class", tt.logits(z["X"], *tt.deployed()), rng)
     res["scenarios_severe"] = scenarios(z, "severe", tt.logits(z["X"], *severe_head(z)), rng)
+    res["calibration_controls_three_class"] = calibration_controls(z, "three_class", tt.logits(z["X"], *tt.deployed()), rng)
+    res["calibration_controls_severe"] = calibration_controls(z, "severe", tt.logits(z["X"], *severe_head(z)), rng)
     with open(os.path.join(OUT, "multi_event.json"), "w") as fh:
         json.dump(res, fh, indent=2)
     print(json.dumps(res["isi_per_dataset_from_raw_recordings"], indent=1))

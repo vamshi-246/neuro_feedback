@@ -153,5 +153,48 @@ def main():
     print(json.dumps({k: v for k, v in res.items() if k != "runs"}, indent=2))
 
 
+# ------------------------------------------------------------------ regularisation check (is the late jump tuning?)
+
+GRID = [dict(max_depth=2, learning_rate=0.05, max_iter=200, l2_regularization=10.0),
+        dict(max_depth=3, learning_rate=0.05, max_iter=300, l2_regularization=1.0),
+        dict(max_depth=4, learning_rate=0.05, max_iter=300, l2_regularization=1.0),   # = TUNED
+        dict(max_depth=4, learning_rate=0.05, max_iter=150, l2_regularization=10.0)]
+
+
+def _reg_job(job):
+    """gbm194 at one fraction/seed, hyperparameters chosen by 3-fold subject-grouped CV INSIDE the subsample."""
+    import winning_config as wc
+    frac, seed = job
+    z = data()
+    tr = z["split"] == "train"
+    va = z["split"] == "val"
+    rng = np.random.default_rng(1000 * seed + int(frac * 100))      # same draws as the main curve
+    keep = set()
+    for ds in sorted(set(z["dataset"][tr])):
+        subs = sorted(set(z["subject"][tr & (z["dataset"] == ds)]))
+        n = max(1, int(round(frac * len(subs))))
+        keep |= {(ds, s) for s in rng.choice(subs, n, replace=False)}
+    rows = np.flatnonzero(tr & np.array([(d, s) in keep for d, s in zip(z["dataset"], z["subject"])]))
+    groups = np.array([f"{d}/{s}" for d, s in zip(z["dataset"][rows], z["subject"][rows])])
+    cv = [wc.cv_dataset_macro(z["R"][rows], z["label"][rows], groups, z["dataset"][rows], g) for g in GRID]
+    best = GRID[int(np.argmax(cv))]
+    m = wc.fit_tuned(z["R"][rows], z["label"][rows], params=best)
+    acc = wc.dataset_macro(z["label"][va], m.predict(z["R"][va]), z["dataset"][va])[0]
+    return dict(fraction=frac, seed=seed, subjects=len(keep), cv=[round(c, 4) for c in cv], best=best,
+                dataset_macro=float(acc))
+
+
+def regularised():
+    jobs = [(f, s) for f in (0.25, 0.5, 1.0) for s in range(1 if f == 1.0 else 3)]
+    with Pool(6) as pool:
+        rows = pool.map(_reg_job, jobs)
+    out = {str(f): dict(mean=round(float(np.mean([r["dataset_macro"] for r in rows if r["fraction"] == f])), 4),
+                        runs=[r for r in rows if r["fraction"] == f]) for f in (0.25, 0.5, 1.0)}
+    with open(os.path.join(OUT, "learning_curve_regularised.json"), "w") as fh:
+        json.dump(out, fh, indent=2)
+    for f, v in out.items():
+        print(f, v["mean"], [(r["dataset_macro"], r["best"]["max_depth"], r["best"]["l2_regularization"]) for r in v["runs"]])
+
+
 if __name__ == "__main__":
-    main()
+    regularised() if sys.argv[1:] == ["regularised"] else main()

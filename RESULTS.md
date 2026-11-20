@@ -671,10 +671,14 @@ validation fixed (136 subjects, 5,722 trials), dataset-macro balanced, hardware 
 (Seed spread per point 0.4-1.4; the 16 columns were chosen on all training subjects, so the small-fraction
 linear points are slightly optimistic.) Leave-one-dataset-out, training on k other datasets: linear 0.3846 / 0.4149
 / 0.4195 / 0.4322 and boosting 0.3658 / 0.3751 / 0.4063 / 0.4362 for k = 1 / 2 / 4 / 8.
-**Reading:** the device's linear head is saturated; more laser-rating recordings of the same kind would not move
-it. Flexible models still gain ~1.3 points per doubling, so doubling to ~800 subjects is worth about +1.3 (not
-extrapolated further). Dataset diversity helps somewhat more. More data of this kind is not the route to a large
-jump.
+The boosting rows look steep at the end (gbm194 +4.3 from 202 to 406 subjects). Part of that is tuning: `TUNED`
+was chosen on all training subjects. With hyperparameters chosen by grouped CV inside each subsample
+(`learning_curve.py regularised`, 4-setting grid, 3 seeds; `learning_curve_regularised.json`), gbm194 scores
+0.4309 at 101 subjects and 0.4343 at 202 (CV picks depth 2, strong L2), vs 0.4543 at 406: +0.3 then +2.0 per doubling.
+**Reading:** the device's linear head is saturated (+0.6 over the last doubling); more laser-rating recordings of the
+same kind would not move it. Flexible models gained about 2 points over the last doubling, so more data might give
+them 1-2 points per doubling (not extrapolated beyond one doubling). Dataset diversity helps somewhat more. More data
+of this kind is not the route to a large jump.
 
 **2. Deciding on the last N stimuli (causal windows, recording order; target = binned mean rating of the
 window).** Shipped model, logits averaged:
@@ -684,14 +688,20 @@ window).** Shipped model, logits averaged:
 | three-class | 0.4384 | 0.3987 | 0.3826 | 0.3756 | 0.3489 | 0.3510 |
 | level-only control (subject's mean logit) | 0.3605 | 0.3563 | 0.3556 | 0.3562 | 0.3338 | 0.3510 |
 | within-subject tracking r | 0.447 | 0.399 | 0.395 | 0.362 | 0.319 | 0.295 |
+| shuffled-order control | 0.4384 | 0.4149 | 0.4098 | 0.4184 | 0.3872 | 0.4027 |
 | severe (linear 16 -> 2 head) | 0.6175 | 0.5658 | 0.5519 | 0.5516 | 0.5267 | 0.6041 |
 
 Averaging consecutive stimuli makes it **worse**. The controls say why: the model tracks trial-to-trial changes
 within a person (r = 0.45 between centred predicted score and centred rating on single trials) but knows almost
 nothing about a person's overall level (level-only predictor 0.36, near chance). Stimulus intensity varies from
 trial to trial in these protocols, so averaging blurs exactly what the model sees, and pushes the target towards the
-level it cannot estimate. (This refines "The diagnosis" above: the within-person deficit there is a level deficit.)
-Subject-bootstrap 95% intervals and class counts per N are in the JSON.
+level it cannot estimate. (This refines "The diagnosis" above: the within-person deficit there is a level deficit.
+The r = 0.45 tracking may largely reflect stimulus intensity, which varies trial to trial and drives both the
+evoked response and the rating.) Shuffling trials within a subject scores higher than recording order at every
+N >= 2 because ratings drift slowly through a session (|r| > 0.3 between rating and trial index in 39% of
+validation subjects, either direction; lag-1 autocorrelation of ratings median +0.14) while the model's scores do
+not (+0.02): ordered windows inherit a drift the EEG features do not follow. Periodic re-calibration may help.
+Subject-bootstrap 95% intervals (resampled within dataset) and class counts per N are in the JSON.
 
 **3. Fix the level: per-user bias calibration.** 3 numbers (2 for severe) fitted on each subject's first 20 trials
 (class-balanced cross-entropy, weights untouched), scored on that subject's later trials; 111 of 136 validation
@@ -703,7 +713,28 @@ subjects have enough trials:
 | severe, single trial | 0.6455 | **0.6926** | 0.651-0.726 |
 
 +6.7 and +4.7 points, now on the whole validation population (the earlier +7.9 / +4.5 came from 12 favourable
-subjects). On the device this is 3 writable bias registers and a 20-stimulus calibration run.
+subjects). On the device this is 3 writable bias registers and a 20-stimulus calibration run, i.e. about 4-18 min of
+rated stimuli at the measured inter-stimulus intervals (median 12.7-54 s by dataset, raw recordings).
+
+Where the calibrated gain comes from: same 3,080 trials for every arm, paired subject bootstrap (resampled within
+dataset, 400 reps), [mean, 95% CI] in points:
+
+| arm | three-class | severe |
+|---|---|---|
+| calibration alone (no EEG: constant class from the first 20 ratings) | 0.3180 | 0.5404 |
+| laser setting, uncalibrated / calibrated | 0.4223 / 0.4788 | 0.5725 / 0.6550 |
+| **EEG (device head)**, uncalibrated / calibrated | 0.4589 / **0.5256** | 0.6457 / **0.6926** |
+| **EEG + laser setting**, uncalibrated / calibrated | 0.4849 / **0.5485** | 0.6326 / **0.7012** |
+| calibration gain, EEG (paired) | +7.2 [+2.3, +13.5] | +4.3 [-0.2, +8.5] |
+| EEG vs laser, both calibrated (paired) | +5.0 [-1.5, +13.2] | +3.5 [-1.7, +8.5] |
+| EEG + laser vs laser, both calibrated (paired) | **+7.2 [+1.4, +15.0]** | +4.2 [-1.0, +8.5] |
+| EEG vs laser, uncalibrated (paired) | +3.3 [-1.4, +8.0] | **+6.9 [+2.4, +11.8]** |
+
+Calibration does not work through the rating prior alone (0.318). Under calibration the EEG beats the stimulator
+setting by 3.5-5 points, not significant on its own, but adding the EEG to the setting is significant for three
+classes. The best measured device configuration is EEG + stimulator setting + bias calibration: 0.5485 three-class,
+0.7012 severe. Noise note: the project's +-0.7 applies to paired comparisons on the full validation set; an absolute
+number on a subject subset carries +-3 to +-6 points of subject-sampling uncertainty (intervals above).
 
 **4. Repeated identical stimulus (uses stimulus-condition knowledge: the device would repeat one fixed probe).**
 Windows of N consecutive trials with the same event code: tracking r rises 0.27 -> 0.33 -> 0.48 (N = 1, 5, 10) but
@@ -712,9 +743,9 @@ uncalibrated accuracy stays flat (0.4386 -> 0.4335 at N = 5). With calibration a
 enough repeats to score.
 
 **Conclusion for a real-time device.**
-- The largest lever measured is **per-user calibration** (+5 to +7 points from 3 numbers and 20 stimuli). Best
-  supported configuration: severe-or-not, calibrated, single stimulus: ~0.69 balanced, result 1.1-2 s after each
-  stimulus.
+- The largest lever measured is **per-user calibration** (+4 to +7 points from 3 numbers and 20 stimuli, 4-18 min).
+  Best measured configuration: EEG + stimulator setting + calibration, single stimulus: 0.70 severe-or-not, 0.55
+  three-class, result 1.1-2 s after each stimulus. The stimulator setting is known to a stimulus-locked device.
 - Averaging over recent stimuli hurts when stimuli vary; it only helps for a repeated fixed probe, and then modestly.
 - More recordings of the same kind help flexible models by ~1.3 points per doubling and the device head not at all.
 - What could change the ceiling is different information: a person's level (calibration, done), richer spatial data

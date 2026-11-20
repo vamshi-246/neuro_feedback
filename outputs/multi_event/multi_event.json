@@ -62,8 +62,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.4384,
       "ci95_subject_bootstrap": [
-        0.4008,
-        0.4697
+        0.4058,
+        0.4712
       ],
       "level_only_control": 0.3605,
       "shuffled_order_control": 0.4384,
@@ -79,8 +79,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.3987,
       "ci95_subject_bootstrap": [
-        0.3385,
-        0.4461
+        0.3417,
+        0.4391
       ],
       "level_only_control": 0.3563,
       "shuffled_order_control": 0.4149,
@@ -96,8 +96,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.3826,
       "ci95_subject_bootstrap": [
-        0.3323,
-        0.4414
+        0.3382,
+        0.4385
       ],
       "level_only_control": 0.3556,
       "shuffled_order_control": 0.4098,
@@ -113,8 +113,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.3756,
       "ci95_subject_bootstrap": [
-        0.3161,
-        0.453
+        0.3266,
+        0.4567
       ],
       "level_only_control": 0.3562,
       "shuffled_order_control": 0.4184,
@@ -130,8 +130,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.3489,
       "ci95_subject_bootstrap": [
-        0.2894,
-        0.4506
+        0.2991,
+        0.4491
       ],
       "level_only_control": 0.3338,
       "shuffled_order_control": 0.3872,
@@ -147,8 +147,8 @@
       "datasets_averaged": 7,
       "dataset_macro": 0.351,
       "ci95_subject_bootstrap": [
-        0.2821,
-        0.434
+        0.286,
+        0.424
       ],
       "level_only_control": 0.351,
       "shuffled_order_control": 0.4027,
@@ -165,8 +165,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.6175,
       "ci95_subject_bootstrap": [
-        0.5744,
-        0.6566
+        0.5812,
+        0.6548
       ],
       "level_only_control": 0.5317,
       "shuffled_order_control": 0.6174,
@@ -181,8 +181,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.5658,
       "ci95_subject_bootstrap": [
-        0.5194,
-        0.6229
+        0.523,
+        0.6219
       ],
       "level_only_control": 0.5279,
       "shuffled_order_control": 0.578,
@@ -197,8 +197,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.5519,
       "ci95_subject_bootstrap": [
-        0.4959,
-        0.6185
+        0.5008,
+        0.6112
       ],
       "level_only_control": 0.5236,
       "shuffled_order_control": 0.5718,
@@ -213,8 +213,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.5516,
       "ci95_subject_bootstrap": [
-        0.4805,
-        0.6305
+        0.4801,
+        0.6191
       ],
       "level_only_control": 0.5294,
       "shuffled_order_control": 0.5638,
@@ -229,8 +229,8 @@
       "datasets_averaged": 9,
       "dataset_macro": 0.5267,
       "ci95_subject_bootstrap": [
-        0.4536,
-        0.6485
+        0.4573,
+        0.6376
       ],
       "level_only_control": 0.5186,
       "shuffled_order_control": 0.5615,
@@ -245,8 +245,8 @@
       "datasets_averaged": 6,
       "dataset_macro": 0.6041,
       "ci95_subject_bootstrap": [
-        0.5187,
-        0.6788
+        0.5216,
+        0.6867
       ],
       "level_only_control": 0.5925,
       "shuffled_order_control": 0.6324,
@@ -259,8 +259,8 @@
         "uncalibrated": 0.4588,
         "bias_calibrated": 0.5257,
         "ci95_subject_bootstrap": [
-          0.4776,
-          0.5851
+          0.474,
+          0.5902
         ],
         "windows": 3080
       },
@@ -268,8 +268,8 @@
         "uncalibrated": 0.4263,
         "bias_calibrated": 0.4918,
         "ci95_subject_bootstrap": [
-          0.4487,
-          0.5619
+          0.4523,
+          0.5501
         ],
         "windows": 2969
       },
@@ -277,8 +277,8 @@
         "uncalibrated": 0.4151,
         "bias_calibrated": 0.4739,
         "ci95_subject_bootstrap": [
-          0.428,
-          0.5466
+          0.4373,
+          0.5397
         ],
         "windows": 2858
       },
@@ -286,8 +286,8 @@
         "uncalibrated": 0.3813,
         "bias_calibrated": 0.4559,
         "ci95_subject_bootstrap": [
-          0.412,
-          0.5599
+          0.4196,
+          0.5437
         ],
         "windows": 2636
       },
@@ -295,8 +295,8 @@
         "uncalibrated": 0.3718,
         "bias_calibrated": 0.5324,
         "ci95_subject_bootstrap": [
-          0.4237,
-          0.6174
+          0.4349,
+          0.606
         ],
         "windows": 2112
       },
@@ -304,8 +304,8 @@
         "uncalibrated": 0.3918,
         "bias_calibrated": 0.48,
         "ci95_subject_bootstrap": [
-          0.388,
-          0.5761
+          0.4092,
+          0.5621
         ],
         "windows": 1748
       }
@@ -353,8 +353,8 @@
         "uncalibrated": 0.4587,
         "bias_calibrated": 0.5254,
         "ci95_subject_bootstrap": [
-          0.4765,
-          0.589
+          0.4762,
+          0.5806
         ],
         "windows": 3078,
         "datasets_averaged": 7
@@ -363,8 +363,8 @@
         "uncalibrated": 0.4595,
         "bias_calibrated": 0.518,
         "ci95_subject_bootstrap": [
-          0.4771,
-          0.5841
+          0.4759,
+          0.5798
         ],
         "windows": 2770,
         "datasets_averaged": 7
@@ -373,8 +373,8 @@
         "uncalibrated": 0.4941,
         "bias_calibrated": 0.5216,
         "ci95_subject_bootstrap": [
-          0.4737,
-          0.5976
+          0.4749,
+          0.5827
         ],
         "windows": 2462,
         "datasets_averaged": 7
@@ -383,8 +383,8 @@
         "uncalibrated": 0.4875,
         "bias_calibrated": 0.5319,
         "ci95_subject_bootstrap": [
-          0.4817,
-          0.6086
+          0.4772,
+          0.6093
         ],
         "windows": 1858,
         "datasets_averaged": 7
@@ -393,8 +393,8 @@
         "uncalibrated": 0.3222,
         "bias_calibrated": 0.572,
         "ci95_subject_bootstrap": [
-          0.384,
-          0.6906
+          0.3862,
+          0.6964
         ],
         "windows": 935,
         "datasets_averaged": 4
@@ -403,8 +403,8 @@
         "uncalibrated": 0.4083,
         "bias_calibrated": 0.6067,
         "ci95_subject_bootstrap": [
-          0.3921,
-          0.7414
+          0.423,
+          0.7317
         ],
         "windows": 611,
         "datasets_averaged": 1
@@ -420,8 +420,8 @@
         "uncalibrated": 0.6455,
         "bias_calibrated": 0.6926,
         "ci95_subject_bootstrap": [
-          0.652,
-          0.7266
+          0.6578,
+          0.7242
         ],
         "windows": 3080
       },
@@ -429,8 +429,8 @@
         "uncalibrated": 0.618,
         "bias_calibrated": 0.7019,
         "ci95_subject_bootstrap": [
-          0.6519,
-          0.7604
+          0.6555,
+          0.7495
         ],
         "windows": 2969
       },
@@ -438,8 +438,8 @@
         "uncalibrated": 0.5855,
         "bias_calibrated": 0.6598,
         "ci95_subject_bootstrap": [
-          0.61,
-          0.7155
+          0.6135,
+          0.7084
         ],
         "windows": 2858
       },
@@ -447,8 +447,8 @@
         "uncalibrated": 0.5762,
         "bias_calibrated": 0.6527,
         "ci95_subject_bootstrap": [
-          0.584,
-          0.7668
+          0.5868,
+          0.7641
         ],
         "windows": 2636
       },
@@ -456,8 +456,8 @@
         "uncalibrated": 0.5476,
         "bias_calibrated": 0.5915,
         "ci95_subject_bootstrap": [
-          0.4613,
-          0.6929
+          0.4658,
+          0.682
         ],
         "windows": 2112
       },
@@ -465,8 +465,8 @@
         "uncalibrated": 0.5664,
         "bias_calibrated": 0.5251,
         "ci95_subject_bootstrap": [
-          NaN,
-          NaN
+          0.4602,
+          0.653
         ],
         "windows": 1748
       }
@@ -514,8 +514,8 @@
         "uncalibrated": 0.6454,
         "bias_calibrated": 0.6923,
         "ci95_subject_bootstrap": [
-          0.6459,
-          0.7215
+          0.6549,
+          0.725
         ],
         "windows": 3078,
         "datasets_averaged": 7
@@ -524,8 +524,8 @@
         "uncalibrated": 0.6627,
         "bias_calibrated": 0.7168,
         "ci95_subject_bootstrap": [
-          0.6526,
-          0.76
+          0.6561,
+          0.7614
         ],
         "windows": 2770,
         "datasets_averaged": 7
@@ -534,8 +534,8 @@
         "uncalibrated": 0.6682,
         "bias_calibrated": 0.7072,
         "ci95_subject_bootstrap": [
-          0.6501,
-          0.7673
+          0.6493,
+          0.7651
         ],
         "windows": 2462,
         "datasets_averaged": 7
@@ -544,8 +544,8 @@
         "uncalibrated": 0.6785,
         "bias_calibrated": 0.7371,
         "ci95_subject_bootstrap": [
-          0.6442,
-          0.8198
+          0.6694,
+          0.8156
         ],
         "windows": 1858,
         "datasets_averaged": 7
@@ -554,8 +554,8 @@
         "uncalibrated": 0.6179,
         "bias_calibrated": 0.6509,
         "ci95_subject_bootstrap": [
-          0.4885,
-          0.7414
+          0.495,
+          0.7488
         ],
         "windows": 935,
         "datasets_averaged": 4
@@ -564,8 +564,8 @@
         "uncalibrated": 0.5892,
         "bias_calibrated": 0.6326,
         "ci95_subject_bootstrap": [
-          NaN,
-          NaN
+          0.4614,
+          0.7856
         ],
         "windows": 611,
         "datasets_averaged": 1
@@ -574,5 +574,119 @@
     "calibration_trials": 20,
     "subjects_calibrated": 111,
     "same_stimulus_groups": 345
+  },
+  "calibration_controls_three_class": {
+    "subjects": 111,
+    "trials_scored": 3080,
+    "dataset_macro": {
+      "eeg": 0.4589,
+      "eeg+cal": 0.5256,
+      "labels_only": 0.3333,
+      "labels_only+cal": 0.318,
+      "laser": 0.4223,
+      "laser+cal": 0.4788,
+      "eeg_laser": 0.4849,
+      "eeg_laser+cal": 0.5485
+    },
+    "paired_diff_ci95": {
+      "eeg+cal - eeg": [
+        0.0717,
+        0.0225,
+        0.135
+      ],
+      "labels_only+cal - labels_only": [
+        -0.0086,
+        -0.0547,
+        0.0344
+      ],
+      "laser+cal - laser": [
+        0.0543,
+        0.0165,
+        0.0953
+      ],
+      "eeg_laser+cal - eeg_laser": [
+        0.0684,
+        0.017,
+        0.119
+      ],
+      "eeg+cal - labels_only+cal": [
+        0.2059,
+        0.1362,
+        0.2919
+      ],
+      "eeg+cal - laser+cal": [
+        0.05,
+        -0.0151,
+        0.132
+      ],
+      "eeg_laser+cal - laser+cal": [
+        0.0722,
+        0.0144,
+        0.1501
+      ],
+      "eeg - laser": [
+        0.0326,
+        -0.0141,
+        0.08
+      ]
+    },
+    "note": "paired_diff: [mean, 2.5%, 97.5%]; eeg arm on the hardware path, laser arms float"
+  },
+  "calibration_controls_severe": {
+    "subjects": 111,
+    "trials_scored": 3080,
+    "dataset_macro": {
+      "eeg": 0.6457,
+      "eeg+cal": 0.6926,
+      "labels_only": 0.5,
+      "labels_only+cal": 0.5404,
+      "laser": 0.5725,
+      "laser+cal": 0.655,
+      "eeg_laser": 0.6326,
+      "eeg_laser+cal": 0.7012
+    },
+    "paired_diff_ci95": {
+      "eeg+cal - eeg": [
+        0.0431,
+        -0.0022,
+        0.0854
+      ],
+      "labels_only+cal - labels_only": [
+        0.0409,
+        -0.0069,
+        0.098
+      ],
+      "laser+cal - laser": [
+        0.0772,
+        0.0402,
+        0.114
+      ],
+      "eeg_laser+cal - eeg_laser": [
+        0.0642,
+        0.0129,
+        0.1049
+      ],
+      "eeg+cal - labels_only+cal": [
+        0.1493,
+        0.0836,
+        0.2174
+      ],
+      "eeg+cal - laser+cal": [
+        0.0351,
+        -0.0171,
+        0.0854
+      ],
+      "eeg_laser+cal - laser+cal": [
+        0.0423,
+        -0.0096,
+        0.0853
+      ],
+      "eeg - laser": [
+        0.0692,
+        0.0241,
+        0.1176
+      ]
+    },
+    "note": "paired_diff: [mean, 2.5%, 97.5%]; eeg arm on the hardware path, laser arms float"
   }
 }
