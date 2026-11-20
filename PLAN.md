@@ -1,7 +1,7 @@
 # Project plan: FPGA pain classifier, submission sprint
 
-Written 2026-11-16. Submission date not announced yet; assume it can be **any day up to
-2026-11-28**. **Dates are not fixed:** work through the phases in order as fast as possible;
+Written 2026-11-16. Deadline: **2026-12-02** (extended from "any day up to 2026-11-28"; user,
+2026-11-21). **Dates are not fixed:** work through the phases in order as fast as possible;
 the day budgets below are upper limits, not targets. Board: **Zybo Z7-10, `xc7z010clg400-1`**. Context: major technical
 project + R&D. Priority is a **safe, complete, defensible prototype first**;
 everything ambitious is gated behind it.
@@ -31,7 +31,7 @@ a submittable project on its own.
 | Q2 | Zybo Z7-10 in hand? | Yes (currently with a friend; collect it) | Phase 2 as planned |
 | Q3 | Which CHCi amplifier; does it stream (LSL / SDK / TCP)? | **Pending:** user will check in the lab | Decides Phase 4 option 1 vs 2/3 |
 | Q4 | Ethics approval for recording? | **Already approved** | Live recording in Phase 4 is allowed (still via the certified lab amplifier, not a custom AFE) |
-| Q5 | Deadline and grading | Not announced; any day up to 2026-11-28. Graded on **demo, report, end-sem presentation** | Demo quality matters as much as results: plan a polished live/replay demo |
+| Q5 | Deadline and grading | **2026-12-02** (extended from 2026-11-28; user, 2026-11-21). Graded on **demo, report, end-sem presentation** | Demo quality matters as much as results: plan a polished live/replay demo |
 | Q6 | Raw EEG (`data_cache/`) | **Downloaded 2026-11-19** (678 subjects, verified) | Unblocks full-set HIL and Phase 5 |
 
 ## 2. Schedule
@@ -192,7 +192,7 @@ Design-only (no human subjects, no new hardware): **ADS1299 interface spec + SPI
 master RTL + behavioural ADS1299 testbench model** (see §4). It shows the AFE path is
 engineered, not hand-waved.
 
-### Feature freeze: 3 days before the (announced or assumed 2026-11-28) deadline
+### Feature freeze: 3 days before the 2026-12-02 deadline, i.e. 2026-11-29
 No new features after this. Bugs in demo-critical paths only.
 
 ### Phase 6: Write-up (last 3 days; report + slides can start as soon as Phase 1 results exist)

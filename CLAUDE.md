@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current phase: submission sprint (read PLAN.md first)
 
-This is the user's major technical project + R&D, due **any day up to 2026-11-28** (not yet announced; graded on demo, report and end-sem presentation), targeting a **Zybo Z7-10 (`xc7z010clg400-1`)**. **`PLAN.md` is the working plan.** Follow its phases in order, tick its checkboxes, and append to its progress log when a phase completes. Decisions already made, so don't reopen them:
+This is the user's major technical project + R&D, due **by 2026-12-02** (extended from 2026-11-28, told 2026-11-21; graded on demo, report and end-sem presentation), targeting a **Zybo Z7-10 (`xc7z010clg400-1`)**. **`PLAN.md` is the working plan.** Follow its phases in order, tick its checkboxes, and append to its progress log when a phase completes. Decisions already made, so don't reopen them:
 
 - **Safe-first.** Ship Path A (the existing stimulus-locked, bit-exact classifier) on the board via hardware-in-the-loop replay before anything ambitious. Tiers T0 → T1 → T2 are gated. Dates are not fixed: finish each phase as fast as possible; feature freeze is 3 days before the deadline.
 - **Path C** (continuous, per-user neurofeedback index; causal filters; no ERP features) is **future work**. At most one preliminary measurement.
