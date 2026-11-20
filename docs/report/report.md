@@ -355,14 +355,15 @@ classes, which is why the number is lower and why it's the honest one [review §
      subjects) and 0.4368 with per-band offsets, vs 0.4384. The shipped weights alone drop to 0.3967.
    - *Trigger precision:* an onset error from about −50 to +100 ms costs under 1 point; −100 ms
      costs ~2 and −200 ms ~6.
-   - *Self-triggering from the EEG* (matched filter on the ARM-chain output of 27 raw recordings,
-     thresholds leave-one-subject-out) finds only 12% of trials within ±50 ms at 1 false alarm per
-     minute (20% at 5/min). Even the best detection near each stimulus is on time for only 27%.
+   - *Self-triggering from the EEG:* a generic Cz matched filter on the ARM-chain output of 24 raw
+     recordings (thresholds leave-one-subject-out) finds only 12% of trials within ±50 ms at 1 false
+     alarm per minute (20% at 5/min); its best detection near each stimulus is on time for only 27%.
+     Three-channel and per-user templates do worse. Full-cap spatial filters were not tried.
    - Detected trials keep their true-onset class 97–98%, and the continuous causal stream on raw
      data shows no loss at the true onset.
 
-   So a continuous device is feasible **with an external stimulus marker**, not trigger-free with
-   these evoked features. A tonic-pain index cannot be tested on these laser datasets
+   So a continuous device is feasible **with an external stimulus marker**; finding the stimulus
+   from the EEG alone failed with the detectors tried. A tonic-pain index cannot be tested on these laser datasets
    [`RESULTS.md`, "Toward a continuous device"; `outputs/causal_filter/`, `outputs/self_trigger/`].
 3. **Reference and ICA preprocessing.** Training data were average-re-referenced over 32–64
    channels and ICA-cleaned before Cz/C3/C4 were picked; the three electrodes are the output of
@@ -409,7 +410,7 @@ classes, which is why the number is lower and why it's the honest one [review §
 - **Causal (streaming) core:** measured free of accuracy cost with delay-compensated windows
   (§10.2). Building it means a forward-only `filtfilt_engine`, new window constants and refit
   ROMs; it removes the epoch buffer and the reverse pass, and the result is ready 1.12 s after
-  the stimulus.
+  the stimulus (120 ms shift variant).
 - **Path C, a continuous per-user neurofeedback index:** causal filters, sliding 1–2 s windows,
   no ERP features, writable per-user bias registers, artifact gate, feedback output. It needs new
   training data (tonic or spontaneous pain). The filter engine, feature engine, quantizer and

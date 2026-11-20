@@ -1,0 +1,656 @@
+{
+  "subjects_with_located_trials": 14,
+  "located_trials": 372,
+  "minutes": 297.1,
+  "template": {
+    "length_ms": 600,
+    "subjects": 80,
+    "trials": 3082
+  },
+  "causal_model_D_ms": 120,
+  "gate3": {
+    "curve_all_subjects_tol50": [
+      {
+        "threshold_gain": 0.126,
+        "hit_rate_50ms": 0.3226,
+        "fa_per_min": 26.411
+      },
+      {
+        "threshold_gain": 0.406,
+        "hit_rate_50ms": 0.3226,
+        "fa_per_min": 24.795
+      },
+      {
+        "threshold_gain": 0.526,
+        "hit_rate_50ms": 0.3199,
+        "fa_per_min": 23.337
+      },
+      {
+        "threshold_gain": 0.608,
+        "hit_rate_50ms": 0.3199,
+        "fa_per_min": 21.876
+      },
+      {
+        "threshold_gain": 0.685,
+        "hit_rate_50ms": 0.3145,
+        "fa_per_min": 20.443
+      },
+      {
+        "threshold_gain": 0.767,
+        "hit_rate_50ms": 0.3065,
+        "fa_per_min": 19.062
+      },
+      {
+        "threshold_gain": 0.849,
+        "hit_rate_50ms": 0.3011,
+        "fa_per_min": 17.659
+      },
+      {
+        "threshold_gain": 0.949,
+        "hit_rate_50ms": 0.293,
+        "fa_per_min": 16.255
+      },
+      {
+        "threshold_gain": 1.049,
+        "hit_rate_50ms": 0.2742,
+        "fa_per_min": 14.905
+      },
+      {
+        "threshold_gain": 1.193,
+        "hit_rate_50ms": 0.2608,
+        "fa_per_min": 13.582
+      },
+      {
+        "threshold_gain": 1.377,
+        "hit_rate_50ms": 0.2473,
+        "fa_per_min": 12.29
+      },
+      {
+        "threshold_gain": 1.631,
+        "hit_rate_50ms": 0.2231,
+        "fa_per_min": 10.984
+      },
+      {
+        "threshold_gain": 1.925,
+        "hit_rate_50ms": 0.1909,
+        "fa_per_min": 9.789
+      },
+      {
+        "threshold_gain": 2.193,
+        "hit_rate_50ms": 0.172,
+        "fa_per_min": 8.473
+      },
+      {
+        "threshold_gain": 2.433,
+        "hit_rate_50ms": 0.1425,
+        "fa_per_min": 7.183
+      },
+      {
+        "threshold_gain": 2.669,
+        "hit_rate_50ms": 0.1237,
+        "fa_per_min": 5.84
+      },
+      {
+        "threshold_gain": 2.93,
+        "hit_rate_50ms": 0.1075,
+        "fa_per_min": 4.511
+      },
+      {
+        "threshold_gain": 3.24,
+        "hit_rate_50ms": 0.0833,
+        "fa_per_min": 3.218
+      },
+      {
+        "threshold_gain": 3.671,
+        "hit_rate_50ms": 0.0726,
+        "fa_per_min": 2.03
+      },
+      {
+        "threshold_gain": 4.325,
+        "hit_rate_50ms": 0.0511,
+        "fa_per_min": 0.852
+      }
+    ],
+    "fa_target_0.5_per_min_tol_25ms": {
+      "hit_rate": 0.0188,
+      "hits": 7,
+      "trials": 372,
+      "fa_per_min": 1.114,
+      "detections_near_other_markers": 291,
+      "per_subject": null
+    },
+    "fa_target_0.5_per_min_tol_50ms": {
+      "hit_rate": 0.043,
+      "hits": 16,
+      "trials": 372,
+      "fa_per_min": 1.114,
+      "detections_near_other_markers": 282,
+      "per_subject": [
+        {
+          "subject": "ds005280/sub-098",
+          "threshold_gain": 4.75,
+          "hits": 0,
+          "trials": 9,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-001",
+          "threshold_gain": 4.692,
+          "hits": 0,
+          "trials": 7,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-015",
+          "threshold_gain": 4.692,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-023",
+          "threshold_gain": 4.692,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005289/sub-021",
+          "threshold_gain": 4.75,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-073",
+          "threshold_gain": 4.692,
+          "hits": 0,
+          "trials": 15,
+          "fa_per_min": 0.225
+        },
+        {
+          "subject": "ds005292/sub-086",
+          "threshold_gain": 4.75,
+          "hits": 0,
+          "trials": 11,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-129",
+          "threshold_gain": 4.75,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 0.15
+        },
+        {
+          "subject": "ds005293/sub-002",
+          "threshold_gain": 3.934,
+          "hits": 0,
+          "trials": 30,
+          "fa_per_min": 5.376
+        },
+        {
+          "subject": "ds005293/sub-009",
+          "threshold_gain": 4.81,
+          "hits": 0,
+          "trials": 36,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005293/sub-017",
+          "threshold_gain": 4.75,
+          "hits": 3,
+          "trials": 34,
+          "fa_per_min": 0.29
+        },
+        {
+          "subject": "ds005473/sub-011",
+          "threshold_gain": 4.75,
+          "hits": 0,
+          "trials": 65,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005473/sub-014",
+          "threshold_gain": 4.75,
+          "hits": 10,
+          "trials": 65,
+          "fa_per_min": 0.135
+        },
+        {
+          "subject": "ds005473/sub-016",
+          "threshold_gain": 4.75,
+          "hits": 3,
+          "trials": 64,
+          "fa_per_min": 0.067
+        }
+      ]
+    },
+    "fa_target_0.5_per_min_tol_100ms": {
+      "hit_rate": 0.0511,
+      "hits": 19,
+      "trials": 372,
+      "fa_per_min": 1.114,
+      "detections_near_other_markers": 279,
+      "per_subject": null
+    },
+    "fa_target_1.0_per_min_tol_25ms": {
+      "hit_rate": 0.0269,
+      "hits": 10,
+      "trials": 372,
+      "fa_per_min": 1.848,
+      "detections_near_other_markers": 399,
+      "per_subject": null
+    },
+    "fa_target_1.0_per_min_tol_50ms": {
+      "hit_rate": 0.0538,
+      "hits": 20,
+      "trials": 372,
+      "fa_per_min": 1.848,
+      "detections_near_other_markers": 389,
+      "per_subject": [
+        {
+          "subject": "ds005280/sub-098",
+          "threshold_gain": 4.242,
+          "hits": 0,
+          "trials": 9,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-001",
+          "threshold_gain": 4.2,
+          "hits": 0,
+          "trials": 7,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-015",
+          "threshold_gain": 4.2,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-023",
+          "threshold_gain": 4.2,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005289/sub-021",
+          "threshold_gain": 4.242,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-073",
+          "threshold_gain": 4.242,
+          "hits": 0,
+          "trials": 15,
+          "fa_per_min": 0.225
+        },
+        {
+          "subject": "ds005292/sub-086",
+          "threshold_gain": 4.242,
+          "hits": 0,
+          "trials": 11,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-129",
+          "threshold_gain": 4.242,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 0.451
+        },
+        {
+          "subject": "ds005293/sub-002",
+          "threshold_gain": 3.529,
+          "hits": 0,
+          "trials": 30,
+          "fa_per_min": 8.337
+        },
+        {
+          "subject": "ds005293/sub-009",
+          "threshold_gain": 4.37,
+          "hits": 0,
+          "trials": 36,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005293/sub-017",
+          "threshold_gain": 4.2,
+          "hits": 3,
+          "trials": 34,
+          "fa_per_min": 0.949
+        },
+        {
+          "subject": "ds005473/sub-011",
+          "threshold_gain": 4.242,
+          "hits": 0,
+          "trials": 65,
+          "fa_per_min": 0.067
+        },
+        {
+          "subject": "ds005473/sub-014",
+          "threshold_gain": 4.242,
+          "hits": 11,
+          "trials": 65,
+          "fa_per_min": 0.338
+        },
+        {
+          "subject": "ds005473/sub-016",
+          "threshold_gain": 4.242,
+          "hits": 6,
+          "trials": 64,
+          "fa_per_min": 0.134
+        }
+      ]
+    },
+    "fa_target_1.0_per_min_tol_100ms": {
+      "hit_rate": 0.0618,
+      "hits": 23,
+      "trials": 372,
+      "fa_per_min": 1.848,
+      "detections_near_other_markers": 386,
+      "per_subject": null
+    },
+    "fa_target_2.0_per_min_tol_25ms": {
+      "hit_rate": 0.0376,
+      "hits": 14,
+      "trials": 372,
+      "fa_per_min": 3.07,
+      "detections_near_other_markers": 563,
+      "per_subject": null
+    },
+    "fa_target_2.0_per_min_tol_50ms": {
+      "hit_rate": 0.0699,
+      "hits": 26,
+      "trials": 372,
+      "fa_per_min": 3.07,
+      "detections_near_other_markers": 551,
+      "per_subject": [
+        {
+          "subject": "ds005280/sub-098",
+          "threshold_gain": 3.722,
+          "hits": 0,
+          "trials": 9,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-001",
+          "threshold_gain": 3.694,
+          "hits": 0,
+          "trials": 7,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-015",
+          "threshold_gain": 3.694,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-023",
+          "threshold_gain": 3.694,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005289/sub-021",
+          "threshold_gain": 3.722,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-073",
+          "threshold_gain": 3.722,
+          "hits": 0,
+          "trials": 15,
+          "fa_per_min": 0.375
+        },
+        {
+          "subject": "ds005292/sub-086",
+          "threshold_gain": 3.722,
+          "hits": 0,
+          "trials": 11,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-129",
+          "threshold_gain": 3.694,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 1.203
+        },
+        {
+          "subject": "ds005293/sub-002",
+          "threshold_gain": 3.034,
+          "hits": 0,
+          "trials": 30,
+          "fa_per_min": 12.691
+        },
+        {
+          "subject": "ds005293/sub-009",
+          "threshold_gain": 3.861,
+          "hits": 0,
+          "trials": 36,
+          "fa_per_min": 0.017
+        },
+        {
+          "subject": "ds005293/sub-017",
+          "threshold_gain": 3.65,
+          "hits": 5,
+          "trials": 34,
+          "fa_per_min": 2.462
+        },
+        {
+          "subject": "ds005473/sub-011",
+          "threshold_gain": 3.722,
+          "hits": 4,
+          "trials": 65,
+          "fa_per_min": 0.067
+        },
+        {
+          "subject": "ds005473/sub-014",
+          "threshold_gain": 3.722,
+          "hits": 11,
+          "trials": 65,
+          "fa_per_min": 0.745
+        },
+        {
+          "subject": "ds005473/sub-016",
+          "threshold_gain": 3.722,
+          "hits": 6,
+          "trials": 64,
+          "fa_per_min": 0.334
+        }
+      ]
+    },
+    "fa_target_2.0_per_min_tol_100ms": {
+      "hit_rate": 0.0833,
+      "hits": 31,
+      "trials": 372,
+      "fa_per_min": 3.07,
+      "detections_near_other_markers": 546,
+      "per_subject": null
+    },
+    "fa_target_5.0_per_min_tol_25ms": {
+      "hit_rate": 0.0726,
+      "hits": 27,
+      "trials": 372,
+      "fa_per_min": 6.072,
+      "detections_near_other_markers": 875,
+      "per_subject": null
+    },
+    "fa_target_5.0_per_min_tol_50ms": {
+      "hit_rate": 0.1102,
+      "hits": 41,
+      "trials": 372,
+      "fa_per_min": 6.072,
+      "detections_near_other_markers": 861,
+      "per_subject": [
+        {
+          "subject": "ds005280/sub-098",
+          "threshold_gain": 2.881,
+          "hits": 0,
+          "trials": 9,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-001",
+          "threshold_gain": 2.859,
+          "hits": 0,
+          "trials": 7,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-015",
+          "threshold_gain": 2.859,
+          "hits": 0,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005284/sub-023",
+          "threshold_gain": 2.859,
+          "hits": 1,
+          "trials": 12,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005289/sub-021",
+          "threshold_gain": 2.881,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-073",
+          "threshold_gain": 2.835,
+          "hits": 0,
+          "trials": 15,
+          "fa_per_min": 6.304
+        },
+        {
+          "subject": "ds005292/sub-086",
+          "threshold_gain": 2.881,
+          "hits": 0,
+          "trials": 11,
+          "fa_per_min": 0.0
+        },
+        {
+          "subject": "ds005292/sub-129",
+          "threshold_gain": 2.85,
+          "hits": 0,
+          "trials": 6,
+          "fa_per_min": 5.714
+        },
+        {
+          "subject": "ds005293/sub-002",
+          "threshold_gain": 2.312,
+          "hits": 0,
+          "trials": 30,
+          "fa_per_min": 20.412
+        },
+        {
+          "subject": "ds005293/sub-009",
+          "threshold_gain": 3.049,
+          "hits": 0,
+          "trials": 36,
+          "fa_per_min": 0.05
+        },
+        {
+          "subject": "ds005293/sub-017",
+          "threshold_gain": 2.789,
+          "hits": 7,
+          "trials": 34,
+          "fa_per_min": 6.292
+        },
+        {
+          "subject": "ds005473/sub-011",
+          "threshold_gain": 2.892,
+          "hits": 12,
+          "trials": 65,
+          "fa_per_min": 0.067
+        },
+        {
+          "subject": "ds005473/sub-014",
+          "threshold_gain": 2.859,
+          "hits": 12,
+          "trials": 65,
+          "fa_per_min": 4.4
+        },
+        {
+          "subject": "ds005473/sub-016",
+          "threshold_gain": 2.881,
+          "hits": 9,
+          "trials": 64,
+          "fa_per_min": 1.736
+        }
+      ]
+    },
+    "fa_target_5.0_per_min_tol_100ms": {
+      "hit_rate": 0.1263,
+      "hits": 47,
+      "trials": 372,
+      "fa_per_min": 6.072,
+      "detections_near_other_markers": 855,
+      "per_subject": null
+    }
+  },
+  "gate4": {
+    "fa_target_0.5_per_min": {
+      "trials_detected": 16,
+      "dataset_macro_causal_model_detected_onset": 0.3667,
+      "dataset_macro_causal_model_true_onset": 0.6167,
+      "same_class_detected_vs_true": 0.6875,
+      "datasets": [
+        "ds005293",
+        "ds005473"
+      ]
+    },
+    "fa_target_1.0_per_min": {
+      "trials_detected": 20,
+      "dataset_macro_causal_model_detected_onset": 0.3558,
+      "dataset_macro_causal_model_true_onset": 0.5481,
+      "same_class_detected_vs_true": 0.75,
+      "datasets": [
+        "ds005293",
+        "ds005473"
+      ]
+    },
+    "fa_target_2.0_per_min": {
+      "trials_detected": 26,
+      "dataset_macro_causal_model_detected_onset": 0.4191,
+      "dataset_macro_causal_model_true_onset": 0.5662,
+      "same_class_detected_vs_true": 0.8077,
+      "datasets": [
+        "ds005293",
+        "ds005473"
+      ]
+    },
+    "fa_target_5.0_per_min": {
+      "trials_detected": 41,
+      "dataset_macro_causal_model_detected_onset": 0.3419,
+      "dataset_macro_causal_model_true_onset": 0.7393,
+      "same_class_detected_vs_true": 0.8537,
+      "datasets": [
+        "ds005284",
+        "ds005293",
+        "ds005473"
+      ]
+    },
+    "all_located_true_onset": {
+      "trials": 372,
+      "dataset_macro_causal_model_continuous_stream": 0.4274,
+      "dataset_macro_shipped_model_on_causal_stream_no_shift": 0.4271
+    }
+  },
+  "detector_input": "peruser"
+}

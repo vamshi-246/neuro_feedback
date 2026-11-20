@@ -1,0 +1,41 @@
+{
+  "trials": 840,
+  "D_ms": 120,
+  "per_feature_corr": {
+    "Cz:delta:w0:log_absolute": 0.9414,
+    "Cz:erp_erp_rms": 0.9965,
+    "Cz:theta:w0:log_absolute": 0.9998,
+    "C3-C4:delta:coupling": 0.9529,
+    "Cz:erp_p2_amplitude": 0.9854,
+    "Cz:erp_n2p2_amplitude": 0.9957,
+    "Cz:erp_n2_amplitude": 0.9888,
+    "C3:delta:w0:log_absolute": 0.8668,
+    "Cz:w0:delta_over_gamma": 0.9456,
+    "Cz:delta:w1:log_absolute": 0.9853,
+    "C4:delta:w0:log_absolute": 0.8913,
+    "C4:w0:beta_over_delta": 0.9104,
+    "Cz:erp_p2_window_mean": 0.9897,
+    "Cz:erp_n2_window_mean": 0.9889,
+    "Cz:w0:beta_over_delta": 0.9454,
+    "Cz:hjorth_mobility": 0.9991
+  },
+  "per_feature_max_rel_diff": {
+    "Cz:delta:w0:log_absolute": 1.1831,
+    "Cz:erp_erp_rms": 0.4445,
+    "Cz:theta:w0:log_absolute": 0.1812,
+    "C3-C4:delta:coupling": 1.7162,
+    "Cz:erp_p2_amplitude": 2.2485,
+    "Cz:erp_n2p2_amplitude": 1.2767,
+    "Cz:erp_n2_amplitude": 0.5866,
+    "C3:delta:w0:log_absolute": 2.544,
+    "Cz:w0:delta_over_gamma": 0.9281,
+    "Cz:delta:w1:log_absolute": 0.8406,
+    "C4:delta:w0:log_absolute": 2.1312,
+    "C4:w0:beta_over_delta": 3.2483,
+    "Cz:erp_p2_window_mean": 0.8304,
+    "Cz:erp_n2_window_mean": 0.8821,
+    "Cz:w0:beta_over_delta": 1.8089,
+    "Cz:hjorth_mobility": 0.1132
+  },
+  "same_class_causal_model": 0.9678571428571429
+}

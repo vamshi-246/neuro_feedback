@@ -48,7 +48,8 @@ import causal_filter as cf      # noqa: E402
 import hw_common as hc          # noqa: E402
 
 OUT_DIR = os.path.join(REPO, "outputs", "self_trigger")
-DET = os.environ.get("SELF_TRIGGER_CH", "cz")      # detector input: "cz" or "mean3" (mean of Cz, C3, C4)
+DET = os.environ.get("SELF_TRIGGER_CH", "cz")      # "cz", "mean3" (mean of Cz, C3, C4) or "peruser"
+# peruser: Cz, template = the subject's own average over its first-half trials, scored on the second half
 SUFFIX = "" if DET == "cz" else f"_{DET}"
 CACHE = os.path.join(OUT_DIR, "cache" + SUFFIX)
 TEMPLATE = os.path.join(OUT_DIR, f"template{SUFFIX}.npz")
@@ -139,15 +140,33 @@ def _subject(key):
     del x24
     T = out.shape[1]
     mk = markers(ds, sub)
+    true = [(k, trig[int(ep)] - 1) for k, ep in enumerate(np.asarray(epochs))
+            if int(ep) in trig and 2000 <= trig[int(ep)] - 1 <= T - 3000]
+    # padding check: the gate-1 approximation (epoch cut, odd-reflection pad, causal) on the same samples
+    pad_wins = [out[:, t - 1000:t + 2000] for _, t in true]
+    feats_pad = (cf.features(cf.filtered(np.stack(pad_wins, axis=2), "causal"), 1000 + D)
+                 if pad_wins else np.zeros((0, 16)))
     # continuous causal bands: a running filter, as on the device (no epoch padding needed)
     F = {name: sosfilt(hc.butter_sos(lo, hi), out, axis=1) for name, lo, hi in hc.BANDS}
     del out
-    cz = F["erp"][0] if DET == "cz" else F["erp"].mean(axis=0)
+    cz = F["erp"][0] if DET in ("cz", "peruser") else F["erp"].mean(axis=0)
+    start, minutes = 0, T / 60000.0
+    if DET == "peruser":
+        # the subject's own template from its first-half trials; detection scored on the second half only
+        half = T // 2
+        first = [t for _, t in true if t + TPL_LEN < half]
+        if len(first) < 3:
+            true, first = [], []
+        else:
+            tpl = np.mean([cz[t:t + TPL_LEN] - cz[t - 500:t].mean() for t in first], axis=0)
+        start, minutes = half, (T - half) / 60000.0
+        true = [(k, t) for k, t in true if t >= half]
+        mk = mk[mk >= half - QUIET]
     a, r = detector(cz, tpl)
     big = maximum_filter1d(np.abs(cz), TPL_LEN, origin=-(TPL_LEN // 2), mode="nearest")[:a.size] > ARTIFACT_UV
     cand_t, cand_a = peaks(a, r, big, thr_min=0.0)
-    true = [(k, trig[int(ep)] - 1) for k, ep in enumerate(np.asarray(epochs))
-            if int(ep) in trig and 2000 <= trig[int(ep)] - 1 <= T - 3000]
+    keep = cand_t >= start
+    cand_t, cand_a = cand_t[keep], cand_a[keep]
 
     def feats_at(onsets, shift):
         if not len(onsets):
@@ -159,12 +178,13 @@ def _subject(key):
     # features only for candidates that could be hits (within the widest tolerance of a true onset)
     near = np.array([true_t.size > 0 and np.abs(true_t - t).min() <= max(TOLS) and 1500 <= t <= T - 1800
                      for t in cand_t], bool)
-    return dict(key=f"{ds}/{sub}", dataset=ds, minutes=T / 60000.0, markers=mk, D=D,
+    return dict(key=f"{ds}/{sub}", dataset=ds, minutes=minutes, markers=mk, D=D,
                 cand_t=cand_t, cand_a=cand_a, cand_r=r[cand_t],
                 true_k=np.array([k for k, _ in true], int), true_t=true_t,
                 label=np.asarray(labels_cls)[[k for k, _ in true]] if true else np.zeros(0, int),
                 n_epochs=len(epochs),
                 feats_true={0: feats_at(true_t, 0), D: feats_at(true_t, D)},
+                feats_pad_all=feats_pad,
                 cand_near=near, feats_cand={D: feats_at(cand_t[near], D)})
 
 

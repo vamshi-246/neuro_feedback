@@ -575,8 +575,8 @@ overruns. Real-time results appear <= 47-74 ms after the epoch ends. Details: `d
 
 Asked by the user after the deadline moved to 2026-12-02 (this overrides Phase 5's "at most one measurement").
 "Continuous" is split into four measurable gates. Scripts: `scripts/hardware/causal_filter.py` (gates 1-2, locked
-split, all 5,722 validation trials) and `scripts/live/self_trigger.py` (gates 3-4, 27 raw continuous validation
-recordings, 840 located rated trials, 15 h of EEG). Outputs: `outputs/causal_filter/causal_filter.json`,
+split, all 5,722 validation trials) and `scripts/live/self_trigger.py` (gates 3-4, the 27-recording continuous validation subset; 24 have
+located rated trials, 840 trials in 15 h of EEG; ds005285 cannot be located). Outputs: `outputs/causal_filter/causal_filter.json`,
 `outputs/self_trigger/self_trigger*.json`. Dataset-macro balanced accuracy, 8-bit hardware path; refits change
 only head and bounds and are in memory only (nothing shipped changes).
 
@@ -592,9 +592,12 @@ a 1 s odd reflection so the filter starts as if it had been running.
 | causal, all windows 120 ms later (D picked on training subjects), refit | **0.4344** (-0.4) | + window constants |
 | causal, each band advanced by its own group delay, refit | **0.4368** (-0.2) | + per-band window offsets |
 
-Causal filtering costs nothing measurable once the windows allow for the filter delay. The result is ready 120 ms
-later (at onset + 1.12 s instead of after the 2 s epoch plus reverse pass). Caveat: the lab's own zero-phase EEGLAB
-filters are still in the epochs; gate 4 removes that caveat by using raw recordings.
+Causal filtering costs nothing measurable once the windows allow for the filter delay. With D = 120 the result is
+ready at onset + 1.12 s (per-band: up to onset + 1.275 s, the delta coupling window) instead of after the 2 s epoch
+plus the reverse pass. Two caveats: the lab's own zero-phase EEGLAB filters are still in these epochs; and the epochs
+are padded, not truly continuous. The padding was checked directly on the 840 raw-stream trials of gate 4 (same ARM
+output, padded epoch vs running filter): median feature correlation 0.985 (lowest 0.867, C3 delta power, the
+longest filter), same class 96.8% (`outputs/self_trigger/padding_check.json`).
 
 **Gate 2: how precise must a trigger be?** Shipped model, onset moved by the trigger error:
 
@@ -618,9 +621,15 @@ rate (false alarm = more than 1.5 s from every event marker in the file).
 | hits within +-100 ms (Cz) | 10.8% | 14.2% | 18.0% | 24.9% |
 | hits within +-50 ms (mean of Cz, C3, C4) | 1.4% | 3.0% | 7.6% | 15.2% |
 
-Threshold-independent bound: the *strongest* detection within 1.5 s of a real stimulus is within +-50 ms of it for
-only 27% of trials (35% within 100 ms; median offset +51 ms, 10-90% range -659 to +954 ms). Single-trial
-laser-evoked responses at one or three electrodes are too weak against ongoing EEG to time the stimulus. Many
+Per-user template (the subject's own average over its first-half trials, detection scored on the second half; 14
+subjects with enough trials, 372 trials, LOSO thresholds miss their false-alarm targets because each template has its
+own scale): 4.3% at 1.1 FA/min, 5.4% at 1.8, 7.0% at 3.1, 11.0% at 6.1 (+-50 ms). Worse than the generic template.
+
+Threshold-independent bound for this detector: its *strongest* detection within 1.5 s of a real stimulus is within
++-50 ms of it for only 27% of trials (35% within 100 ms; median offset +51 ms, 10-90% range -659 to +954 ms). A
+generic single-channel matched filter cannot time single laser-evoked responses against ongoing EEG. Not tried: a
+spatial filter over the full cap (the ARM already receives all 64 channels on the live path) or a learned detector;
+those are the open route to self-triggering. Many
 detections fall within 1.5 s of some marker (unrated stimuli, prompts, other modalities in ds005293): they are not
 counted as false alarms, which flatters the false-alarm rate if anything.
 
@@ -638,7 +647,9 @@ from running the filters continuously on raw data".
 - A device that runs continuously but still needs the stimulus time is therefore feasible today if the stimulus
   comes with a marker (laser, contact-heat or any controlled stimulator outputs one), and tolerates a marker up to
   ~50 ms early or ~100 ms late.
-- Finding the stimulus from EEG alone does not work with these features: 12% of trials at 1 false alarm/min.
+- Finding the stimulus from the EEG alone does not work with the detectors tried (generic Cz template 12% of trials
+  at 1 false alarm/min; three-channel and per-user templates worse). The features themselves are fine at the true
+  onset; the detector is what fails. Full-cap spatial filtering or a learned detector are untested.
 - A trigger-free index of ongoing (tonic) pain cannot be evaluated on these nine datasets, which are all brief
   laser stimuli; it needs tonic-pain recordings and non-evoked features (Path C), and remains future work.
 
@@ -688,6 +699,12 @@ Feature archives and checkpoints are gitignored — several exceed GitHub's 100 
 limit and all regenerate from source. Raw recordings are expected in `data_cache/`.
 
 ```bash
+# Continuous-device gates (needs data_cache/ and data_cache/continuous/). self_trigger.py score
+# reads the gitignored outputs/causal_filter/features.npz, so run causal_filter.py extract first.
+.venv/bin/python scripts/hardware/causal_filter.py extract && .venv/bin/python scripts/hardware/causal_filter.py score
+.venv/bin/python scripts/live/self_trigger.py run && .venv/bin/python scripts/live/self_trigger.py score
+SELF_TRIGGER_CH=peruser .venv/bin/python scripts/live/self_trigger.py run   # also mean3; then score likewise
+
 # Rich features: 28,452 trials x 194 features, roughly 6 minutes
 python scripts/preprocessing/build_rich_pilot.py \
     --datasets ds005284 ds005285 ds005286 ds005289 ds005291 \

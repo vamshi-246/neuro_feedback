@@ -924,5 +924,6 @@
       "dataset_macro_causal_model_continuous_stream": 0.4653,
       "dataset_macro_shipped_model_on_causal_stream_no_shift": 0.4694
     }
-  }
+  },
+  "detector_input": "cz"
 }
