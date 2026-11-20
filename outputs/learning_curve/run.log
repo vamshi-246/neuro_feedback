@@ -1,0 +1,149 @@
+curve done (166s)
+lodo done (708s)
+{
+  "validation": {
+    "subjects": 136,
+    "trials": 5722
+  },
+  "chance": 0.3333333333333333,
+  "curve": {
+    "linear16": {
+      "by_fraction": {
+        "0.1": {
+          "subjects": 41,
+          "mean": 0.4296,
+          "sd": 0.0105,
+          "runs": 6
+        },
+        "0.25": {
+          "subjects": 101,
+          "mean": 0.4362,
+          "sd": 0.0111,
+          "runs": 6
+        },
+        "0.5": {
+          "subjects": 202,
+          "mean": 0.4324,
+          "sd": 0.0066,
+          "runs": 6
+        },
+        "0.75": {
+          "subjects": 305,
+          "mean": 0.4374,
+          "sd": 0.0071,
+          "runs": 6
+        },
+        "1.0": {
+          "subjects": 406,
+          "mean": 0.4384,
+          "sd": 0.0,
+          "runs": 1
+        }
+      },
+      "points_per_doubling": 0.21,
+      "slope_sd_across_seeds": 0.29
+    },
+    "gbm16": {
+      "by_fraction": {
+        "0.1": {
+          "subjects": 41,
+          "mean": 0.3968,
+          "sd": 0.0087,
+          "runs": 6
+        },
+        "0.25": {
+          "subjects": 101,
+          "mean": 0.4185,
+          "sd": 0.0143,
+          "runs": 6
+        },
+        "0.5": {
+          "subjects": 202,
+          "mean": 0.4216,
+          "sd": 0.0125,
+          "runs": 6
+        },
+        "0.75": {
+          "subjects": 305,
+          "mean": 0.4434,
+          "sd": 0.0071,
+          "runs": 6
+        },
+        "1.0": {
+          "subjects": 406,
+          "mean": 0.4441,
+          "sd": 0.0,
+          "runs": 1
+        }
+      },
+      "points_per_doubling": 1.43,
+      "slope_sd_across_seeds": 0.19
+    },
+    "gbm194": {
+      "by_fraction": {
+        "0.1": {
+          "subjects": 41,
+          "mean": 0.4024,
+          "sd": 0.0106,
+          "runs": 6
+        },
+        "0.25": {
+          "subjects": 101,
+          "mean": 0.4093,
+          "sd": 0.0129,
+          "runs": 6
+        },
+        "0.5": {
+          "subjects": 202,
+          "mean": 0.4117,
+          "sd": 0.0103,
+          "runs": 6
+        },
+        "0.75": {
+          "subjects": 305,
+          "mean": 0.445,
+          "sd": 0.0037,
+          "runs": 6
+        },
+        "1.0": {
+          "subjects": 406,
+          "mean": 0.4543,
+          "sd": 0.0,
+          "runs": 1
+        }
+      },
+      "points_per_doubling": 1.29,
+      "slope_sd_across_seeds": 0.31
+    }
+  },
+  "lodo": {
+    "linear16": {
+      "1": {
+        "mean_balanced_over_held_out_datasets": 0.3846
+      },
+      "2": {
+        "mean_balanced_over_held_out_datasets": 0.4149
+      },
+      "4": {
+        "mean_balanced_over_held_out_datasets": 0.4195
+      },
+      "8": {
+        "mean_balanced_over_held_out_datasets": 0.4322
+      }
+    },
+    "gbm194": {
+      "1": {
+        "mean_balanced_over_held_out_datasets": 0.3658
+      },
+      "2": {
+        "mean_balanced_over_held_out_datasets": 0.3751
+      },
+      "4": {
+        "mean_balanced_over_held_out_datasets": 0.4063
+      },
+      "8": {
+        "mean_balanced_over_held_out_datasets": 0.4362
+      }
+    }
+  }
+}

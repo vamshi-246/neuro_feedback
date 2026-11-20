@@ -30,3 +30,4 @@ outputs/arm_chain/cache/
 outputs/arm_chain/cache_r*/
 outputs/self_trigger/cache/
 outputs/self_trigger/cache_*/
+outputs/analysis/

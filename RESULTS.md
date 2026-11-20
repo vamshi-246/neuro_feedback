@@ -653,6 +653,73 @@ from running the filters continuously on raw data".
 - A trigger-free index of ongoing (tonic) pain cannot be evaluated on these nine datasets, which are all brief
   laser stimuli; it needs tonic-pain recordings and non-evoked features (Path C), and remains future work.
 
+## Where accuracy can come from: more data, multi-event integration, calibration (measured 2026-11-21)
+
+Asked by the user ("do these numbers mean anything; I want the highest accuracy in real time"). Locked split,
+validation fixed (136 subjects, 5,722 trials), dataset-macro balanced, hardware path for linear heads. Scripts:
+`scripts/analysis/trial_table.py` (reproduces 0.4384), `learning_curve.py`, `multi_event.py`. Outputs:
+`outputs/learning_curve/learning_curve.json`, `outputs/multi_event/multi_event.json`.
+
+**1. Would more data help?** Training subjects subsampled as whole subjects, stratified by dataset, 6 seeds:
+
+| training subjects | 41 | 101 | 202 | 305 | 406 | points per doubling |
+|---|---|---|---|---|---|---|
+| linear head, 16 features (the device) | 0.4296 | 0.4362 | 0.4324 | 0.4374 | 0.4384 | **+0.2** (+-0.3) |
+| gradient boosting, 16 features | 0.3968 | 0.4185 | 0.4216 | 0.4434 | 0.4441 | +1.4 (+-0.2) |
+| gradient boosting, 194 rich features | 0.4024 | 0.4093 | 0.4117 | 0.4450 | 0.4543 | +1.3 (+-0.3) |
+
+(Seed spread per point 0.4-1.4; the 16 columns were chosen on all training subjects, so the small-fraction
+linear points are slightly optimistic.) Leave-one-dataset-out, training on k other datasets: linear 0.3846 / 0.4149
+/ 0.4195 / 0.4322 and boosting 0.3658 / 0.3751 / 0.4063 / 0.4362 for k = 1 / 2 / 4 / 8.
+**Reading:** the device's linear head is saturated; more laser-rating recordings of the same kind would not move
+it. Flexible models still gain ~1.3 points per doubling, so doubling to ~800 subjects is worth about +1.3 (not
+extrapolated further). Dataset diversity helps somewhat more. More data of this kind is not the route to a large
+jump.
+
+**2. Deciding on the last N stimuli (causal windows, recording order; target = binned mean rating of the
+window).** Shipped model, logits averaged:
+
+| N | 1 | 2 | 3 | 5 | 10 | 20 |
+|---|---|---|---|---|---|---|
+| three-class | 0.4384 | 0.3987 | 0.3826 | 0.3756 | 0.3489 | 0.3510 |
+| level-only control (subject's mean logit) | 0.3605 | 0.3563 | 0.3556 | 0.3562 | 0.3338 | 0.3510 |
+| within-subject tracking r | 0.447 | 0.399 | 0.395 | 0.362 | 0.319 | 0.295 |
+| severe (linear 16 -> 2 head) | 0.6175 | 0.5658 | 0.5519 | 0.5516 | 0.5267 | 0.6041 |
+
+Averaging consecutive stimuli makes it **worse**. The controls say why: the model tracks trial-to-trial changes
+within a person (r = 0.45 between centred predicted score and centred rating on single trials) but knows almost
+nothing about a person's overall level (level-only predictor 0.36, near chance). Stimulus intensity varies from
+trial to trial in these protocols, so averaging blurs exactly what the model sees, and pushes the target towards the
+level it cannot estimate. (This refines "The diagnosis" above: the within-person deficit there is a level deficit.)
+Subject-bootstrap 95% intervals and class counts per N are in the JSON.
+
+**3. Fix the level: per-user bias calibration.** 3 numbers (2 for severe) fitted on each subject's first 20 trials
+(class-balanced cross-entropy, weights untouched), scored on that subject's later trials; 111 of 136 validation
+subjects have enough trials:
+
+| | uncalibrated | bias-calibrated | 95% CI (subject bootstrap) |
+|---|---|---|---|
+| three-class, single trial | 0.4588 | **0.5257** | 0.478-0.585 |
+| severe, single trial | 0.6455 | **0.6926** | 0.651-0.726 |
+
++6.7 and +4.7 points, now on the whole validation population (the earlier +7.9 / +4.5 came from 12 favourable
+subjects). On the device this is 3 writable bias registers and a 20-stimulus calibration run.
+
+**4. Repeated identical stimulus (uses stimulus-condition knowledge: the device would repeat one fixed probe).**
+Windows of N consecutive trials with the same event code: tracking r rises 0.27 -> 0.33 -> 0.48 (N = 1, 5, 10) but
+uncalibrated accuracy stays flat (0.4386 -> 0.4335 at N = 5). With calibration as well: three-class 0.5254 -> 0.5319
+(N = 5, flat); severe 0.6923 -> 0.7371 (N = 5, CI 0.644-0.820, 7 datasets). Beyond N = 5 too few datasets have
+enough repeats to score.
+
+**Conclusion for a real-time device.**
+- The largest lever measured is **per-user calibration** (+5 to +7 points from 3 numbers and 20 stimuli). Best
+  supported configuration: severe-or-not, calibrated, single stimulus: ~0.69 balanced, result 1.1-2 s after each
+  stimulus.
+- Averaging over recent stimuli hurts when stimuli vary; it only helps for a repeated fixed probe, and then modestly.
+- More recordings of the same kind help flexible models by ~1.3 points per doubling and the device head not at all.
+- What could change the ceiling is different information: a person's level (calibration, done), richer spatial data
+  (full cap, untested beyond the 14-electrode check), other stimulus types or ongoing-pain recordings (untested here).
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

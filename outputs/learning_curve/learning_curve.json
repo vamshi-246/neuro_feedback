@@ -1,0 +1,2895 @@
+{
+  "validation": {
+    "subjects": 136,
+    "trials": 5722
+  },
+  "chance": 0.3333333333333333,
+  "curve": {
+    "linear16": {
+      "by_fraction": {
+        "0.1": {
+          "subjects": 41,
+          "mean": 0.4296,
+          "sd": 0.0105,
+          "runs": 6
+        },
+        "0.25": {
+          "subjects": 101,
+          "mean": 0.4362,
+          "sd": 0.0111,
+          "runs": 6
+        },
+        "0.5": {
+          "subjects": 202,
+          "mean": 0.4324,
+          "sd": 0.0066,
+          "runs": 6
+        },
+        "0.75": {
+          "subjects": 305,
+          "mean": 0.4374,
+          "sd": 0.0071,
+          "runs": 6
+        },
+        "1.0": {
+          "subjects": 406,
+          "mean": 0.4384,
+          "sd": 0.0,
+          "runs": 1
+        }
+      },
+      "points_per_doubling": 0.21,
+      "slope_sd_across_seeds": 0.29
+    },
+    "gbm16": {
+      "by_fraction": {
+        "0.1": {
+          "subjects": 41,
+          "mean": 0.3968,
+          "sd": 0.0087,
+          "runs": 6
+        },
+        "0.25": {
+          "subjects": 101,
+          "mean": 0.4185,
+          "sd": 0.0143,
+          "runs": 6
+        },
+        "0.5": {
+          "subjects": 202,
+          "mean": 0.4216,
+          "sd": 0.0125,
+          "runs": 6
+        },
+        "0.75": {
+          "subjects": 305,
+          "mean": 0.4434,
+          "sd": 0.0071,
+          "runs": 6
+        },
+        "1.0": {
+          "subjects": 406,
+          "mean": 0.4441,
+          "sd": 0.0,
+          "runs": 1
+        }
+      },
+      "points_per_doubling": 1.43,
+      "slope_sd_across_seeds": 0.19
+    },
+    "gbm194": {
+      "by_fraction": {
+        "0.1": {
+          "subjects": 41,
+          "mean": 0.4024,
+          "sd": 0.0106,
+          "runs": 6
+        },
+        "0.25": {
+          "subjects": 101,
+          "mean": 0.4093,
+          "sd": 0.0129,
+          "runs": 6
+        },
+        "0.5": {
+          "subjects": 202,
+          "mean": 0.4117,
+          "sd": 0.0103,
+          "runs": 6
+        },
+        "0.75": {
+          "subjects": 305,
+          "mean": 0.445,
+          "sd": 0.0037,
+          "runs": 6
+        },
+        "1.0": {
+          "subjects": 406,
+          "mean": 0.4543,
+          "sd": 0.0,
+          "runs": 1
+        }
+      },
+      "points_per_doubling": 1.29,
+      "slope_sd_across_seeds": 0.31
+    }
+  },
+  "lodo": {
+    "linear16": {
+      "1": {
+        "mean_balanced_over_held_out_datasets": 0.3846
+      },
+      "2": {
+        "mean_balanced_over_held_out_datasets": 0.4149
+      },
+      "4": {
+        "mean_balanced_over_held_out_datasets": 0.4195
+      },
+      "8": {
+        "mean_balanced_over_held_out_datasets": 0.4322
+      }
+    },
+    "gbm194": {
+      "1": {
+        "mean_balanced_over_held_out_datasets": 0.3658
+      },
+      "2": {
+        "mean_balanced_over_held_out_datasets": 0.3751
+      },
+      "4": {
+        "mean_balanced_over_held_out_datasets": 0.4063
+      },
+      "8": {
+        "mean_balanced_over_held_out_datasets": 0.4362
+      }
+    }
+  },
+  "runs": {
+    "curve": [
+      {
+        "model": "linear16",
+        "fraction": 0.1,
+        "seed": 0,
+        "subjects": 41,
+        "trials": 1785,
+        "dataset_macro": 0.41570448755864703
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.1,
+        "seed": 1,
+        "subjects": 41,
+        "trials": 1755,
+        "dataset_macro": 0.4240624242626917
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.1,
+        "seed": 2,
+        "subjects": 41,
+        "trials": 1777,
+        "dataset_macro": 0.44508290686090274
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.1,
+        "seed": 3,
+        "subjects": 41,
+        "trials": 1823,
+        "dataset_macro": 0.441315254015609
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.1,
+        "seed": 4,
+        "subjects": 41,
+        "trials": 1787,
+        "dataset_macro": 0.4216609855417026
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.1,
+        "seed": 5,
+        "subjects": 41,
+        "trials": 1773,
+        "dataset_macro": 0.42976654921326346
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.25,
+        "seed": 0,
+        "subjects": 101,
+        "trials": 4201,
+        "dataset_macro": 0.42899409650560116
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.25,
+        "seed": 1,
+        "subjects": 101,
+        "trials": 4172,
+        "dataset_macro": 0.4367387223337057
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.25,
+        "seed": 2,
+        "subjects": 101,
+        "trials": 4089,
+        "dataset_macro": 0.45408890400961865
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.25,
+        "seed": 3,
+        "subjects": 101,
+        "trials": 4150,
+        "dataset_macro": 0.41761862546241596
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.25,
+        "seed": 4,
+        "subjects": 101,
+        "trials": 4129,
+        "dataset_macro": 0.4397641228087625
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.25,
+        "seed": 5,
+        "subjects": 101,
+        "trials": 4145,
+        "dataset_macro": 0.4397759057977297
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.5,
+        "seed": 0,
+        "subjects": 202,
+        "trials": 8215,
+        "dataset_macro": 0.4266143091116518
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.5,
+        "seed": 1,
+        "subjects": 202,
+        "trials": 8269,
+        "dataset_macro": 0.42577622269816784
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.5,
+        "seed": 2,
+        "subjects": 202,
+        "trials": 8281,
+        "dataset_macro": 0.44114728636966316
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.5,
+        "seed": 3,
+        "subjects": 202,
+        "trials": 8220,
+        "dataset_macro": 0.42802785240411884
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.5,
+        "seed": 4,
+        "subjects": 202,
+        "trials": 8317,
+        "dataset_macro": 0.4417112311262915
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.5,
+        "seed": 5,
+        "subjects": 202,
+        "trials": 8332,
+        "dataset_macro": 0.43096463853258377
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.75,
+        "seed": 0,
+        "subjects": 305,
+        "trials": 12743,
+        "dataset_macro": 0.430287084839012
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.75,
+        "seed": 1,
+        "subjects": 305,
+        "trials": 12809,
+        "dataset_macro": 0.4343054967701495
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.75,
+        "seed": 2,
+        "subjects": 305,
+        "trials": 12702,
+        "dataset_macro": 0.4341724967965099
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.75,
+        "seed": 3,
+        "subjects": 305,
+        "trials": 12810,
+        "dataset_macro": 0.4514300108016125
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.75,
+        "seed": 4,
+        "subjects": 305,
+        "trials": 12806,
+        "dataset_macro": 0.43315150643707717
+      },
+      {
+        "model": "linear16",
+        "fraction": 0.75,
+        "seed": 5,
+        "subjects": 305,
+        "trials": 12769,
+        "dataset_macro": 0.44118707152549824
+      },
+      {
+        "model": "linear16",
+        "fraction": 1.0,
+        "seed": 0,
+        "subjects": 406,
+        "trials": 16930,
+        "dataset_macro": 0.4384028364271686
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.1,
+        "seed": 0,
+        "subjects": 41,
+        "trials": 1785,
+        "dataset_macro": 0.39979766843516695
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.1,
+        "seed": 1,
+        "subjects": 41,
+        "trials": 1755,
+        "dataset_macro": 0.38798764522858525
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.1,
+        "seed": 2,
+        "subjects": 41,
+        "trials": 1777,
+        "dataset_macro": 0.4070199930887527
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.1,
+        "seed": 3,
+        "subjects": 41,
+        "trials": 1823,
+        "dataset_macro": 0.4057352937257385
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.1,
+        "seed": 4,
+        "subjects": 41,
+        "trials": 1787,
+        "dataset_macro": 0.38320321682468905
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.1,
+        "seed": 5,
+        "subjects": 41,
+        "trials": 1773,
+        "dataset_macro": 0.39729797348984197
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.25,
+        "seed": 0,
+        "subjects": 101,
+        "trials": 4201,
+        "dataset_macro": 0.40864516365321046
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.25,
+        "seed": 1,
+        "subjects": 101,
+        "trials": 4172,
+        "dataset_macro": 0.44077130124240604
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.25,
+        "seed": 2,
+        "subjects": 101,
+        "trials": 4089,
+        "dataset_macro": 0.4058022316828111
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.25,
+        "seed": 3,
+        "subjects": 101,
+        "trials": 4150,
+        "dataset_macro": 0.4279341625507389
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.25,
+        "seed": 4,
+        "subjects": 101,
+        "trials": 4129,
+        "dataset_macro": 0.4269379144684549
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.25,
+        "seed": 5,
+        "subjects": 101,
+        "trials": 4145,
+        "dataset_macro": 0.40094456146261964
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.5,
+        "seed": 0,
+        "subjects": 202,
+        "trials": 8215,
+        "dataset_macro": 0.42212093313209037
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.5,
+        "seed": 1,
+        "subjects": 202,
+        "trials": 8269,
+        "dataset_macro": 0.40273478126136136
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.5,
+        "seed": 2,
+        "subjects": 202,
+        "trials": 8281,
+        "dataset_macro": 0.40769054060636456
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.5,
+        "seed": 3,
+        "subjects": 202,
+        "trials": 8220,
+        "dataset_macro": 0.4286160605393226
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.5,
+        "seed": 4,
+        "subjects": 202,
+        "trials": 8317,
+        "dataset_macro": 0.4377368923128647
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.5,
+        "seed": 5,
+        "subjects": 202,
+        "trials": 8332,
+        "dataset_macro": 0.43080382162374486
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.75,
+        "seed": 0,
+        "subjects": 305,
+        "trials": 12743,
+        "dataset_macro": 0.44326724255443006
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.75,
+        "seed": 1,
+        "subjects": 305,
+        "trials": 12809,
+        "dataset_macro": 0.44386578948299915
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.75,
+        "seed": 2,
+        "subjects": 305,
+        "trials": 12702,
+        "dataset_macro": 0.45071233568412544
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.75,
+        "seed": 3,
+        "subjects": 305,
+        "trials": 12810,
+        "dataset_macro": 0.4436695472203793
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.75,
+        "seed": 4,
+        "subjects": 305,
+        "trials": 12806,
+        "dataset_macro": 0.4291263349331876
+      },
+      {
+        "model": "gbm16",
+        "fraction": 0.75,
+        "seed": 5,
+        "subjects": 305,
+        "trials": 12769,
+        "dataset_macro": 0.4500149715807527
+      },
+      {
+        "model": "gbm16",
+        "fraction": 1.0,
+        "seed": 0,
+        "subjects": 406,
+        "trials": 16930,
+        "dataset_macro": 0.4441464504735166
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.1,
+        "seed": 0,
+        "subjects": 41,
+        "trials": 1785,
+        "dataset_macro": 0.41457279100474614
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.1,
+        "seed": 1,
+        "subjects": 41,
+        "trials": 1755,
+        "dataset_macro": 0.38764416174586536
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.1,
+        "seed": 2,
+        "subjects": 41,
+        "trials": 1777,
+        "dataset_macro": 0.4056517087683278
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.1,
+        "seed": 3,
+        "subjects": 41,
+        "trials": 1823,
+        "dataset_macro": 0.4115093403874803
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.1,
+        "seed": 4,
+        "subjects": 41,
+        "trials": 1787,
+        "dataset_macro": 0.38841703451989035
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.1,
+        "seed": 5,
+        "subjects": 41,
+        "trials": 1773,
+        "dataset_macro": 0.40670268438691537
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.25,
+        "seed": 0,
+        "subjects": 101,
+        "trials": 4201,
+        "dataset_macro": 0.40231711236740403
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.25,
+        "seed": 1,
+        "subjects": 101,
+        "trials": 4172,
+        "dataset_macro": 0.4237367880180433
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.25,
+        "seed": 2,
+        "subjects": 101,
+        "trials": 4089,
+        "dataset_macro": 0.42801057574200857
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.25,
+        "seed": 3,
+        "subjects": 101,
+        "trials": 4150,
+        "dataset_macro": 0.3972551978912451
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.25,
+        "seed": 4,
+        "subjects": 101,
+        "trials": 4129,
+        "dataset_macro": 0.4108452562391298
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.25,
+        "seed": 5,
+        "subjects": 101,
+        "trials": 4145,
+        "dataset_macro": 0.39378778966701977
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.5,
+        "seed": 0,
+        "subjects": 202,
+        "trials": 8215,
+        "dataset_macro": 0.4083970097683214
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.5,
+        "seed": 1,
+        "subjects": 202,
+        "trials": 8269,
+        "dataset_macro": 0.4174629709786422
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.5,
+        "seed": 2,
+        "subjects": 202,
+        "trials": 8281,
+        "dataset_macro": 0.4154583673762427
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.5,
+        "seed": 3,
+        "subjects": 202,
+        "trials": 8220,
+        "dataset_macro": 0.39017620200970665
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.5,
+        "seed": 4,
+        "subjects": 202,
+        "trials": 8317,
+        "dataset_macro": 0.4187106312492602
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.5,
+        "seed": 5,
+        "subjects": 202,
+        "trials": 8332,
+        "dataset_macro": 0.4200846958367184
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.75,
+        "seed": 0,
+        "subjects": 305,
+        "trials": 12743,
+        "dataset_macro": 0.44771284005539946
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.75,
+        "seed": 1,
+        "subjects": 305,
+        "trials": 12809,
+        "dataset_macro": 0.45046787043831255
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.75,
+        "seed": 2,
+        "subjects": 305,
+        "trials": 12702,
+        "dataset_macro": 0.439916757003509
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.75,
+        "seed": 3,
+        "subjects": 305,
+        "trials": 12810,
+        "dataset_macro": 0.4408731636519767
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.75,
+        "seed": 4,
+        "subjects": 305,
+        "trials": 12806,
+        "dataset_macro": 0.44653521952777303
+      },
+      {
+        "model": "gbm194",
+        "fraction": 0.75,
+        "seed": 5,
+        "subjects": 305,
+        "trials": 12769,
+        "dataset_macro": 0.4446314424136674
+      },
+      {
+        "model": "gbm194",
+        "fraction": 1.0,
+        "seed": 0,
+        "subjects": 406,
+        "trials": 16930,
+        "dataset_macro": 0.45430986872003803
+      }
+    ],
+    "lodo": [
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.428414346645843
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.45786803298739204
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.41054762595911337
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.42855148902072693
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291"
+        ],
+        "balanced": 0.4357272707118384
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.44991855035800876
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4292490475938748
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005286",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.44934469759650914
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.41786457989000697
+      },
+      {
+        "model": "linear16",
+        "target": "ds005280",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.42969514811773957
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.42926155969634233
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.43219461697722567
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.3455831608005521
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.40545203588681855
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291"
+        ],
+        "balanced": 0.41959972394755
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.48861283643892345
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4713595583160801
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005286",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.5031055900621119
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.39648033126293997
+      },
+      {
+        "model": "linear16",
+        "target": "ds005284",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.46014492753623193
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.5256754433296331
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.3791849596346398
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.2674792824957194
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.5268278111745769
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005291"
+        ],
+        "balanced": 0.5199679580887998
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3336028847228065
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.44412354993316683
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005286",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.34793126043402367
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.4329860541622395
+      },
+      {
+        "model": "linear16",
+        "target": "ds005285",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4600815943623984
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.4115656309805246
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.39690982776089156
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.35881036811887873
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.4274949341438703
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005291"
+        ],
+        "balanced": 0.42394883485309015
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.39228019813126197
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.43508668242710796
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4576649217606665
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.42439209726443766
+      },
+      {
+        "model": "linear16",
+        "target": "ds005286",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4276637960148599
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.2752141475545731
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.30422768720641064
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.18085106382978722
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005291"
+        ],
+        "balanced": 0.20019342359767892
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005291"
+        ],
+        "balanced": 0.2752141475545731
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.34498480243161095
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.24362162660035
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.2983328728009579
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.22750299346044026
+      },
+      {
+        "model": "linear16",
+        "target": "ds005289",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.2912406742193976
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.3528775290330683
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.4252979318276457
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.3342200233983066
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.37308071093837786
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.35196142584257045
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3617130336499375
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3902255887582373
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4222561519700185
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005293"
+        ],
+        "balanced": 0.4048650631555987
+      },
+      {
+        "model": "linear16",
+        "target": "ds005291",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4236990475435083
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.3619929772744786
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.3684154759892026
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.4029137812649877
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.4006455708868577
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.41589133177605025
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3888425959471536
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.38650163951772526
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.39082873566787774
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005293"
+        ],
+        "balanced": 0.3684299964460822
+      },
+      {
+        "model": "linear16",
+        "target": "ds005292",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.39322734262412545
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.3740107429110258
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.4319391122785748
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.3555726746144002
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.39335808580858084
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.4316051503109495
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.4126899934891448
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.4197691452818752
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291",
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.42014660649738444
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005292"
+        ],
+        "balanced": 0.41180317011292966
+      },
+      {
+        "model": "linear16",
+        "target": "ds005293",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.4227916414090389
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.4247159213231633
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.4920133105778655
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.456764962625181
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.507995169120331
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.5164263177494933
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.5769164425478039
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.5825704680494638
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291",
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.5765524306329932
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005292"
+        ],
+        "balanced": 0.5731044008139806
+      },
+      {
+        "model": "linear16",
+        "target": "ds005473",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.5810442981191238
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.3510534276617611
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.39126022884598055
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.33155736635234606
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.3690753809525134
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291"
+        ],
+        "balanced": 0.40074709941365355
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.41392105898755044
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4225030758357862
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005286",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.437228721087817
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.3919105220721994
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005280",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4439154207097253
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.38543823326432025
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.4592822636300897
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.25483091787439616
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.347135955831608
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291"
+        ],
+        "balanced": 0.2891649413388544
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4604899930986887
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4194271911663216
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005286",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.402864044168392
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.37715665976535534
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005284",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4963768115942029
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.36043790611973564
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.4091622117792848
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.3591551204067516
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.363962357885329
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005291"
+        ],
+        "balanced": 0.3699010456407075
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3360765456220877
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.42054754903941616
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005286",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3982834916809089
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.4006831487595644
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005285",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4226049186393756
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.37065884273331084
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.3611322188449848
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.30772261623325453
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291"
+        ],
+        "balanced": 0.3578886637397276
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005291"
+        ],
+        "balanced": 0.37370539232241357
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.5178501069458517
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.5211218056962738
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4469914443318698
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005289",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.4807567826184848
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005286",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.47594421929528313
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.34323477940499214
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.3077737864971908
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.3165699548678272
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005291"
+        ],
+        "balanced": 0.23887814313346226
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005291"
+        ],
+        "balanced": 0.29658284977433913
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3228331951736207
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.2742470295661785
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.23362807405360597
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005291",
+          "ds005293"
+        ],
+        "balanced": 0.29962236345215065
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005289",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005291",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.31357649442755825
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.3648813890926877
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005292"
+        ],
+        "balanced": 0.4215528808338786
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.33979893319585175
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.3595103540811538
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.38135273938648845
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3692966627669489
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.37272973633942086
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.4409159709966753
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005293"
+        ],
+        "balanced": 0.370421301712571
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005291",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005292",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.43565796170344956
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.35503961928224664
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.34675936468831914
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.36038020019253264
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.3766431118978036
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.33736103491465413
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3372586728819973
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.34087807646788876
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.36394511612340025
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005293"
+        ],
+        "balanced": 0.3417797105799787
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005292",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005293",
+          "ds005473"
+        ],
+        "balanced": 0.3669399244131148
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.35327984329045153
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.39370748299319724
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.3627093576704609
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.36030427022294065
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.3961392312700658
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.4167157787207292
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.4191798006331246
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291",
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.42418081093823673
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005292"
+        ],
+        "balanced": 0.40496536898587815
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005293",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005473"
+        ],
+        "balanced": 0.41835050852023975
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 1,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289"
+        ],
+        "balanced": 0.4473408984543399
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 1,
+        "seed": 1,
+        "train_datasets": [
+          "ds005291"
+        ],
+        "balanced": 0.4394983199652869
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 1,
+        "seed": 2,
+        "train_datasets": [
+          "ds005286"
+        ],
+        "balanced": 0.3829070988869891
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 2,
+        "seed": 0,
+        "train_datasets": [
+          "ds005286",
+          "ds005289"
+        ],
+        "balanced": 0.41342144662421026
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 2,
+        "seed": 1,
+        "train_datasets": [
+          "ds005284",
+          "ds005289"
+        ],
+        "balanced": 0.4691685642737398
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 2,
+        "seed": 2,
+        "train_datasets": [
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.45213192793539475
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 4,
+        "seed": 0,
+        "train_datasets": [
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.4753376106161252
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 4,
+        "seed": 1,
+        "train_datasets": [
+          "ds005285",
+          "ds005291",
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.5438248816664707
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 4,
+        "seed": 2,
+        "train_datasets": [
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005292"
+        ],
+        "balanced": 0.5459559660256718
+      },
+      {
+        "model": "gbm194",
+        "target": "ds005473",
+        "k": 8,
+        "seed": 0,
+        "train_datasets": [
+          "ds005280",
+          "ds005284",
+          "ds005285",
+          "ds005286",
+          "ds005289",
+          "ds005291",
+          "ds005292",
+          "ds005293"
+        ],
+        "balanced": 0.5528342754146222
+      }
+    ]
+  }
+}
