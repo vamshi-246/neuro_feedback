@@ -125,11 +125,15 @@ def main():
     sp.add_parser("split")
     sp.add_parser("score")
     sp.add_parser("passive")
+    sp.add_parser("controls")
     a = ap.parse_args()
     if a.cmd == "extract":
         extract(a)
     elif a.cmd == "split":
         print(json.dumps({k: (v if k != "dev" else len(v)) for k, v in split().items()}, indent=1))
+    elif a.cmd == "controls":
+        import continuous_score
+        continuous_score.controls()
     elif a.cmd == "passive":
         import continuous_score
         continuous_score.passive_transfer()

@@ -1,0 +1,206 @@
+{
+  "note": "held-out subjects re-scored here for controls only; no setting was selected on them",
+  "paired_vs_time_dev_cv": {
+    "eeg_full": {
+      "steps_eeg": 0.645,
+      "steps_time": 0.611,
+      "steps_wilcoxon_p": 0.041622046757373826,
+      "null_pass_eeg": 0.5,
+      "null_pass_time": 0.261,
+      "null_pass_wilcoxon_p": 0.00186284629798189,
+      "summary": {
+        "subjects": 92,
+        "r_time_median": 0.172,
+        "r_time_mean": 0.168,
+        "frac_beyond_circular_null": 0.5,
+        "block_rho_median": 0.44,
+        "transition_sign_agreement": 0.645,
+        "rank3_accuracy": 0.408,
+        "between_person_r": -0.073
+      }
+    },
+    "eeg_cz3": {
+      "steps_eeg": 0.623,
+      "steps_time": 0.611,
+      "steps_wilcoxon_p": 0.34291147488939433,
+      "null_pass_eeg": 0.424,
+      "null_pass_time": 0.261,
+      "null_pass_wilcoxon_p": 0.025347318677468252,
+      "summary": {
+        "subjects": 92,
+        "r_time_median": 0.106,
+        "r_time_mean": 0.116,
+        "frac_beyond_circular_null": 0.424,
+        "block_rho_median": 0.429,
+        "transition_sign_agreement": 0.623,
+        "rank3_accuracy": 0.38,
+        "between_person_r": -0.105
+      }
+    },
+    "eeg_no_frontal": {
+      "steps_eeg": 0.644,
+      "steps_time": 0.611,
+      "steps_wilcoxon_p": 0.05772218500830482,
+      "null_pass_eeg": 0.457,
+      "null_pass_time": 0.261,
+      "null_pass_wilcoxon_p": 0.009374768459434895,
+      "summary": {
+        "subjects": 92,
+        "r_time_median": 0.152,
+        "r_time_mean": 0.165,
+        "frac_beyond_circular_null": 0.457,
+        "block_rho_median": 0.404,
+        "transition_sign_agreement": 0.644,
+        "rank3_accuracy": 0.39,
+        "between_person_r": 0.001
+      }
+    }
+  },
+  "paired_vs_time_held_out": {
+    "eeg_full": {
+      "steps_eeg": 0.707,
+      "steps_time": 0.616,
+      "steps_wilcoxon_p": 0.04682385883105119,
+      "null_pass_eeg": 0.645,
+      "null_pass_time": 0.258,
+      "null_pass_wilcoxon_p": 0.0026997960632601866,
+      "summary": {
+        "subjects": 31,
+        "r_time_median": 0.213,
+        "r_time_mean": 0.21,
+        "frac_beyond_circular_null": 0.645,
+        "block_rho_median": 0.679,
+        "transition_sign_agreement": 0.707,
+        "rank3_accuracy": 0.484,
+        "between_person_r": -0.065
+      },
+      "detrended_r_median": 0.176,
+      "detrended_null_pass": 0.581
+    },
+    "eeg_cz3": {
+      "steps_eeg": 0.687,
+      "steps_time": 0.616,
+      "steps_wilcoxon_p": 0.031115983371609097,
+      "null_pass_eeg": 0.484,
+      "null_pass_time": 0.258,
+      "null_pass_wilcoxon_p": 0.10829365589900902,
+      "summary": {
+        "subjects": 31,
+        "r_time_median": 0.16,
+        "r_time_mean": 0.146,
+        "frac_beyond_circular_null": 0.484,
+        "block_rho_median": 0.482,
+        "transition_sign_agreement": 0.687,
+        "rank3_accuracy": 0.378,
+        "between_person_r": -0.258
+      },
+      "detrended_r_median": 0.166,
+      "detrended_null_pass": 0.548
+    },
+    "eeg_no_frontal": {
+      "steps_eeg": 0.695,
+      "steps_time": 0.616,
+      "steps_wilcoxon_p": 0.09546705542970696,
+      "null_pass_eeg": 0.613,
+      "null_pass_time": 0.258,
+      "null_pass_wilcoxon_p": 0.0045086983649042355,
+      "summary": {
+        "subjects": 31,
+        "r_time_median": 0.189,
+        "r_time_mean": 0.194,
+        "frac_beyond_circular_null": 0.613,
+        "block_rho_median": 0.607,
+        "transition_sign_agreement": 0.695,
+        "rank3_accuracy": 0.41,
+        "between_person_r": -0.074
+      },
+      "detrended_r_median": 0.158,
+      "detrended_null_pass": 0.581
+    }
+  },
+  "eeg_on_temperature_residual_eeg_full": {
+    "held_out_r_median": 0.198,
+    "beyond_null": 0.548
+  },
+  "eeg_on_temperature_residual_eeg_cz3": {
+    "held_out_r_median": 0.144,
+    "beyond_null": 0.516
+  },
+  "passive_with_references": {
+    "eeg_full": {
+      "subjects": 31,
+      "active": {
+        "r_time_median": 0.161,
+        "frac_beyond_circular_null": 0.484,
+        "block_rho_median": 0.699,
+        "transition_sign_agreement": 0.721
+      },
+      "passive": {
+        "r_time_median": 0.089,
+        "frac_beyond_circular_null": 0.29,
+        "block_rho_median": 0.472,
+        "transition_sign_agreement": 0.625
+      }
+    },
+    "eeg_cz3": {
+      "subjects": 31,
+      "active": {
+        "r_time_median": 0.108,
+        "frac_beyond_circular_null": 0.387,
+        "block_rho_median": 0.567,
+        "transition_sign_agreement": 0.698
+      },
+      "passive": {
+        "r_time_median": 0.131,
+        "frac_beyond_circular_null": 0.323,
+        "block_rho_median": 0.472,
+        "transition_sign_agreement": 0.721
+      }
+    },
+    "eeg_no_frontal": {
+      "subjects": 31,
+      "active": {
+        "r_time_median": 0.138,
+        "frac_beyond_circular_null": 0.419,
+        "block_rho_median": 0.624,
+        "transition_sign_agreement": 0.718
+      },
+      "passive": {
+        "r_time_median": 0.046,
+        "frac_beyond_circular_null": 0.323,
+        "block_rho_median": 0.378,
+        "transition_sign_agreement": 0.616
+      }
+    },
+    "time_only": {
+      "subjects": 31,
+      "active": {
+        "r_time_median": 0.313,
+        "frac_beyond_circular_null": 0.806,
+        "block_rho_median": 0.321,
+        "transition_sign_agreement": 0.545
+      },
+      "passive": {
+        "r_time_median": 0.312,
+        "frac_beyond_circular_null": 0.871,
+        "block_rho_median": 0.321,
+        "transition_sign_agreement": 0.545
+      }
+    },
+    "temperature_only": {
+      "subjects": 31,
+      "active": {
+        "r_time_median": 0.931,
+        "frac_beyond_circular_null": 1.0,
+        "block_rho_median": 0.945,
+        "transition_sign_agreement": 1.0
+      },
+      "passive": {
+        "r_time_median": 0.931,
+        "frac_beyond_circular_null": 1.0,
+        "block_rho_median": 0.945,
+        "transition_sign_agreement": 1.0
+      }
+    }
+  }
+}

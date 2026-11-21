@@ -765,8 +765,8 @@ without rating. Not added to `dataset_registry` (separate study). Scripts: `scri
 as a device would run: 1 Hz high-pass, 60 Hz notch, average reference, log band power (delta-gamma) in 2 s windows
 every 1 s, expanding (past-only) per-subject normalisation, ridge regression to the rating 2 s later. **The block
 order is the same for every subject**, so time-in-run predicts the level and slow EEG drift could fake tracking;
-hence the drift-robust tests: a circular-shift null per subject, and sign agreement of prediction and rating changes
-at the 8 level steps (up and down).
+hence the tests below: a circular-shift null per subject and sign agreement at the 8 level steps (up and down),
+both compared with a time-only model (a clock), which also passes them partly (29%, 0.62).
 
 **Held-out (31 new people, no calibration), medians per subject:**
 
@@ -790,18 +790,40 @@ against the thermode trace, since passive runs have no rating):
 | full cap: r / beyond null / block rho / steps | 0.16 / 55% / 0.70 / 0.72 | 0.09 / 26% / 0.47 / 0.63 |
 | Cz/C3/C4 | 0.11 / 35% / 0.57 / 0.70 | 0.13 / 32% / 0.47 / 0.72 |
 
+**Controls** (`controls.json`; held-out subjects re-scored for controls only, nothing selected on them):
+- *EEG vs a clock, paired per subject* (rating target). Full cap vs time-only: circular-null pass 64% vs 26%
+  (Wilcoxon p = 0.003 held-out, 0.002 dev CV), step agreement 0.71 vs 0.62 (p = 0.047 held-out, 0.04 dev). Cz/C3/C4:
+  steps p = 0.03 held-out, null pass p = 0.11 held-out / 0.03 dev. Note that on raw r a clock scores higher (0.28 vs
+  0.21) because of the fixed order. After removing a per-subject cubic time trend from prediction and rating, the
+  full-cap tracking remains: median r 0.18, 58% beyond the circular null (Cz/C3/C4: 0.17, 55%).
+- *Does EEG add to temperature?* EEG trained (dev) on the residual of the temperature model predicts held-out
+  residuals: median r 0.20, 55% beyond null (Cz/C3/C4 0.14, 52%). The joint ridge fit in the table (0.59) was a poor
+  fit, not evidence against the EEG. Part of that residual may still be rating behaviour rather than pain.
+- *Passive runs with references* (scored against the thermode trace). Here the circular null is not drift-proof: a
+  clock passes it in 81-87% of subjects, so use steps and block rho (clock 0.545 / 0.32):
+
+  | model | active: steps / block rho | passive: steps / block rho |
+  |---|---|---|
+  | EEG full cap | 0.72 / 0.70 | 0.63 / 0.47 |
+  | EEG Cz/C3/C4 | 0.70 / 0.57 | 0.72 / 0.47 |
+  | EEG without frontal (Fp/AF) | 0.72 / 0.62 | 0.62 / 0.38 |
+  | time only | 0.55 / 0.32 | 0.55 / 0.32 |
+  | temperature only | 1.00 / 0.95 | 1.00 / 0.95 |
+
+  In passive runs (no slider, no rating) the EEG still follows the heat better than a clock, more weakly than in
+  active runs for the full cap; Cz/C3/C4 holds its step agreement. Removing frontal channels does not remove the
+  task-related part, so eye movements are not the explanation.
+
 **Reading.**
-- EEG alone follows ongoing pain within a person beyond drift, in new people, causally: about half to 60% of
-  subjects pass the circular-shift null (5% expected by chance), and the prediction moves the right way at about
-  70% of level steps. It is weak (median r about 0.2).
-- Part of the full-cap advantage is tied to doing the rating task (attention or the slider): it halves in the
-  passive runs. The Cz/C3/C4 signal does not depend on the task.
-- Like the laser data, the EEG does not tell who is in more pain (between-person r near zero or negative).
-- The stimulus temperature explains the rating far better (r 0.72), and adding EEG to it does not help here.
+- EEG alone follows ongoing pain within a person, in new people, causally, and beats a clock in paired tests:
+  detectable but weak (median r about 0.2; right direction at about 70% of level changes).
+- It carries rating information beyond the stimulus temperature.
+- Part of the full-cap signal depends on doing the rating task (it weakens in passive runs); the Cz/C3/C4 signal
+  appears in passive runs too.
+- Like the laser data, the EEG does not tell who is in more pain (between-person r near zero or negative), so an
+  absolute pain level needs per-user calibration.
+- The stimulus temperature explains the rating far better (r 0.72); a clinical device does not have it.
 - 31 held-out subjects: intervals are wide; read the pattern, not the second decimal.
-- For a continuous device: tracking changes within a person is possible but weak; an absolute pain level needs
-  per-user calibration (consistent with the laser results), and accuracy comparable to knowing the stimulus is not
-  reached.
 
 ## Implications for the RTL
 

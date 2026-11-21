@@ -294,3 +294,141 @@ def passive_transfer():
               flush=True)
     with open(os.path.join(cp.OUT, "passive_transfer.json"), "w") as fh:
         json.dump(out, fh, indent=2, default=float)
+
+
+# ------------------------------------------------------------------ controls asked for by review (2026-11-21)
+
+FRONTAL = {"Fp1", "Fp2", "AF3", "AF4", "AF7", "AF8", "AFz"}
+
+
+def _X(d, spec):
+    if spec["kind"] != "eeg":
+        return baseline_X(d, spec["kind"])
+    ch = list(d["ch"])
+    if spec["chset"] == "no_frontal":
+        idx = [i for i, c in enumerate(ch) if c not in FRONTAL]
+        F = d["feats"][:, idx].reshape(d["feats"].shape[0], -1).astype(np.float64)
+        return causal_z(F)
+    return feature_matrix(d, spec["chset"], spec.get("bands", (0, 1, 2, 3, 4)))
+
+
+def detrended(d, pred, lag, rng):
+    """r and circular-null pass after removing a per-subject cubic in time from prediction and rating."""
+    y = target(d, lag)
+    m = np.isfinite(y) & (np.arange(y.size) >= WARM)
+    t = d["t"][m] / 500.0
+    T = np.stack([np.ones_like(t), t, t ** 2, t ** 3], 1)
+    res = lambda v: v - T @ np.linalg.lstsq(T, v, rcond=None)[0]  # noqa: E731
+    p, yy = res(pred[m]), res(y[m])
+    r = float(np.corrcoef(p, yy)[0, 1])
+    null = [np.corrcoef(np.roll(p, rng.integers(30, p.size - 30)), yy)[0, 1] for _ in range(SHIFTS)]
+    return r, bool(r > np.percentile(null, 95))
+
+
+def fit_spec(train, spec, lag, alpha, resid_of=None):
+    """Ridge on train subjects; if resid_of is a fitted temperature model, the target is its residual."""
+    Xs, ys = [], []
+    for s in train:
+        d = DATA[s]
+        y = target(d, lag)
+        if resid_of is not None:
+            y = y - resid_of(baseline_X(d, "temp"))
+        m = np.isfinite(y) & (np.arange(y.size) >= WARM)
+        Xs.append(_X(d, spec)[m]), ys.append(y[m])
+    return ridge_fit(np.vstack(Xs), np.concatenate(ys), alpha)
+
+
+def controls():
+    from scipy.stats import wilcoxon
+    sp = cp.split()
+    for s in sp["dev"] + sp["held_out"]:
+        DATA[s] = load(s)
+    res0 = json.load(open(os.path.join(cp.OUT, "continuous_pain.json")))
+    lag, alpha = res0["chosen"]["lag_s"], res0["chosen"]["alpha"]
+    dev, held = sp["dev"], sp["held_out"]
+    out = {"note": "held-out subjects re-scored here for controls only; no setting was selected on them"}
+    specs = {"eeg_full": dict(kind="eeg", chset="full"), "eeg_cz3": dict(kind="eeg", chset="cz3"),
+             "eeg_no_frontal": dict(kind="eeg", chset="no_frontal"), "time_only": dict(kind="time"),
+             "temperature_only": dict(kind="temp")}
+    models = {k: fit_spec(dev, v, lag, alpha) for k, v in specs.items()}
+    rng = np.random.default_rng(3)
+    # (2) paired EEG vs time-only, plus detrended r, on dev CV and held-out
+    for where, subs in (("dev_cv", dev), ("held_out", held)):
+        per = {}
+        for k in ("eeg_full", "eeg_cz3", "eeg_no_frontal", "time_only"):
+            if where == "dev_cv":
+                rows = cv_eval(dev, specs[k], lag, alpha) if k != "eeg_no_frontal" else None
+                if rows is None:      # no_frontal through the same CV loop
+                    order = list(np.random.default_rng(0).permutation(dev))
+                    parts = [order[i::5] for i in range(5)]
+                    rows = []
+                    for kk in range(5):
+                        f = fit_spec([s for s in dev if s not in parts[kk]], specs[k], lag, alpha)
+                        rows += [dict(subject=s, **subject_metrics(DATA[s], f(_X(DATA[s], specs[k])), lag, rng))
+                                 for s in parts[kk]]
+                preds = None
+            else:
+                rows = [dict(subject=s, **subject_metrics(DATA[s], models[k](_X(DATA[s], specs[k])), lag, rng))
+                        for s in subs]
+            if where == "held_out":
+                for r_ in rows:
+                    d = DATA[r_["subject"]]
+                    r_["detrended_r"], r_["detrended_null_sig"] = detrended(d, models[k](_X(d, specs[k])), lag, rng)
+            per[k] = {r_["subject"]: r_ for r_ in rows}
+        block = {}
+        for k in ("eeg_full", "eeg_cz3", "eeg_no_frontal"):
+            common = sorted(set(per[k]) & set(per["time_only"]))
+            a = np.array([per[k][s]["transitions"] for s in common])
+            b = np.array([per["time_only"][s]["transitions"] for s in common])
+            na = np.array([per[k][s]["null_sig"] for s in common], float)
+            nb = np.array([per["time_only"][s]["null_sig"] for s in common], float)
+            ok = np.isfinite(a) & np.isfinite(b)
+            entry = dict(
+                steps_eeg=round(float(np.nanmean(a)), 3), steps_time=round(float(np.nanmean(b)), 3),
+                steps_wilcoxon_p=float(wilcoxon(a[ok], b[ok]).pvalue) if (a[ok] != b[ok]).any() else 1.0,
+                null_pass_eeg=round(float(na.mean()), 3), null_pass_time=round(float(nb.mean()), 3),
+                null_pass_wilcoxon_p=float(wilcoxon(na, nb).pvalue) if (na != nb).any() else 1.0,
+                summary=summarise(list(per[k].values())))
+            if where == "held_out":
+                entry["detrended_r_median"] = round(float(np.median([per[k][s]["detrended_r"] for s in common])), 3)
+                entry["detrended_null_pass"] = round(float(np.mean([per[k][s]["detrended_null_sig"] for s in common])), 3)
+            block[k] = entry
+            print(f"  {where} {k}:", {x: y for x, y in entry.items() if x != "summary"}, flush=True)
+        out[f"paired_vs_time_{where}"] = block
+    # (3) does EEG add to temperature? EEG trained on the temperature model's residual (dev), held-out residual
+    temp = models["temperature_only"]
+    for k in ("eeg_full", "eeg_cz3"):
+        f = fit_spec(dev, specs[k], lag, alpha, resid_of=temp)
+        rows = []
+        for s in held:
+            d = DATA[s]
+            y = target(d, lag) - temp(baseline_X(d, "temp"))
+            m = np.isfinite(y) & (np.arange(y.size) >= WARM)
+            p, yy = f(_X(d, specs[k]))[m], y[m]
+            r = float(np.corrcoef(p, yy)[0, 1])
+            null = [np.corrcoef(np.roll(p, rng.integers(30, p.size - 30)), yy)[0, 1] for _ in range(SHIFTS)]
+            rows.append((r, r > np.percentile(null, 95)))
+        out[f"eeg_on_temperature_residual_{k}"] = dict(
+            held_out_r_median=round(float(np.median([r for r, _ in rows])), 3),
+            beyond_null=round(float(np.mean([n for _, n in rows])), 3))
+        print(f"  residual {k}: {out[f'eeg_on_temperature_residual_{k}']}", flush=True)
+    # (1) passive transfer with drift and temperature references; (4) frontal ablation in both runs
+    out["passive_with_references"] = {}
+    for k in ("eeg_full", "eeg_cz3", "eeg_no_frontal", "time_only", "temperature_only"):
+        act, pas = [], []
+        for s in held:
+            pp = os.path.join(cp.CACHE, f"{s}_thermalpassive.npz")
+            if not os.path.exists(pp):
+                continue
+            dp = load(s, "thermalpassive")
+            if np.round(dp["stim"]).max() < 50:
+                continue
+            act.append(thermode_metrics(DATA[s], models[k](_X(DATA[s], specs[k])), rng))
+            pas.append(thermode_metrics(dp, models[k](_X(dp, specs[k])), rng))
+        keys = ("r_time_median", "frac_beyond_circular_null", "block_rho_median", "transition_sign_agreement")
+        out["passive_with_references"][k] = dict(
+            subjects=len(pas), active={x: y for x, y in summarise(act).items() if x in keys},
+            passive={x: y for x, y in summarise(pas).items() if x in keys})
+        print(f"  passive {k}: {out['passive_with_references'][k]}", flush=True)
+    with open(os.path.join(cp.OUT, "controls.json"), "w") as fh:
+        json.dump(out, fh, indent=2, default=float)
