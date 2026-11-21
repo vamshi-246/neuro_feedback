@@ -751,6 +751,58 @@ enough repeats to score.
 - What could change the ceiling is different information: a person's level (calibration, done), richer spatial data
   (full cap, untested beyond the 14-electrode check), other stimulus types or ongoing-pain recordings (untested here).
 
+## Can EEG track ongoing pain continuously? ds008349 (measured 2026-11-21)
+
+New data (survey: `docs/data_survey.md`): OpenNeuro ds008349 (CC0, Universite Laval), 124 adults with a
+thermal-active run: the thermode is held for 500 s at three per-person levels (stim codes 50/100/150, e.g.
+41.6/44.3/46.3 deg C) in 9 blocks of 44-64 s, while the subject rates pain continuously on a slider; `rating`,
+`stim` and `thermode` are recorded with the 63-channel EEG at 1 kHz. A thermal-passive run repeats the heat
+without rating. Not added to `dataset_registry` (separate study). Scripts: `scripts/continuous/`; outputs:
+`outputs/continuous_pain/` (split, results, logs).
+
+**Design, fixed before results.** Exclusion: rating placeholder/missing (1 subject); 92 dev / 31 held-out subjects
+(seed 20261121, `split.json`); lag (2 s) and ridge penalty chosen on dev CV only; held-out scored once. Fully causal,
+as a device would run: 1 Hz high-pass, 60 Hz notch, average reference, log band power (delta-gamma) in 2 s windows
+every 1 s, expanding (past-only) per-subject normalisation, ridge regression to the rating 2 s later. **The block
+order is the same for every subject**, so time-in-run predicts the level and slow EEG drift could fake tracking;
+hence the drift-robust tests: a circular-shift null per subject, and sign agreement of prediction and rating changes
+at the 8 level steps (up and down).
+
+**Held-out (31 new people, no calibration), medians per subject:**
+
+| model | r over time | beyond circular null | block rho | step sign agreement | between-person r |
+|---|---|---|---|---|---|
+| EEG, full cap | 0.21 | **61%** | 0.68 | **0.71** | -0.07 |
+| EEG, Cz/C3/C4 | 0.16 | 52% | 0.48 | 0.69 | -0.26 |
+| time in run only (cubic) | 0.28 | 29% | 0.43 | 0.62 | - |
+| thermode temperature only | 0.72 | 100% | 0.86 | 0.90 | -0.30 |
+| EEG + temperature | 0.59 | 97% | 0.82 | 0.88 | -0.34 |
+
+Dev CV agrees (full cap: r 0.17, 50% beyond null, steps 0.645; time-only 26% / 0.61). Ablations on dev: without
+motor/hand channels r 0.157, without gamma 0.14, without temporal channels 0.147, vs 0.172: no single artefact
+source carries it.
+
+**Passive transfer** (model trained on active runs, applied to the same held-out people's passive runs; scored
+against the thermode trace, since passive runs have no rating):
+
+| | active vs thermode | passive vs thermode |
+|---|---|---|
+| full cap: r / beyond null / block rho / steps | 0.16 / 55% / 0.70 / 0.72 | 0.09 / 26% / 0.47 / 0.63 |
+| Cz/C3/C4 | 0.11 / 35% / 0.57 / 0.70 | 0.13 / 32% / 0.47 / 0.72 |
+
+**Reading.**
+- EEG alone follows ongoing pain within a person beyond drift, in new people, causally: about half to 60% of
+  subjects pass the circular-shift null (5% expected by chance), and the prediction moves the right way at about
+  70% of level steps. It is weak (median r about 0.2).
+- Part of the full-cap advantage is tied to doing the rating task (attention or the slider): it halves in the
+  passive runs. The Cz/C3/C4 signal does not depend on the task.
+- Like the laser data, the EEG does not tell who is in more pain (between-person r near zero or negative).
+- The stimulus temperature explains the rating far better (r 0.72), and adding EEG to it does not help here.
+- 31 held-out subjects: intervals are wide; read the pattern, not the second decimal.
+- For a continuous device: tracking changes within a person is possible but weak; an absolute pain level needs
+  per-user calibration (consistent with the laser results), and accuracy comparable to knowing the stimulus is not
+  reached.
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

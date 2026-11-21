@@ -1,0 +1,5 @@
+  rank3_accuracy=round(float(np.nanmean(a("rank3"))), 3),
+  full: active {'r_time_median': 0.161, 'frac_beyond_circular_null': 0.548, 'block_rho_median': 0.699, 'transition_sign_agreement': 0.721}
+        passive {'r_time_median': 0.089, 'frac_beyond_circular_null': 0.258, 'block_rho_median': 0.472, 'transition_sign_agreement': 0.625}
+  cz3: active {'r_time_median': 0.108, 'frac_beyond_circular_null': 0.355, 'block_rho_median': 0.567, 'transition_sign_agreement': 0.698}
+        passive {'r_time_median': 0.131, 'frac_beyond_circular_null': 0.323, 'block_rho_median': 0.472, 'transition_sign_agreement': 0.721}
