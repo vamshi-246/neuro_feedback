@@ -825,6 +825,27 @@ against the thermode trace, since passive runs have no rating):
 - The stimulus temperature explains the rating far better (r 0.72); a clinical device does not have it.
 - 31 held-out subjects: intervals are wide; read the pattern, not the second decimal.
 
+### Fake triggers on ongoing pain (measured 2026-11-27)
+
+Question (user): feed the core consecutive 1,500-sample blocks with a fake stimulus at sample 500 of each, so it
+classifies continuously; would the output be right? Test: the shipped model, untouched (hardware path), on all 123
+ds008349 thermal-active subjects (sustained heat, continuous rating), input made to resemble training (average
+reference, 1-100 Hz, 60 Hz notch, Cz/C3/C4), a 1 s / 2 s epoch at every fake trigger: 35,178 windows
+(`scripts/continuous/fake_trigger_test.py`, `outputs/continuous_pain/fake_trigger_test.json`).
+
+| measure | result | reference |
+|---|---|---|
+| Spearman r, model score (High - Low logit) vs rating, median per subject | 0.017 | 0 |
+| subjects beyond a circular-shift null | 18% | a clock alone passes 26-29% here |
+| balanced accuracy vs heat level (Low/Mod/High <-> 50/100/150) | 0.339 | chance 0.333 |
+| balanced accuracy vs the subject's rating terciles | 0.279 | chance 0.333 |
+| classes output (Low / Moderate / High) | 82% / 4% / 14% | |
+
+No relation to ongoing pain: the model reads the response to a stimulus, and a fake trigger has none. Periodic
+fake triggers are fine to show the pipeline running continuously (and the board would ignore every second one,
+since a trigger during the previous 2 s capture is dropped), but the class is not a pain reading. A continuous
+output needs a continuous model (see above: causal band power, within-person r ~0.2).
+
 ## Implications for the RTL
 
 `RTL/feature_vector_generator.v` line 15 hardcodes `{alpha, beta, theta}`. The

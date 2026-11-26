@@ -1,0 +1,16 @@
+{
+  "subjects": 123,
+  "windows": 35178,
+  "scheme": "fake trigger at sample 500 of every 1500-sample block; 1 s pre / 2 s post epoch",
+  "median_spearman_score_vs_rating": 0.017,
+  "frac_subjects_beyond_circular_null": 0.179,
+  "expected_by_chance": 0.05,
+  "mean_bal_acc_vs_heat_level": 0.339,
+  "mean_bal_acc_vs_rating_tercile": 0.279,
+  "chance": 0.333,
+  "class_share_low_mod_high": [
+    0.823,
+    0.042,
+    0.135
+  ]
+}
