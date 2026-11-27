@@ -164,12 +164,23 @@ halted the processor inside our startup loop while it cleared memory. The fixes:
 That is the main open problem, and we measured it in gates:
 - Causal (streaming) filters are free.
 - A trigger may be about 50 ms early to 100 ms late.
-- Finding the stimulus from the EEG alone failed with the detectors tried (12% of stimuli at 1 false
-  alarm per minute).
+- Finding the stimulus from the EEG alone failed with the detectors tried: a template matcher found
+  12% of stimuli at 1 false alarm per minute, a learned sliding-window detector 18%.
 - A continuous model on a sustained-heat dataset tracks ongoing pain within a person (r ≈ 0.2).
 
 So the current core suits stimulus-controlled settings (assessment, research, a fixed probe), and
 the continuous index is a research branch. [report §10.2, §11]
+
+**20b. Why not run the pipeline on every overlapping 3 s window, with a "no stimulus" class?**
+We tried this. The 16 features were computed every 50 ms on continuous recordings (1.09 M windows,
+840 stimuli), and a learned "stimulus at this mark or not" detector was tested leave-one-person-out.
+- It finds 18.4% of stimuli within ±50 ms at 1 false alarm per minute; the template matcher found
+  12.0%.
+- It tells "a stimulus happened near here" from quiet EEG well (AUC 0.81), but it can't time it
+  (AUC 0.69 against windows 50 ms to 1.5 s off). The classifier needs the onset within about
+  −50 to +100 ms.
+- End to end, only 9.3% of stimuli are detected with the right grade.
+[`outputs/learned_trigger/learned_trigger.json`; report §10.2]
 
 **21. Why not just trigger the core periodically?**
 We tested it on 123 people with continuous ratings: fake triggers every 1.5 s give outputs

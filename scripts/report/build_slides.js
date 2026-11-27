@@ -270,7 +270,7 @@ s.addText("Safe band: about −50 to +100 ms", { x: 0.6, y: 6.15, w: 6.5, h: 0.4
 const gates = [
   ["Streaming (causal) filters?", "Yes. No measurable cost once windows allow for filter delay (0.4368 vs 0.4384).", HEX.accent3],
   ["How precise must the stimulus marker be?", "About 50 ms early to 100 ms late.", HEX.accent3],
-  ["Can the EEG find the stimulus itself?", "Not with the detectors tried: 12% of stimuli at 1 false alarm per minute.", HEX.accent1],
+  ["Can the EEG find the stimulus itself?", "Not yet: a learned sliding-window detector finds 18% of stimuli at 1 false alarm per minute (template: 12%).", HEX.accent1],
 ];
 gates.forEach(([q, a, col], i) => {
   const y = 1.75 + i * 1.6;
@@ -278,7 +278,7 @@ gates.forEach(([q, a, col], i) => {
   s.addText(q, { x: 8.0, y, w: 4.74, h: 0.5, fontSize: 16, bold: true, color: C.text1, margin: 0, isTextBox: true, valign: "middle" });
   s.addText(a, { x: 8.0, y: y + 0.5, w: 4.74, h: 0.95, fontSize: 15, color: C.text2, margin: 0, isTextBox: true, valign: "top" });
 });
-s.addNotes("RESULTS.md 'Toward a continuous device'. Gate 1: causal filters cost nothing with delay-compensated windows (0.4344 with one 120 ms shift chosen on training subjects, 0.4368 per band); shipped weights alone drop to 0.3967. Gate 2: early triggers hurt more than late ones. Gate 3: generic Cz matched filter; full-cap spatial filters and learned detectors untried. Conclusion: a continuous device works with a stimulus marker; trigger-free does not yet.");
+s.addNotes("RESULTS.md 'Toward a continuous device'. Gate 1: causal filters cost nothing with delay-compensated windows (0.4344 with one 120 ms shift chosen on training subjects, 0.4368 per band); shipped weights alone drop to 0.3967. Gate 2: early triggers hurt more than late ones. Gate 3: generic Cz matched filter 12%; learned detector on the 16 features every 50 ms (sliding windows, 'no stimulus' class) 18.4% at 1 FA/min, AUC 0.81 vs quiet EEG but 0.69 vs misaligned windows: it can't time the stimulus. Full-cap spatial filters untried. Conclusion: a continuous device works with a stimulus marker; trigger-free does not yet.");
 
 // ================= 13. Accuracy levers =================
 s = content("Toward a real device", "CHAPTER 9 · WHERE ACCURACY CAN COME FROM", "More data didn't help. Twenty calibration stimuli did");
@@ -317,7 +317,7 @@ s.addNotes("RESULTS.md 'Can EEG track ongoing pain continuously?'. The block ord
 s = content("Open problems and future", "CHAPTER 11 · THE UNRESOLVED", "What nobody can do yet, and what might work");
 const open = [
   ["A person's pain level", "EEG tracks change, not level, between people.", "Per-user calibration (measured +7.2); periodic recalibration for drift"],
-  ["Trigger-free operation", "The single-channel detector found 12% of stimuli.", "Full-cap spatial filters or a learned detector; the ARM already sees all channels"],
+  ["Trigger-free operation", "Sliding windows + learned detector: 18% of stimuli; timing is the limit.", "Full-cap spatial filters; the ARM already sees all channels"],
   ["A strong continuous signal", "Ongoing pain r ≈ 0.2, partly task-related.", "Full-cap learned features, longer windows, pain vs attention controls"],
   ["Ground truth itself", "Ratings are subjective and drift.", "Multimodal labels, repeated probes, clinical scales"],
 ];

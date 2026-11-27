@@ -407,7 +407,13 @@ classes, which is why the number is lower and why it's the honest one [review §
    - *Self-triggering from the EEG:* a generic Cz matched filter on the ARM-chain output of 24 raw
      recordings (thresholds leave-one-subject-out) finds only 12% of trials within ±50 ms at 1 false
      alarm per minute (20% at 5/min); its best detection near each stimulus is on time for only 27%.
-     Three-channel and per-user templates do worse. Full-cap spatial filters were not tried.
+     Three-channel and per-user templates do worse. A **learned detector** (the 16 device features every
+     50 ms on sliding windows, trained to tell "stimulus at this onset mark" from "no stimulus",
+     leave-one-subject-out) does better, but most stimuli are still missed: 18.4% within ±50 ms at 1
+     false alarm per minute. It separates windows near a stimulus from quiet EEG (AUC 0.81) far better
+     than it can time them (AUC 0.69 against misaligned windows). At 1 false alarm per minute, 9.3%
+     of stimuli are detected with the right grade [`outputs/learned_trigger/learned_trigger.json`].
+     Full-cap spatial filters were not tried.
    - Detected trials keep their true-onset class 97–98%, and the continuous causal stream on raw
      data shows no loss at the true onset.
 
@@ -542,7 +548,7 @@ model.
 |---|---|---|
 | Streaming (causal) filters instead of zero-phase? | yes, no measurable cost with delay-compensated windows | §10.2 |
 | How precise must the stimulus marker be? | about −50 to +100 ms | §10.2 |
-| Can the device find the stimulus from EEG alone? | not with the detectors tried (12% at 1 false alarm/min) | §10.2 |
+| Can the device find the stimulus from EEG alone? | not yet: template 12%, learned sliding-window detector 18% of stimuli at 1 false alarm/min | §10.2 |
 | More data of the same kind? | no gain for the device head | §11.1 |
 | Per-user calibration? | yes, the largest lever (+7.2) | §11.1 |
 | Continuous index of ongoing pain? | within a person, weak (r ≈ 0.2); not between people | §11.2 |
@@ -584,9 +590,9 @@ Each branch below starts from a measured result in this report.
   stronger signal (full-cap spatial filters, learned features) and separating pain from task
   effects. The filter engine, feature engine, quantizer and linear classifier carry over
   [`PLAN.md` §5].
-- **Self-triggering:** full-cap spatial filters or a learned detector to find the stimulus without a
-  marker. The single-channel matched filter failed (§10.2); the ARM already receives all channels on
-  the live path.
+- **Self-triggering:** full-cap spatial filters to find the stimulus without a marker. A
+  three-channel matched filter and a learned sliding-window detector both miss most stimuli (§10.2);
+  the ARM already receives all channels on the live path.
 - **More diverse data:** contact heat (OpenNeuro ds006374) to test transfer across stimulus types,
   and chronic-pain resting EEG (ds006921) for person-level screening [`docs/data_survey.md`].
 - **ADS1299 analog front end** (design and simulation only): PL SPI master, DRDY-driven 24-bit

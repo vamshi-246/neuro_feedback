@@ -1,0 +1,200 @@
+  features16 1/23 ds005280/sub-084 AUC 0.872
+  features16 2/23 ds005280/sub-098 AUC 0.848
+  features16 3/23 ds005284/sub-001 AUC 0.662
+  features16 4/23 ds005284/sub-015 AUC 0.882
+  features16 5/23 ds005284/sub-023 AUC 0.732
+  features16 6/23 ds005286/sub-017 AUC 0.711
+  features16 7/23 ds005286/sub-022 AUC 0.871
+  features16 8/23 ds005286/sub-029 AUC 0.809
+  features16 9/23 ds005289/sub-021 AUC 0.989
+  features16 10/23 ds005289/sub-026 AUC 0.736
+  features16 11/23 ds005289/sub-031 AUC 0.871
+  features16 12/23 ds005291/sub-011 AUC 0.738
+  features16 13/23 ds005291/sub-027 AUC 0.807
+  features16 14/23 ds005291/sub-064 AUC 0.888
+  features16 15/23 ds005292/sub-073 AUC 0.602
+  features16 16/23 ds005292/sub-086 AUC 0.616
+  features16 17/23 ds005292/sub-129 AUC 0.709
+  features16 18/23 ds005293/sub-002 AUC 0.798
+  features16 19/23 ds005293/sub-009 AUC 0.818
+  features16 20/23 ds005293/sub-017 AUC 0.863
+  features16 21/23 ds005473/sub-011 AUC 0.831
+  features16 22/23 ds005473/sub-014 AUC 0.702
+  features16 23/23 ds005473/sub-016 AUC 0.742
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+features16 {
+ "window_auc_median": 0.8068,
+ "window_auc_misaligned_only_median": 0.6921,
+ "strongest_near_trial_within_50ms": 0.2584,
+ "strongest_near_trial_within_100ms": 0.3702,
+ "gate4": {
+  "fa_target_0.5_per_min": {
+   "trials_detected": 132,
+   "same_class_detected_vs_true": 0.9848,
+   "dataset_macro_detected_onset": 0.4236,
+   "dataset_macro_true_onset": 0.4295
+  },
+  "fa_target_1.0_per_min": {
+   "trials_detected": 155,
+   "same_class_detected_vs_true": 0.9484,
+   "dataset_macro_detected_onset": 0.4145,
+   "dataset_macro_true_onset": 0.4154
+  },
+  "fa_target_2.0_per_min": {
+   "trials_detected": 168,
+   "same_class_detected_vs_true": 0.9345,
+   "dataset_macro_detected_onset": 0.396,
+   "dataset_macro_true_onset": 0.3922
+  },
+  "fa_target_5.0_per_min": {
+   "trials_detected": 179,
+   "same_class_detected_vs_true": 0.9385,
+   "dataset_macro_detected_onset": 0.4242,
+   "dataset_macro_true_onset": 0.4243
+  }
+ },
+ "end_to_end": {
+  "fa_target_0.5_per_min": {
+   "stimuli": 840,
+   "missed": 0.8429,
+   "detected_right_grade": 0.0786,
+   "detected_wrong_grade": 0.0786
+  },
+  "fa_target_1.0_per_min": {
+   "stimuli": 840,
+   "missed": 0.8155,
+   "detected_right_grade": 0.0929,
+   "detected_wrong_grade": 0.0917
+  },
+  "fa_target_2.0_per_min": {
+   "stimuli": 840,
+   "missed": 0.8,
+   "detected_right_grade": 0.0988,
+   "detected_wrong_grade": 0.1012
+  },
+  "fa_target_5.0_per_min": {
+   "stimuli": 840,
+   "missed": 0.7869,
+   "detected_right_grade": 0.1048,
+   "detected_wrong_grade": 0.1083
+  }
+ }
+}
+   fa_target_0.5_per_min_tol_50ms: hit 0.157, FA 0.506/min
+   fa_target_1.0_per_min_tol_50ms: hit 0.184, FA 0.991/min
+   fa_target_2.0_per_min_tol_50ms: hit 0.200, FA 1.993/min
+   fa_target_5.0_per_min_tol_50ms: hit 0.213, FA 5.003/min
+  features16+matched_filter 1/23 ds005280/sub-084 AUC 0.786
+  features16+matched_filter 2/23 ds005280/sub-098 AUC 0.863
+  features16+matched_filter 3/23 ds005284/sub-001 AUC 0.772
+  features16+matched_filter 4/23 ds005284/sub-015 AUC 0.900
+  features16+matched_filter 5/23 ds005284/sub-023 AUC 0.767
+  features16+matched_filter 6/23 ds005286/sub-017 AUC 0.721
+  features16+matched_filter 7/23 ds005286/sub-022 AUC 0.884
+  features16+matched_filter 8/23 ds005286/sub-029 AUC 0.787
+  features16+matched_filter 9/23 ds005289/sub-021 AUC 0.992
+  features16+matched_filter 10/23 ds005289/sub-026 AUC 0.725
+  features16+matched_filter 11/23 ds005289/sub-031 AUC 0.904
+  features16+matched_filter 12/23 ds005291/sub-011 AUC 0.789
+  features16+matched_filter 13/23 ds005291/sub-027 AUC 0.827
+  features16+matched_filter 14/23 ds005291/sub-064 AUC 0.825
+  features16+matched_filter 15/23 ds005292/sub-073 AUC 0.620
+  features16+matched_filter 16/23 ds005292/sub-086 AUC 0.605
+  features16+matched_filter 17/23 ds005292/sub-129 AUC 0.783
+  features16+matched_filter 18/23 ds005293/sub-002 AUC 0.786
+  features16+matched_filter 19/23 ds005293/sub-009 AUC 0.825
+  features16+matched_filter 20/23 ds005293/sub-017 AUC 0.852
+  features16+matched_filter 21/23 ds005473/sub-011 AUC 0.832
+  features16+matched_filter 22/23 ds005473/sub-014 AUC 0.716
+  features16+matched_filter 23/23 ds005473/sub-016 AUC 0.745
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+features16+matched_filter {
+ "window_auc_median": 0.7872,
+ "window_auc_misaligned_only_median": 0.7518,
+ "strongest_near_trial_within_50ms": 0.2626,
+ "strongest_near_trial_within_100ms": 0.3765,
+ "gate4": {
+  "fa_target_0.5_per_min": {
+   "trials_detected": 129,
+   "same_class_detected_vs_true": 0.9767,
+   "dataset_macro_detected_onset": 0.4167,
+   "dataset_macro_true_onset": 0.4221
+  },
+  "fa_target_1.0_per_min": {
+   "trials_detected": 144,
+   "same_class_detected_vs_true": 0.9792,
+   "dataset_macro_detected_onset": 0.4167,
+   "dataset_macro_true_onset": 0.4222
+  },
+  "fa_target_2.0_per_min": {
+   "trials_detected": 161,
+   "same_class_detected_vs_true": 0.9565,
+   "dataset_macro_detected_onset": 0.3986,
+   "dataset_macro_true_onset": 0.389
+  },
+  "fa_target_5.0_per_min": {
+   "trials_detected": 185,
+   "same_class_detected_vs_true": 0.9297,
+   "dataset_macro_detected_onset": 0.4202,
+   "dataset_macro_true_onset": 0.4592
+  }
+ },
+ "end_to_end": {
+  "fa_target_0.5_per_min": {
+   "stimuli": 840,
+   "missed": 0.8464,
+   "detected_right_grade": 0.0821,
+   "detected_wrong_grade": 0.0714
+  },
+  "fa_target_1.0_per_min": {
+   "stimuli": 840,
+   "missed": 0.8286,
+   "detected_right_grade": 0.0857,
+   "detected_wrong_grade": 0.0857
+  },
+  "fa_target_2.0_per_min": {
+   "stimuli": 840,
+   "missed": 0.8083,
+   "detected_right_grade": 0.0988,
+   "detected_wrong_grade": 0.0929
+  },
+  "fa_target_5.0_per_min": {
+   "stimuli": 840,
+   "missed": 0.7798,
+   "detected_right_grade": 0.106,
+   "detected_wrong_grade": 0.1143
+  }
+ }
+}
+   fa_target_0.5_per_min_tol_50ms: hit 0.154, FA 0.504/min
+   fa_target_1.0_per_min_tol_50ms: hit 0.171, FA 1.021/min
+   fa_target_2.0_per_min_tol_50ms: hit 0.192, FA 2.02/min
+   fa_target_5.0_per_min_tol_50ms: hit 0.220, FA 4.963/min

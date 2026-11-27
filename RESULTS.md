@@ -629,7 +629,7 @@ Threshold-independent bound for this detector: its *strongest* detection within 
 +-50 ms of it for only 27% of trials (35% within 100 ms; median offset +51 ms, 10-90% range -659 to +954 ms). A
 generic single-channel matched filter cannot time single laser-evoked responses against ongoing EEG. Not tried: a
 spatial filter over the full cap (the ARM already receives all 64 channels on the live path) or a learned detector;
-those are the open route to self-triggering. Many
+those are the open route to self-triggering (a learned detector on the 16 features was tried later: see the next subsection). Many
 detections fall within 1.5 s of some marker (unrated stimuli, prompts, other modalities in ds005293): they are not
 counted as false alarms, which flatters the false-alarm rate if anything.
 
@@ -649,9 +649,40 @@ from running the filters continuously on raw data".
   ~50 ms early or ~100 ms late.
 - Finding the stimulus from the EEG alone does not work with the detectors tried (generic Cz template 12% of trials
   at 1 false alarm/min; three-channel and per-user templates worse). The features themselves are fine at the true
-  onset; the detector is what fails. Full-cap spatial filtering or a learned detector are untested.
+  onset; the detector is what fails. A learned detector on the 16 features (next subsection) does somewhat better, 18% at
+  1 FA/min; full-cap spatial filtering is untested.
 - A trigger-free index of ongoing (tonic) pain cannot be evaluated on these nine datasets, which are all brief
   laser stimuli; it needs tonic-pain recordings and non-evoked features (Path C), and remains future work.
+
+### Sliding windows with a learned "stimulus here?" detector (measured 2026-11-27)
+
+Question (user): run the 3 s pipeline on overlapping windows and add a "no pain / no stimulus" class, so the device
+finds the stimulus itself. Test: the 16 device features computed every 50 ms on the continuous causal stream (same
+23 recordings, 840 located trials, 15.2 h, 1.09 M windows as gate 3), and a gradient-boosting detector trained to
+say "this window's onset mark is on a rated stimulus (within 25 ms)" vs "it is not" (misaligned windows within 1.5 s
+of a stimulus, and quiet EEG). The detector is trained leave-one-subject-out; detection, thresholds (leave-one-
+subject-out for a false-alarm rate) and scoring are gate 3's. Second variant: the 16 features plus the matched
+filter's gain and correlation. Script `scripts/live/learned_trigger.py`; output
+`outputs/learned_trigger/learned_trigger.json`.
+
+| hits within +-50 ms at | 0.5 FA/min | 1 FA/min | 2 FA/min | 5 FA/min |
+|---|---|---|---|---|
+| gate 3 matched filter (Cz template) | 9.2% | 12.0% | 15.1% | 20.2% |
+| **learned detector, 16 features** | **15.7%** | **18.4%** | **20.0%** | **21.3%** |
+| learned detector, 16 features + matched filter | 15.4% | 17.1% | 19.2% | 22.0% |
+
+- Window-level AUC (held-out person, median): 0.81 stimulus vs everything; **0.69 stimulus vs misaligned windows
+  near the same stimulus**. The detector can tell "a stimulus happened around here" from quiet EEG fairly well, but
+  not *when* to within the 50-100 ms the classifier needs.
+- Threshold-free bound: its strongest window within 1.5 s of a stimulus is within +-50 ms for 26% of stimuli (37%
+  within 100 ms), the same as the matched filter (27% / 35%). Timing is the limit, not the threshold.
+- Grades at the detected onsets equal those at the true onsets for 95% of detections (causal model, 1 FA/min).
+- End to end at 1 false alarm/min: of 840 stimuli, **82% missed, 9.3% detected with the right grade, 9.2%
+  detected with a wrong grade**.
+
+Reading: the "no-stimulus" class helps (+6 points at 1 FA/min over the template) but does not make
+self-triggering work: more than 80% of stimuli are missed. The evoked response on three channels is too weak in
+single trials to place in time. Untried: full-cap spatial filters (the live path receives all channels).
 
 ## Where accuracy can come from: more data, multi-event integration, calibration (measured 2026-11-21)
 

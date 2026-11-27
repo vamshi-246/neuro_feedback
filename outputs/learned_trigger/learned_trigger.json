@@ -1,0 +1,305 @@
+{
+  "subjects": 23,
+  "located_trials": 840,
+  "minutes": 911.2,
+  "hop_ms": 50,
+  "positive_tol_ms": 25,
+  "windows": 1091892,
+  "causal_model_D_ms": 120,
+  "variants": {
+    "features16": {
+      "window_auc_median": 0.8068,
+      "window_auc_misaligned_only_median": 0.6921,
+      "strongest_near_trial_within_50ms": 0.2584,
+      "strongest_near_trial_within_100ms": 0.3702,
+      "gate3": {
+        "fa_target_0.5_per_min_tol_25ms": {
+          "hit_rate": 0.0952,
+          "hits": 80,
+          "trials": 840,
+          "fa_per_min": 0.506,
+          "detections_near_other_markers": 654
+        },
+        "fa_target_0.5_per_min_tol_50ms": {
+          "hit_rate": 0.1571,
+          "hits": 132,
+          "trials": 840,
+          "fa_per_min": 0.506,
+          "detections_near_other_markers": 602
+        },
+        "fa_target_0.5_per_min_tol_100ms": {
+          "hit_rate": 0.1917,
+          "hits": 161,
+          "trials": 840,
+          "fa_per_min": 0.506,
+          "detections_near_other_markers": 573
+        },
+        "fa_target_1.0_per_min_tol_25ms": {
+          "hit_rate": 0.1083,
+          "hits": 91,
+          "trials": 840,
+          "fa_per_min": 0.991,
+          "detections_near_other_markers": 927
+        },
+        "fa_target_1.0_per_min_tol_50ms": {
+          "hit_rate": 0.1845,
+          "hits": 155,
+          "trials": 840,
+          "fa_per_min": 0.991,
+          "detections_near_other_markers": 863
+        },
+        "fa_target_1.0_per_min_tol_100ms": {
+          "hit_rate": 0.225,
+          "hits": 189,
+          "trials": 840,
+          "fa_per_min": 0.991,
+          "detections_near_other_markers": 829
+        },
+        "fa_target_2.0_per_min_tol_25ms": {
+          "hit_rate": 0.1167,
+          "hits": 98,
+          "trials": 840,
+          "fa_per_min": 1.993,
+          "detections_near_other_markers": 1308
+        },
+        "fa_target_2.0_per_min_tol_50ms": {
+          "hit_rate": 0.2,
+          "hits": 168,
+          "trials": 840,
+          "fa_per_min": 1.993,
+          "detections_near_other_markers": 1238
+        },
+        "fa_target_2.0_per_min_tol_100ms": {
+          "hit_rate": 0.2548,
+          "hits": 214,
+          "trials": 840,
+          "fa_per_min": 1.993,
+          "detections_near_other_markers": 1192
+        },
+        "fa_target_5.0_per_min_tol_25ms": {
+          "hit_rate": 0.1226,
+          "hits": 103,
+          "trials": 840,
+          "fa_per_min": 5.003,
+          "detections_near_other_markers": 2144
+        },
+        "fa_target_5.0_per_min_tol_50ms": {
+          "hit_rate": 0.2131,
+          "hits": 179,
+          "trials": 840,
+          "fa_per_min": 5.003,
+          "detections_near_other_markers": 2068
+        },
+        "fa_target_5.0_per_min_tol_100ms": {
+          "hit_rate": 0.2929,
+          "hits": 246,
+          "trials": 840,
+          "fa_per_min": 5.003,
+          "detections_near_other_markers": 2001
+        }
+      },
+      "gate4": {
+        "fa_target_0.5_per_min": {
+          "trials_detected": 132,
+          "same_class_detected_vs_true": 0.9848,
+          "dataset_macro_detected_onset": 0.4236,
+          "dataset_macro_true_onset": 0.4295
+        },
+        "fa_target_1.0_per_min": {
+          "trials_detected": 155,
+          "same_class_detected_vs_true": 0.9484,
+          "dataset_macro_detected_onset": 0.4145,
+          "dataset_macro_true_onset": 0.4154
+        },
+        "fa_target_2.0_per_min": {
+          "trials_detected": 168,
+          "same_class_detected_vs_true": 0.9345,
+          "dataset_macro_detected_onset": 0.396,
+          "dataset_macro_true_onset": 0.3922
+        },
+        "fa_target_5.0_per_min": {
+          "trials_detected": 179,
+          "same_class_detected_vs_true": 0.9385,
+          "dataset_macro_detected_onset": 0.4242,
+          "dataset_macro_true_onset": 0.4243
+        }
+      },
+      "end_to_end": {
+        "fa_target_0.5_per_min": {
+          "stimuli": 840,
+          "missed": 0.8429,
+          "detected_right_grade": 0.0786,
+          "detected_wrong_grade": 0.0786
+        },
+        "fa_target_1.0_per_min": {
+          "stimuli": 840,
+          "missed": 0.8155,
+          "detected_right_grade": 0.0929,
+          "detected_wrong_grade": 0.0917
+        },
+        "fa_target_2.0_per_min": {
+          "stimuli": 840,
+          "missed": 0.8,
+          "detected_right_grade": 0.0988,
+          "detected_wrong_grade": 0.1012
+        },
+        "fa_target_5.0_per_min": {
+          "stimuli": 840,
+          "missed": 0.7869,
+          "detected_right_grade": 0.1048,
+          "detected_wrong_grade": 0.1083
+        }
+      }
+    },
+    "features16+matched_filter": {
+      "window_auc_median": 0.7872,
+      "window_auc_misaligned_only_median": 0.7518,
+      "strongest_near_trial_within_50ms": 0.2626,
+      "strongest_near_trial_within_100ms": 0.3765,
+      "gate3": {
+        "fa_target_0.5_per_min_tol_25ms": {
+          "hit_rate": 0.1012,
+          "hits": 85,
+          "trials": 840,
+          "fa_per_min": 0.504,
+          "detections_near_other_markers": 709
+        },
+        "fa_target_0.5_per_min_tol_50ms": {
+          "hit_rate": 0.1536,
+          "hits": 129,
+          "trials": 840,
+          "fa_per_min": 0.504,
+          "detections_near_other_markers": 665
+        },
+        "fa_target_0.5_per_min_tol_100ms": {
+          "hit_rate": 0.1857,
+          "hits": 156,
+          "trials": 840,
+          "fa_per_min": 0.504,
+          "detections_near_other_markers": 638
+        },
+        "fa_target_1.0_per_min_tol_25ms": {
+          "hit_rate": 0.1095,
+          "hits": 92,
+          "trials": 840,
+          "fa_per_min": 1.021,
+          "detections_near_other_markers": 962
+        },
+        "fa_target_1.0_per_min_tol_50ms": {
+          "hit_rate": 0.1714,
+          "hits": 144,
+          "trials": 840,
+          "fa_per_min": 1.021,
+          "detections_near_other_markers": 910
+        },
+        "fa_target_1.0_per_min_tol_100ms": {
+          "hit_rate": 0.2167,
+          "hits": 182,
+          "trials": 840,
+          "fa_per_min": 1.021,
+          "detections_near_other_markers": 872
+        },
+        "fa_target_2.0_per_min_tol_25ms": {
+          "hit_rate": 0.1167,
+          "hits": 98,
+          "trials": 840,
+          "fa_per_min": 2.02,
+          "detections_near_other_markers": 1412
+        },
+        "fa_target_2.0_per_min_tol_50ms": {
+          "hit_rate": 0.1917,
+          "hits": 161,
+          "trials": 840,
+          "fa_per_min": 2.02,
+          "detections_near_other_markers": 1349
+        },
+        "fa_target_2.0_per_min_tol_100ms": {
+          "hit_rate": 0.2488,
+          "hits": 209,
+          "trials": 840,
+          "fa_per_min": 2.02,
+          "detections_near_other_markers": 1301
+        },
+        "fa_target_5.0_per_min_tol_25ms": {
+          "hit_rate": 0.1381,
+          "hits": 116,
+          "trials": 840,
+          "fa_per_min": 4.963,
+          "detections_near_other_markers": 2212
+        },
+        "fa_target_5.0_per_min_tol_50ms": {
+          "hit_rate": 0.2202,
+          "hits": 185,
+          "trials": 840,
+          "fa_per_min": 4.963,
+          "detections_near_other_markers": 2143
+        },
+        "fa_target_5.0_per_min_tol_100ms": {
+          "hit_rate": 0.294,
+          "hits": 247,
+          "trials": 840,
+          "fa_per_min": 4.963,
+          "detections_near_other_markers": 2081
+        }
+      },
+      "gate4": {
+        "fa_target_0.5_per_min": {
+          "trials_detected": 129,
+          "same_class_detected_vs_true": 0.9767,
+          "dataset_macro_detected_onset": 0.4167,
+          "dataset_macro_true_onset": 0.4221
+        },
+        "fa_target_1.0_per_min": {
+          "trials_detected": 144,
+          "same_class_detected_vs_true": 0.9792,
+          "dataset_macro_detected_onset": 0.4167,
+          "dataset_macro_true_onset": 0.4222
+        },
+        "fa_target_2.0_per_min": {
+          "trials_detected": 161,
+          "same_class_detected_vs_true": 0.9565,
+          "dataset_macro_detected_onset": 0.3986,
+          "dataset_macro_true_onset": 0.389
+        },
+        "fa_target_5.0_per_min": {
+          "trials_detected": 185,
+          "same_class_detected_vs_true": 0.9297,
+          "dataset_macro_detected_onset": 0.4202,
+          "dataset_macro_true_onset": 0.4592
+        }
+      },
+      "end_to_end": {
+        "fa_target_0.5_per_min": {
+          "stimuli": 840,
+          "missed": 0.8464,
+          "detected_right_grade": 0.0821,
+          "detected_wrong_grade": 0.0714
+        },
+        "fa_target_1.0_per_min": {
+          "stimuli": 840,
+          "missed": 0.8286,
+          "detected_right_grade": 0.0857,
+          "detected_wrong_grade": 0.0857
+        },
+        "fa_target_2.0_per_min": {
+          "stimuli": 840,
+          "missed": 0.8083,
+          "detected_right_grade": 0.0988,
+          "detected_wrong_grade": 0.0929
+        },
+        "fa_target_5.0_per_min": {
+          "stimuli": 840,
+          "missed": 0.7798,
+          "detected_right_grade": 0.106,
+          "detected_wrong_grade": 0.1143
+        }
+      }
+    }
+  },
+  "matched_filter_reference_tol50": {
+    "0.5": 0.0917,
+    "1.0": 0.1202,
+    "2.0": 0.1512,
+    "5.0": 0.2024
+  }
+}
