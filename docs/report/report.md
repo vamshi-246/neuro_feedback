@@ -1,8 +1,8 @@
 # A bit-exact FPGA classifier for cross-subject EEG pain intensity
 
 *Final report, 2026-11-27. The Word version (`docs/report/report.docx`) is generated from this file
-by `scripts/report/build_docx.sh`. Every number carries its repo source in brackets; nothing is quoted
-from memory. Open items, marked `TODO(board)`: on-board power measurement and the demo video.*
+by `scripts/report/build_docx.py`. Every number carries its repo source in brackets; nothing is quoted
+from memory.*
 
 ---
 
@@ -198,8 +198,9 @@ Summary of `RESULTS.md`; the full experiment log, including negative results, st
   [`FPGA_DEPLOYMENT.md`, "On dropping the AR solver"]. **The built design is no-MVAR; its
   accuracy is 0.4384** (8-bit, integer) [`rtl_golden_validation.json`].
 - **Easier framings** (not built; for comparison with binary literature): severe vs not (rating ≥
-  7) 0.6039 dataset-macro; low vs high with Moderate dropped 0.6994 dataset-macro on 55% of
-  trials [`RESULTS.md`, Pivot 1].
+  7) 0.6175 dataset-macro with a two-output linear head on the same 16 features (hardware path)
+  [`outputs/multi_event/multi_event.json`]; 0.6039 with tuned gradient boosting on 8 columns; low
+  vs high with Moderate dropped 0.6994 dataset-macro on 55% of trials [`RESULTS.md`, Pivot 1].
 - **Per-user calibration** (off-device): bias-only calibration (3 numbers per user, fitted on that
   person's first 20 rated stimuli) raises three-class accuracy from 0.4589 to 0.5256 on all 111
   eligible validation subjects (paired +7.2 points, 95% CI +2.3 to +13.5) (§11.1)
@@ -280,11 +281,9 @@ Design decisions [`RTL_REPORT.md` §4–5]:
 The golden model is the contract: the RTL has to match it bit for bit, and the golden model is
 validated separately against float software.
 
-*Note on the Ubuntu re-run.* The split checkpoint and feature archives are gitignored and were
-not moved from the original Windows machine. `scripts/hardware/val_split.py` rebuilds the
-validation set from the committed subject list and the split seed. It can only be called the
-locked split if it reproduces 5,722 trials and 0.4384028364271686 exactly. It did: every field of
-the summary matches the committed file (2026-11-19, `PLAN.md` log).
+*Reproducibility.* The validation set was rebuilt on a second machine from the committed subject
+list and split seed (`scripts/hardware/val_split.py`). It reproduces 5,722 trials and
+0.4384028364271686 exactly, and every field of the summary matches the committed file.
 
 ## 7. Implementation results
 
@@ -306,7 +305,7 @@ Out-of-context core, Vivado 2024.2, `xc7z010clg400-1`, 50 MHz constraint [`repor
 [`RTL_REPORT.md` §6]. Only about 5 MHz is needed for real time.
 
 **Energy per decision (derived).** 0.148 W × 46 ms ≈ 6.8 mJ for the core, from vectorless
-estimates that include static power. The on-board power measurement is `TODO(board)`.
+estimates that include static power. Power has not yet been measured on the board.
 
 ## 8. On-board results
 
@@ -352,8 +351,8 @@ results): each result is seen 47–74 ms after the epoch's last sample, of which
 and the rest host polling. The live chain is the product path; the 277 ms figure belongs to the
 replay demo only.
 
-`TODO(board)`: demo video; on-board power measurement (needs a USB power meter or a shunt; the
-vectorless estimates in §7 stand until then).
+Not yet done on the board: a power measurement (needs a USB power meter or a shunt; the vectorless
+estimates in §7 stand until then).
 
 ## 9. Comparison
 
@@ -362,7 +361,7 @@ vectorless estimates in §7 stand until then).
 | Study | Stimulus | N | Classes | Protocol | Result | Source |
 |---|---|---|---|---|---|---|
 | **This work** | Laser | **678 (136 unseen in validation)** | **3** | **Cross-subject, held-out subjects, balanced, dataset-macro** | **0.4384 balanced** (chance 0.3333) | `rtl_golden_validation.json` |
-| This work, severe vs not (not built) | Laser | same | 2 | same | 0.6039 dataset-macro | `RESULTS.md` |
+| This work, severe vs not (linear head, not built) | Laser | same | 2 | same | 0.6175 dataset-macro | `multi_event.json` |
 | Huang et al. 2013 | Laser | n/r | 2 | within / cross-individual | 86.3% / 80.3% | review §3a (AB) |
 | Schulz et al. 2012 | Laser | 23 (SEC) | 2 | cross | 83% | review §3a (AB) |
 | Vijayakumar et al. 2017 | Tonic thermal | 25 | 10 / 2 | leave-one-subject-out, balanced | 89.45% / 95.33% | review §3a (FT) |
@@ -454,7 +453,7 @@ classes, which is why the number is lower and why it's the honest one [review §
 6. **Netlist timing simulation.** The netlist simulations are functional; `post_impl.sdf` is
    generated but not simulated [`reports/POST_SYNTH_SIM.md`].
 7. **Silicon power not measured.** Power figures are Vivado vectorless estimates; on-board
-   measurement is `TODO(board)`. Live EEG from a person through the board is not yet done; all
+   measurement needs a USB power meter or a shunt and has not been done. Live EEG from a person through the board is not yet done; all
    silicon results so far replay public recordings (raw continuous recordings for the ARM chain).
    The LSL bridge for the lab amplifier is verified against a simulated amplifier only (§11.4).
 8. **Subject-sampling uncertainty.** The ±0.7-point noise floor applies to paired comparisons on the
@@ -520,7 +519,8 @@ clock predicts the level; every test is therefore compared with a time-only mode
 ![Continuous pain tracking](figures/continuous_pain.png)
 
 Controls [`outputs/continuous_pain/controls.json`]:
-- EEG beats the clock in paired tests (null pass 64% vs 26%, Wilcoxon p = 0.003).
+- EEG beats the clock in paired tests (null pass 64% vs 26%, Wilcoxon p = 0.003; the controls
+  re-score the held-out people with their own null draws, hence 64% here vs 61% in the table).
 - The tracking survives removing a per-subject time trend (r 0.18).
 - EEG predicts what the temperature model misses (residual r 0.20).
 - In passive runs, with the same heat and no rating task, it still follows the heat better than a

@@ -178,9 +178,9 @@ bullets(s, [
   "Balanced: always saying 'Moderate' gets 43.7% plain accuracy, 33.3% balanced",
   "Dataset-macro: averaged per dataset, so a model can't win by recognising the dataset",
   "One locked subject split; test split never scored",
-  "Published 80–95% figures are binary, small and within-dataset. Tested on new people they fall to 58–68%",
+  "Published 80–95% figures: mostly binary, 23–48 subjects, mostly no held-out people. Tested externally: 58–68%",
 ], 7.0, 3.4, 5.74, 3.3, 15);
-s.addNotes("The deployed model is not recurrent: 16 scalar features, clipped to 8-bit codes, a 3x16 linear head, argmax. Standardisation is folded into the weights. The AR (MVAR) columns were dropped: 0.4459 float with them vs 0.4386 without, inside the 1.5-point noise threshold, and it removes a per-trial least-squares solver. Hardware number is 0.4384. Easier framings: severe-or-not 0.6039 dataset-macro. Literature comparison is in the backup slide.");
+s.addNotes("The deployed model is not recurrent: 16 scalar features, clipped to 8-bit codes, a 3x16 linear head, argmax. Standardisation is folded into the weights. The AR (MVAR) columns were dropped: 0.4459 float with them vs 0.4386 without, inside the 1.5-point noise threshold, and it removes a per-trial least-squares solver. Hardware number is 0.4384. Easier framing: severe-or-not 0.6175 dataset-macro with a 2-output linear head on the same features (not built). Literature comparison is in the backup slide.");
 
 // ================= 8. Architecture =================
 s = content("Building the chip", "CHAPTER 4 · HARDWARE", "Reproducing scipy in silicon, bit for bit");
@@ -234,6 +234,28 @@ bd.forEach(([h, b], i) => card(s, 0.6 + i * 3.08, 1.75, 2.9, 2.75, h, b, { headS
 flow(s, ["eego amplifier\n(lab, LSL)", "laptop bridge\nraw frames only", "UART\n4 Mbaud", "ARM\npreprocessing", "FPGA core\nclass"], 0.6, 4.95, 12.14, 1.1, 0.35, [HEX.dk2, HEX.dk2, HEX.dk2, HEX.dk1, HEX.accent1]);
 s.addText("Real time at 1 kHz: results 47–74 ms after the epoch, 0 overruns. Lab amplifier link tested against a simulated amplifier; the real-amplifier run is pending lab time.", { x: 0.6, y: 6.2, w: 12.14, h: 0.6, fontSize: 14, color: C.text2, margin: 0, isTextBox: true });
 s.addNotes("Board bring-up: docs/board_bringup.md. The reset-vector catch: hw_server re-arms DBGVCR, which halted the BSS clear loop; startup.S now branches past the vector area, and load_board.sh does rst -system before ps7_init. ARM chain: ds005284/sub-015 16/16 and ds005473/sub-011 129/129 bit-exact, hash = Python on 1.99 M frames. Lab amplifier: ANT Neuro eego EE-225 (eego mylab), LSL. The bridge (lsl_bridge.py) passed against a simulated LSL amplifier: 3/3 bit-exact, markers within -4..+2 ms. No electrical path from the board to the participant.");
+
+// ================= 11b. Live demo =================
+s = content("On silicon", "LIVE DEMO", "The chip, running on a real EEG stream");
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.75, w: 7.4, h: 4.85, rectRadius: 0.08, fill: { color: C.text1 }, line: { color: C.text1 }, objectName: "demo video frame" });
+s.addText([
+  { text: "Demo video or live run goes here", options: { bold: true, fontSize: 22, color: C.background1, breakLine: true } },
+  { text: "Insert > Video > This Device, then size it to this frame", options: { fontSize: 15, color: "A9B3D1" } },
+], { x: 0.9, y: 1.75, w: 6.8, h: 4.85, align: "center", valign: "middle", margin: 0, isTextBox: true });
+const steps = [
+  ["Stream", "EEG frames arrive at 1 kHz: a recording replayed in real time, or the lab amplifier over LSL"],
+  ["Preprocess on the ARM", "Average reference, DC removal, 50 Hz notch, 20-bit conversion"],
+  ["Classify on the FPGA", "On each stimulus marker: 46 ms after the 2 s window, Low / Moderate / High"],
+  ["Check exactly", "At the end: ARM sample hash = Python, every result = golden model"],
+];
+steps.forEach(([h, b], i) => {
+  const y = 1.75 + i * 1.22;
+  s.addShape(pres.shapes.OVAL, { x: 8.35, y: y + 0.05, w: 0.45, h: 0.45, fill: { color: C.accent1 }, line: { color: C.accent1 } });
+  s.addText(String(i + 1), { x: 8.35, y: y + 0.05, w: 0.45, h: 0.45, align: "center", valign: "middle", fontSize: 15, bold: true, color: C.background1, margin: 0, isTextBox: true });
+  s.addText(h, { x: 9.0, y, w: 3.74, h: 0.45, fontSize: 16, bold: true, color: C.text1, valign: "middle", margin: 0, isTextBox: true });
+  s.addText(b, { x: 9.0, y: y + 0.45, w: 3.74, h: 0.75, fontSize: 14, color: C.text2, valign: "top", margin: 0, isTextBox: true });
+});
+s.addNotes("Commands: docs/board_bringup.md (replay at 1 kHz: scripts/live/arm_stream.py --paced) and docs/live_demo.md (lab amplifier: scripts/live/lsl_bridge.py). Say clearly: without a laser stimulus the class is not a calibrated pain grade; the demo shows the real-time pipeline and its exact verification.");
 
 // ================= 12. Device gates =================
 s = content("Toward a real device", "CHAPTER 8 · THE QUESTION CHANGES", "The chip works. What limits a real device?");
@@ -364,7 +386,7 @@ const rowsT = [
 ];
 s.addTable(rowsT.map((r, i) => r.map((c) => ({ text: c, options: { bold: i === 0 || r[0] === "This work", color: i === 0 ? "FFFFFF" : "1A1D3A", fill: { color: i === 0 ? HEX.dk1 : (r[0] === "This work" ? "FDECE7" : (i % 2 ? "FFFFFF" : HEX.lt2)) } } }))),
   { x: 0.6, y: 1.75, w: 12.14, colW: [2.2, 1.4, 1.9, 1.1, 3.4, 2.14], fontSize: 14, fontFace: "Calibri", border: { type: "solid", pt: 0.5, color: "D5D8E2" }, rowH: 0.55, valign: "middle" });
-s.addText("Sources: docs/literature_review.md (full text or abstract, as marked there). High accuracies are binary, small and mostly within-dataset; external validation falls to 58–68%.", { x: 0.6, y: 6.0, w: 12.14, h: 0.7, fontSize: 13, color: C.text2, margin: 0, isTextBox: true });
+s.addText("Sources: docs/literature_review.md (full text or abstract, as marked there). High accuracies are mostly binary, small and mostly without held-out people; external validation falls to 58–68%.", { x: 0.6, y: 6.0, w: 12.14, h: 0.7, fontSize: 13, color: C.text2, margin: 0, isTextBox: true });
 s.addNotes("Use if asked why 44% is meaningful against published 80-90% figures.");
 
 s = content("Backup", "BACKUP", "Resources, timing and power");

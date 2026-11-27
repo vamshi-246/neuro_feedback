@@ -9,8 +9,9 @@ match the report (`docs/report/report.md`). **0.4384** is the hardware model's a
 **1. 44% sounds low. Why is it meaningful?**
 It is three-grade *balanced* accuracy on **136 people the model never saw**: 0.4384 against 0.3333
 chance, +10.5 points. Balanced means each grade counts equally; always saying "Moderate" gets 43.7%
-plain but 33.3% balanced. The same model asked "is this severe?" scores 0.6039 dataset-macro (not
-built). With 20 calibration stimuli per person, the hardware head reaches 0.5256 three-class.
+plain but 33.3% balanced. A two-output linear head on the same 16 features, asked "is this
+severe?", scores 0.6175 dataset-macro (not built). With 20 calibration stimuli per person, the
+hardware head reaches 0.5256 three-class.
 [`outputs/deploy/rtl_golden_validation.json`; `RESULTS.md`; report §4, §11.1]
 
 **2. Papers report 80–95%. Why are you so far below?**
@@ -20,11 +21,32 @@ cross-validation to 68% and 60% on two external sets; Mari 2026 from 64% to 58%;
 index scored AUC 0.52–0.67 in independent validation. Ours is the external-validation kind, with
 three classes. [`docs/literature_review.md` §3; report §9.1]
 
+**2b. Vijayakumar 2017 got 89% leave-one-subject-out on 10 pain levels. Why can't you?**
+What the review records about that study (full text read):
+- tonic thermal pain;
+- 25 subjects in one cohort;
+- wavelet features of EEG independent components;
+- balanced accuracy 89.45% for 10 levels;
+- the same paper reports MCC 0.466 for the inter-subject case.
+
+Ours is 678 people from nine datasets, brief laser stimuli and three fixed electrodes, scored
+per dataset. The review does not establish why their number is so much higher. The honest answer is
+that the protocols differ (cohort size, stimulus, features and number of datasets), and that a
+single 25-person cohort has not been tested on an external set. [`docs/literature_review.md` §3a]
+
 **3. Why balanced accuracy and dataset-macro averaging?**
 - Balanced accuracy, because the classes are uneven (see Q1).
 - Dataset-macro averages the balanced accuracy per dataset, because the nine datasets have different
   class mixes. Without it, a model can score by recognising which dataset a trial came from.
 [report §3.3]
+
+**3b. Which severe-pain number is yours?** (one number: **0.6175**)
+| number | what it is |
+|---|---|
+| **0.6175** | two-output linear head, same 16 features, hardware path, all 136 subjects (`multi_event.json`) |
+| 0.6039 | gradient boosting, 8 tuned columns (Pivot 1, `RESULTS.md`) |
+| 0.6201 / 0.6171 | float linear head with / without AR columns (`FPGA_DEPLOYMENT.md`) |
+| 0.6457 → 0.6926 | the 111-subject calibration subset, uncalibrated → bias-calibrated |
 
 **4. How big is the noise in your numbers?**
 - About ±0.7 points for paired comparisons on the full validation set, so differences under about
@@ -162,7 +184,7 @@ The model reads the response to a stimulus, and a fake trigger has none.
 **22. Is r ≈ 0.2 on ongoing pain meaningful?**
 It is weak, but it is beyond chance and beyond a clock. The block order is fixed, so time in the run
 predicts the level. EEG still beats a time-only model in paired tests (null pass 64% vs 26%,
-p = 0.003), survives removing a time trend (r 0.18), and adds to the temperature (residual r 0.20).
+p = 0.003; the table's 61% is the main scoring, 64% the controls re-scoring), survives removing a time trend (r 0.18), and adds to the temperature (residual r 0.20).
 It cannot tell who hurts more (between-person r ≈ 0). [report §11.2]
 
 **23. Would more data fix it?**
