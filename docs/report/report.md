@@ -1,10 +1,32 @@
 # A bit-exact FPGA classifier for cross-subject EEG pain intensity
 
-*Report draft 2, 2026-11-20 (on-board results added). Markdown on purpose: the final format is
-decided later. Every number carries its repo source in brackets; nothing is quoted from memory.
-Remaining `TODO(board)` items: on-board power measurement and the demo video.*
+*Final report, 2026-11-27. The Word version (`docs/report/report.docx`) is generated from this file
+by `scripts/report/build_docx.sh`. Every number carries its repo source in brackets; nothing is quoted
+from memory. Open items, marked `TODO(board)`: on-board power measurement and the demo video.*
 
 ---
+
+## Abstract
+
+Pain is reported, not measured. This project builds the classification core of an EEG pain
+monitor on an FPGA and measures, honestly, how far such a device can go. A model trained on nine
+public laser-pain EEG datasets (678 people, 28,452 rated trials) classifies pain into three grades
+from three scalp electrodes (Cz, C3, C4). On 136 people it never saw, it scores **0.4384**
+dataset-macro balanced accuracy against 0.3333 chance. The same model runs on a Zynq-7010 (Zybo
+Z7-10) with **bit-exact equivalence**: the chip agreed with the integer reference model on all
+5,722 validation trials, and the integer model agrees with the float software on the class of every
+trial. The core uses 30% of the device's logic, needs 46 ms per decision at 50 MHz, and has no
+log, divide or floating-point unit. A live path (raw amplifier frames → ARM preprocessing → FPGA)
+runs in real time on silicon with every preprocessed sample hash-checked.
+
+The project then measured what limits a real-time pain device. Per-user calibration with
+20 stimuli is the largest lever (+7.2 points three-class, paired 95% CI +2.3 to +13.5). More data
+of the same kind does not move the device's model, and the EEG tracks pain changes within a person
+but not a person's overall level. Causal (streaming) filtering costs nothing measurable. Finding the
+stimulus from the EEG alone failed with the detectors tried. On a separate dataset of sustained heat
+with continuous ratings (ds008349), EEG followed ongoing pain within a person weakly but beyond a
+clock (median r 0.21 in 31 new people). These results define the open research problems that the
+future-work branches address.
 
 ## 1. Introduction and motivation
 
@@ -46,6 +68,28 @@ streamed through the Zybo Z7-10 with zero mismatches (§6, §8).
   `sosfiltfilt` including its edge handling [`RTL_REPORT.md` §4].
 - An honest protocol: subject-disjoint split, balanced accuracy, dataset-macro averaging, and a
   measured stimulus-intensity confound (§3.4).
+- A **live path on silicon**: raw multichannel frames → integer preprocessing on the Zynq's ARM →
+  the FPGA core, real time at 1 kHz, every sample hash-checked (§8), and a Lab Streaming Layer
+  bridge for the lab's ANT Neuro eego amplifier (§11.4).
+- **Measured answers to the device questions** (§11): which accuracy levers work (calibration) and
+  which don't (more data, averaging); whether streaming filters and a continuous device are
+  possible; and whether EEG can follow ongoing pain at all (ds008349).
+
+### 1.1 How the project evolved
+
+The project changed direction several times. Each change came from a measurement, and the dates are
+from the repository history:
+
+| when (2026) | stage | what changed the plan |
+|---|---|---|
+| Jun–Jul | Threshold-based RTL; alpha/beta/theta features; an LSTM on one dataset (ds005285) | The features were chosen to fit an early RTL, not because they predict pain |
+| Aug | Pipeline scaled from 1 to 9 datasets, 678 people; memorisation test (99.99% training, 40.4% validation) | The feature set, not the model, was the problem. Rebuilding with evoked-potential, delta and gamma features gave +2.7 points |
+| Aug | The uncomfortable result: laser power alone predicts pain about as well as the EEG | The protocol was made confound-aware; three pivots tested (severe detection, per-user head, fixed 16-feature extractor) |
+| Nov 1–6 | 16-feature linear model frozen; no-MVAR RTL written and verified bit-exact in simulation | Recurrent model and AR solver dropped for hardware cost at no measurable accuracy loss |
+| Nov 16–19 | Synthesis, netlist simulation, AXI wrapper, literature review; first Zybo board dead on arrival | Board-free verification pushed as far as possible while waiting for a replacement |
+| Nov 19–20 | Replacement board: 10/10 epochs, then 5,722/5,722 trials bit-exact on silicon; reference and ICA costs measured; live preprocessing moved onto the ARM and verified on silicon | The chip works; the product path is amplifier → ARM → FPGA |
+| Nov 21 | Deadline extended; continuous-device gates, accuracy levers, data survey, ds008349 | The question shifted from "does the chip work" to "what limits a real device" |
+| Nov 26–27 | Lab amplifier identified (ANT Neuro eego); LSL bridge built; fake-trigger idea tested and rejected | Live demo path ready, pending lab time |
 
 ## 2. Literature review and gap
 
@@ -156,9 +200,10 @@ Summary of `RESULTS.md`; the full experiment log, including negative results, st
 - **Easier framings** (not built; for comparison with binary literature): severe vs not (rating ≥
   7) 0.6039 dataset-macro; low vs high with Moderate dropped 0.6994 dataset-macro on 55% of
   trials [`RESULTS.md`, Pivot 1].
-- **Per-user calibration** (off-device): bias-only calibration (3 numbers per user) captures +7.2
-  of a +7.9-point three-class gain, measured on 12 favourable subjects and quoted only as a delta
-  [`FPGA_DEPLOYMENT.md`, "Per-user calibration"].
+- **Per-user calibration** (off-device): bias-only calibration (3 numbers per user, fitted on that
+  person's first 20 rated stimuli) raises three-class accuracy from 0.4589 to 0.5256 on all 111
+  eligible validation subjects (paired +7.2 points, 95% CI +2.3 to +13.5) (§11.1)
+  [`outputs/multi_event/multi_event.json`].
 
 | Model | Three-class dataset-macro balanced | Source |
 |---|---|---|
@@ -299,10 +344,13 @@ lab-processed epochs was measured offline (§10.3): roughly on par. Rated trials
 continuous files from the data itself, because the lab's stored event times drift from those files
 [`RESULTS.md`, "Live preprocessing on the ARM"].
 
-**Host-side timing.** One trial takes about 0.64 s end to end, so the full set takes 61 min: about
-0.36 s to push 33 kB over the UART, plus USB round-trips for about 16 register reads. In the live
-demo, the result appears about 277 ms after the last sample. The core needs 46 ms of that; the rest
-is USB-serial latency on the host side.
+**Host-side timing.** Two host paths were measured. *Epoch replay* (921,600 baud, the PC reads
+registers): one trial takes about 0.64 s end to end, so the full set takes 61 min (0.36 s to push
+33 kB over the UART plus USB round-trips for about 16 register reads); in the paced replay demo the
+result appears about 277 ms after the last sample. *ARM live chain* (4 Mbaud, the ARM queues
+results): each result is seen 47–74 ms after the epoch's last sample, of which 46 ms is the PL core
+and the rest host polling. The live chain is the product path; the 277 ms figure belongs to the
+replay demo only.
 
 `TODO(board)`: demo video; on-board power measurement (needs a USB power meter or a shunt; the
 vectorless estimates in §7 stand until then).
@@ -345,9 +393,11 @@ classes, which is why the number is lower and why it's the honest one [review §
 ## 10. Limitations
 
 1. **Accuracy ceiling.** 0.4384 is +10.5 points above chance. That's meaningful for an unseen
-   person on a three-grade question, but it isn't a clinical-grade readout. Within a person the
-   model barely discriminates beyond the subject's own most common class [`RESULTS.md`, "The
-   diagnosis"].
+   person on a three-grade question, but it isn't a clinical-grade readout. The model follows
+   trial-to-trial changes within a person (r = 0.45 between centred prediction and centred rating)
+   but knows almost nothing about a person's overall level (a level-only predictor scores 0.36). That
+   is why per-user calibration helps and averaging over stimuli does not (§11.1)
+   [`RESULTS.md`, "Where accuracy can come from"].
 2. **Stimulus-locked.** N2/P2 features need a known stimulus onset; the product goal is continuous
    monitoring with no trigger [`RTL_REPORT.md` §9.1]. **Measured (four gates):**
    - *Causal filters* (needed to process sample by sample) cost nothing measurable once the
@@ -363,8 +413,13 @@ classes, which is why the number is lower and why it's the honest one [review §
      data shows no loss at the true onset.
 
    So a continuous device is feasible **with an external stimulus marker**; finding the stimulus
-   from the EEG alone failed with the detectors tried. A tonic-pain index cannot be tested on these laser datasets
+   from the EEG alone failed with the detectors tried. A tonic-pain index cannot be tested on these
+   laser datasets; it was tested on a separate dataset instead (§11.2)
    [`RESULTS.md`, "Toward a continuous device"; `outputs/causal_filter/`, `outputs/self_trigger/`].
+
+   ![Causal filters: accuracy by variant](figures/causal_filters.png)
+
+   ![Trigger-error tolerance of the shipped model](figures/trigger_tolerance.png)
 3. **Reference and ICA preprocessing.** Training data were average-re-referenced over 32–64
    channels and ICA-cleaned before Cz/C3/C4 were picked; the three electrodes are the output of
    feature selection (Cz carries 13 of the 16 features), not a limit on what is recorded. **With a
@@ -401,24 +456,152 @@ classes, which is why the number is lower and why it's the honest one [review §
 7. **Silicon power not measured.** Power figures are Vivado vectorless estimates; on-board
    measurement is `TODO(board)`. Live EEG from a person through the board is not yet done; all
    silicon results so far replay public recordings (raw continuous recordings for the ARM chain).
+   The LSL bridge for the lab amplifier is verified against a simulated amplifier only (§11.4).
+8. **Subject-sampling uncertainty.** The ±0.7-point noise floor applies to paired comparisons on the
+   full validation set. Absolute numbers on subject subsets (calibration: 111 subjects; ds008349: 31
+   held-out people) carry ±3 to ±6 points; their confidence intervals are given where quoted.
 
-## 11. Future work
+## 11. Toward a real-time pain device: what was measured beyond the core
 
+The core answers "how hard did this stimulus hurt?" for a stranger. A device for real use raises four
+more questions. Each was measured with the locked split (validation only, test never scored) or, for
+ongoing pain, a new dataset with its own split fixed before any result. Nothing shipped changed.
+
+### 11.1 Where can accuracy come from?
+
+**More data of the same kind.** Training subjects were subsampled as whole people (6 seeds). The
+device's linear head gains +0.2 points per doubling (±0.3): it is saturated. Gradient boosting gains
+about 1.3–1.4 points per doubling, so a bigger model with more data might add 1–2 points, not a jump
+[`outputs/learning_curve/learning_curve.json`].
+
+![Learning curve](figures/learning_curve.png)
+
+**Averaging over the last N stimuli makes it worse** (0.4384 → 0.3489 at N = 10). The model tracks
+within-person changes (r = 0.45) but not a person's level, and laser intensity varies from trial to
+trial, so averaging blurs exactly what the model sees [`outputs/multi_event/multi_event.json`].
+
+**Per-user bias calibration** (3 numbers from the first 20 stimuli, about 4–18 min of rated
+stimuli) is the largest lever. On 111 validation subjects, same trials for every arm, paired subject
+bootstrap within dataset:
+
+| arm | three-class uncal. → calibrated | severe uncal. → calibrated |
+|---|---|---|
+| rating prior only (no EEG) | 0.3333 → 0.3180 | 0.5000 → 0.5404 |
+| laser setting only | 0.4223 → 0.4788 | 0.5725 → 0.6550 |
+| **EEG (device head)** | 0.4589 → **0.5256** | 0.6457 → **0.6926** |
+| **EEG + laser setting** | 0.4849 → **0.5485** | 0.6326 → **0.7012** |
+
+Calibration gain for the EEG head: +7.2 points three-class [95% CI +2.3, +13.5]. Calibration does
+not work through the rating prior alone (0.318). The best measured device configuration is EEG +
+stimulator setting + calibration: 0.5485 three-class, 0.7012 severe-or-not
+[`multi_event.json`, `calibration_controls_*`].
+
+![Calibration](figures/calibration.png)
+
+### 11.2 Can EEG follow ongoing pain continuously?
+
+The laser datasets contain only brief stimuli. A data survey of public pain EEG
+[`docs/data_survey.md`; facts read from the sources] found one dataset with a continuous rating:
+**OpenNeuro ds008349** (CC0, Université Laval). It has 124 adults; the thermode holds three
+per-person heat levels for 500 s in 9 blocks while the person rates pain continuously, and there is
+63-channel EEG at 1 kHz. Design fixed before results: 92 development / 31 held-out people, 1
+excluded. The pipeline is fully causal, as a device would run it: log band power in 2 s windows
+every 1 s, then ridge regression to the rating. The block order is the same for every person, so a
+clock predicts the level; every test is therefore compared with a time-only model
+[`scripts/continuous/`, `outputs/continuous_pain/`].
+
+| held-out, 31 new people, medians | r over time | beyond circular null | right direction at level changes | between-person r |
+|---|---|---|---|---|
+| EEG, full cap | 0.21 | **61%** | **0.71** | −0.07 |
+| EEG, Cz/C3/C4 | 0.16 | 52% | 0.69 | −0.26 |
+| clock (time in run) | 0.28 | 29% | 0.62 | – |
+| thermode temperature | 0.72 | 100% | 0.90 | −0.30 |
+
+![Continuous pain tracking](figures/continuous_pain.png)
+
+Controls [`outputs/continuous_pain/controls.json`]:
+- EEG beats the clock in paired tests (null pass 64% vs 26%, Wilcoxon p = 0.003).
+- The tracking survives removing a per-subject time trend (r 0.18).
+- EEG predicts what the temperature model misses (residual r 0.20).
+- In passive runs, with the same heat and no rating task, it still follows the heat better than a
+  clock, but the full-cap signal weakens.
+
+**Reading:** EEG follows ongoing pain within a person in new people, causally, detectably but
+weakly. Like the laser data, it does not tell who is in more pain, so an absolute level needs
+calibration.
+
+**Fake triggers do not substitute.** Feeding the shipped stimulus-locked core a fake trigger every
+1,500 samples on these recordings (35,178 windows, 123 people) gives outputs unrelated to pain:
+median Spearman r 0.017 with the rating, 0.339 balanced vs the heat level (chance 0.333), 82%
+"Low" [`outputs/continuous_pain/fake_trigger_test.json`]. A continuous output needs a continuous
+model.
+
+### 11.3 Summary of the device gates
+
+| question | answer | evidence |
+|---|---|---|
+| Streaming (causal) filters instead of zero-phase? | yes, no measurable cost with delay-compensated windows | §10.2 |
+| How precise must the stimulus marker be? | about −50 to +100 ms | §10.2 |
+| Can the device find the stimulus from EEG alone? | not with the detectors tried (12% at 1 false alarm/min) | §10.2 |
+| More data of the same kind? | no gain for the device head | §11.1 |
+| Per-user calibration? | yes, the largest lever (+7.2) | §11.1 |
+| Continuous index of ongoing pain? | within a person, weak (r ≈ 0.2); not between people | §11.2 |
+
+### 11.4 Live path to the lab amplifier
+
+The lab's amplifier is an **ANT Neuro eego (EE-225, eego mylab)**. Per ANT's product page it offers
+up to 16,384 Hz, 24 bit, an electrically separated USB-C port, an 8-bit TTL trigger input and Lab
+Streaming Layer (LSL) support. The lab drives it with OpenViBE, which has an EEGO acquisition driver
+and an LSL output [`docs/live_demo.md`, sources listed there].
+
+`scripts/live/lsl_bridge.py` takes any LSL EEG stream (resampled to 1 kHz if needed) plus trigger
+markers or a key press, forwards raw frames at 4 Mbaud to the Zybo's ARM chain, and verifies the run
+at the end: ARM hash equals Python, and every result equals the golden model. Against a simulated
+amplifier (64 channels, 1,024 Hz, LSL with markers) it passed: 3/3 results bit-exact and markers
+placed within −4 to +2 ms. The run with the real board and the real amplifier is still to do.
+
+Placement options were compared: laptop, Jetson Orin Nano, microcontroller, Zynq running Linux, or
+amplifier straight into the FPGA. The laptop bridge is used for the demo. A microcontroller cannot
+host LSL. A direct amplifier-to-FPGA link would need isolation and safety work. There is no
+electrical path from the board to the participant; the amplifier is a certified medical device.
+
+## 12. Future work
+
+Each branch below starts from a measured result in this report.
+
+- **On-device per-user calibration:** make the 3 bias registers writable and add a 20-stimulus
+  calibration routine on the ARM. It is the largest measured lever (§11.1); the RTL change is small.
 - **Ship the mastoid-referenced ROMs** for a real 3-electrode device. The cost is measured and
   recoverable (§10.3); it needs only `hw_golden.py --write-mem` from a mastoid-refit export and a
-  rebuilt bitstream. Next: measure the ICA-cleaning half on pre-ICA derivatives.
+  rebuilt bitstream. The ICA half is already measured (inside noise, §10.3).
 - **Causal (streaming) core:** measured free of accuracy cost with delay-compensated windows
   (§10.2). Building it means a forward-only `filtfilt_engine`, new window constants and refit
   ROMs; it removes the epoch buffer and the reverse pass, and the result is ready 1.12 s after
   the stimulus (120 ms shift variant).
-- **Path C, a continuous per-user neurofeedback index:** causal filters, sliding 1–2 s windows,
-  no ERP features, writable per-user bias registers, artifact gate, feedback output. It needs new
-  training data (tonic or spontaneous pain). The filter engine, feature engine, quantizer and
-  classifier carry over [`PLAN.md` §5].
+- **Path C, a continuous per-user neurofeedback index:** causal filters, band power in sliding 2 s
+  windows, no ERP features, writable per-user bias registers, artifact gate, feedback output. Its
+  first measurement exists (§11.2: within-person r ≈ 0.2 on ds008349). The open problems are a
+  stronger signal (full-cap spatial filters, learned features) and separating pain from task
+  effects. The filter engine, feature engine, quantizer and linear classifier carry over
+  [`PLAN.md` §5].
+- **Self-triggering:** full-cap spatial filters or a learned detector to find the stimulus without a
+  marker. The single-channel matched filter failed (§10.2); the ARM already receives all channels on
+  the live path.
+- **More diverse data:** contact heat (OpenNeuro ds006374) to test transfer across stimulus types,
+  and chronic-pain resting EEG (ds006921) for person-level screening [`docs/data_survey.md`].
 - **ADS1299 analog front end** (design and simulation only): PL SPI master, DRDY-driven 24-bit
   frame reads, conversion to the core's 20-bit / 2⁻¹⁰ µV format, a 50 Hz notch. A human recording
   needs battery power, galvanic isolation and its own safety case [`PLAN.md` §4].
-- **Per-user calibration on device:** make the 3 bias registers writable (bias-only calibration
-  captures most of the gain) [`FPGA_DEPLOYMENT.md`].
 - **Artifact rejection in hardware:** a ±100 µV per-channel comparator that turns a blink into
   "no decision" [`RTL_REPORT.md` §9.2].
+
+## 13. Conclusion
+
+The project delivers what it set out to prove: a pain-intensity classifier for unseen people that
+runs on a small FPGA with bit-exact equivalence to its software, verified on all 5,722 validation
+trials on silicon, with a real-time live path through the ARM. It also measures where the real
+limits of an EEG pain device lie. A stranger's pain grade from three electrodes is +10.5 points
+above chance. Twenty calibration stimuli add about 7 more. Streaming hardware costs nothing. Ongoing
+pain is trackable within a person, but weakly. The gap between this and a clinical device is a
+research problem (a person's pain level, trigger-free operation, a stronger continuous signal), not
+an engineering one: the hardware is ready for whichever model answers it.
