@@ -1,0 +1,81 @@
+{
+  "logits_on_chip": [
+    -9123373,
+    -806687,
+    9929977
+  ],
+  "class_on_chip": 2,
+  "matches_golden_epochs": [
+    0
+  ],
+  "classify_cycles": 156,
+  "timeline": [
+    [
+      "filter run",
+      0.0
+    ],
+    [
+      "filter run",
+      5.156
+    ],
+    [
+      "filter run",
+      10.238
+    ],
+    [
+      "filter run",
+      15.285
+    ],
+    [
+      "filter run",
+      20.331
+    ],
+    [
+      "filter run",
+      25.378
+    ],
+    [
+      "filter run",
+      30.548
+    ],
+    [
+      "filter run",
+      35.594
+    ],
+    [
+      "filter run",
+      40.641
+    ],
+    [
+      "quantizer",
+      45.905
+    ],
+    [
+      "classifier",
+      46.108
+    ],
+    [
+      "result",
+      46.111
+    ]
+  ],
+  "processing_ms_from_first_filter_to_result": 46.111,
+  "panel": [
+    [
+      "What it is:",
+      "an Integrated Logic Analyzer (ILA) inside the FPGA records the core's internal signals at 50 MHz while the board runs."
+    ],
+    [
+      "What it shows:",
+      "the classifier's 48 multiply-accumulate steps (3 classes \u00d7 16 features) and the result pulse."
+    ],
+    [
+      "Check:",
+      "the logits and class the ILA saw on the chip equal the golden model for test epoch 0 (class High)."
+    ],
+    [
+      "Board:",
+      "original Zybo (same xc7z010 FPGA); 3 / 3 test epochs bit-exact on it as well. The class register changes from the previous result to High."
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+Sample in Buffer,Sample in Window,TRIGGER,design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[6:0],design_1_i/pain_axi_0/inst/u_core/run_reg_n_0_[3:0],design_1_i/pain_axi_0/inst/u_core/ff_start_reg_n_0,design_1_i/pain_axi_0/inst/u_core/q_start_reg_n_0,design_1_i/pain_axi_0/inst/u_core/lc_start_reg_n_0,design_1_i/pain_axi_0/inst/u_core/result_valid,design_1_i/pain_axi_0/inst/u_core/result_class[1:0],design_1_i/pain_axi_0/inst/u_core/u_lc/k_reg_n_0_[1:0],design_1_i/pain_axi_0/inst/u_core/u_lc/i_reg_n_0_[3:0],design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[39:0],design_1_i/pain_axi_0/inst/u_core/logit_low[39:0],design_1_i/pain_axi_0/inst/u_core/logit_mod[39:0],design_1_i/pain_axi_0/inst/u_core/logit_high[39:0],design_1_i/pain_axi_0/inst/push_valid,design_1_i/pain_axi_0/inst/push_trig,design_1_i/pain_axi_0/inst/cycles_reg[31:0]
+Radix - UNSIGNED,UNSIGNED,UNSIGNED,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX,HEX
+0,0,1,"ST_IDLE",0,0,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,1,1,cb83573a
+1,1,0,"ST_FF",0,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc391521
+2,2,0,"ST_FF",1,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc3d0421
+3,3,0,"ST_FF",2,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc40e4ca
+4,4,0,"ST_FF",3,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc44be6b
+5,5,0,"ST_FF",4,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc48980c
+6,6,0,"ST_FF",5,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc4c71ad
+7,7,0,"ST_FF",6,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc506384
+8,8,0,"ST_FF",7,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc543d25
+9,9,0,"ST_FF",8,1,0,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc5816c6
+10,10,0,"ST_Q",8,0,1,0,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc5c1b09
+11,11,0,"ST_LC",8,0,0,1,0,2,2,f,0000df3572,ffff071fb8,000019a99e,0000df3572,0,0,cc5c428c
+12,12,0,"ST_IDLE",8,0,0,0,1,2,2,f,0000a37089,ffff74c9d3,fffff3b0e1,00009784f9,0,0,cc5c4328
+13,13,0,"ST_IDLE",0,0,0,0,0,2,2,f,0000a37089,ffff74c9d3,fffff3b0e1,00009784f9,1,1,cd6be9e4
+14,14,0,"ST_FF",0,1,0,0,0,2,2,f,0000a37089,ffff74c9d3,fffff3b0e1,00009784f9,0,0,ce21a7cb
+15,15,0,"ST_FF",1,1,0,0,0,2,2,f,0000a37089,ffff74c9d3,fffff3b0e1,00009784f9,0,0,ce2596cb

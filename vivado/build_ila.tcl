@@ -3,13 +3,18 @@
 # RTL is unchanged; the ILA is added to the synthesized netlist (no source edits).
 #     source /tools/Xilinx/Vivado/2024.2/settings64.sh
 #     vivado -mode batch -source vivado/build_ila.tcl          (from the repo root)
-# Outputs: build/pain_z7_ila.bit, build/pain_z7_ila.ltx (probe file), reports/ila/
+# Optional: -tclargs zybo   for the original Digilent Zybo (50 MHz PS clock) instead of the Zybo Z7-10.
+# Outputs: build/pain_<tag>_ila.bit, .ltx (probe file), build/ps7_init_<tag>.tcl, reports/ila/
 set root [file normalize [file join [file dirname [info script]] ..]]
-set proj [file join $root build vivado_ila]
+set board z7
+if {[llength $argv] > 0} { set board [lindex $argv 0] }
+set bpart [expr {$board eq "zybo" ? "digilentinc.com:zybo:part0:2.0" : "digilentinc.com:zybo-z7-10:part0:1.2"}]
+set tag   [expr {$board eq "zybo" ? "zybo" : "z7"}]
+set proj [file join $root build vivado_ila_$tag]
 file delete -force $proj
 set_param board.repoPaths [list [file join $env(HOME) .Xilinx Vivado 2024.2 data boards board_files]]
 create_project pain_ila $proj -part xc7z010clg400-1
-set_property board_part digilentinc.com:zybo-z7-10:part0:1.2 [current_project]
+set_property board_part $bpart [current_project]
 foreach f {sdp_ram rom_sync mul_seq isqrt_seq filtfilt_engine feature_engine threshold_quantizer
            linear_classifier pain_classifier_top pain_axi} {
     add_files [list [file join $root RTL $f.v]]
@@ -43,6 +48,8 @@ update_compile_order -fileset sources_1
 set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY none [get_runs synth_1]
 launch_runs synth_1 -jobs 6
 wait_on_run synth_1
+set ps7 [lindex [glob -nocomplain [file join $proj pain_ila.gen sources_1 bd design_1 ip * ps7_init.tcl]] 0]
+if {$ps7 ne ""} { file copy -force $ps7 [file join $root build ps7_init_$tag.tcl]; puts "PS7_INIT $ps7" }
 # ---------------------------------------------------------------- ILA insertion (non-project, on the checkpoint)
 close_project
 open_checkpoint [file join $proj pain_ila.runs synth_1 design_1_wrapper.dcp]
@@ -101,12 +108,12 @@ implement_debug_core
 opt_design
 place_design
 route_design
-set rep [file join $root reports ila]
+set rep [file join $root reports ila_$tag]
 file mkdir $rep
 report_utilization -file [file join $rep utilization_ila.rpt]
 report_timing_summary -file [file join $rep timing_ila.rpt]
 report_debug_core -file [file join $rep debug_core.rpt]
 file mkdir [file join $root build]
-write_bitstream -force build/pain_z7_ila.bit
-write_debug_probes -force build/pain_z7_ila.ltx
+write_bitstream -force build/pain_${tag}_ila.bit
+write_debug_probes -force build/pain_${tag}_ila.ltx
 puts "ILA BUILD DONE"

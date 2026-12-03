@@ -1,0 +1,328 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Thu Dec  3 23:20:16 2026
+| Host         : VAMSHI running 64-bit Ubuntu 24.04.5 LTS
+| Design       : design_1_wrapper
+| Device       : xc7z010clg400-1
+| Speed File   : -1
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Debug Core Information
+
+Table of Contents
+-----------------
+1. Debug Cores
+1.1 dbg_hub: (labtools_xsdbm_v3, implemented, inserted)
+1.2 u_ila_0: (labtools_ila_v6, implemented, inserted)
+
+1. Debug Cores
+--------------
+
+1.1 dbg_hub: (labtools_xsdbm_v3, implemented, inserted)
+-------------------------------------------------------
+
+Parameter Data for Debug Core "dbg_hub"
++----------------------+-----------+
+| Parameter            | Value     |
++----------------------+-----------+
+| C_CLK_INPUT_FREQ_HZ  | 300000000 |
++----------------------+-----------+
+| C_ENABLE_CLK_DIVIDER | false     |
++----------------------+-----------+
+| C_USER_SCAN_CHAIN    | 1         |
++----------------------+-----------+
+
+
+Channel Data for Debug Core "dbg_hub"
++---------------+---------+---------------+------------------+----------+------------+-------------------------------------------+
+| Port Name     | Port    | Port Spec     | Channel Name     | Net Type | MARK_DEBUG | Net Name                                  |
+|               | Type    |               |                  |          |            |                                           |
++---------------+---------+---------------+------------------+----------+------------+-------------------------------------------+
+| clk           | input   | clk           | clk[0]           | signal   | false      | u_ila_0_processing_system7_0_FCLK_CLK0    |
++---------------+---------+---------------+------------------+----------+------------+-------------------------------------------+
+
+
+Peripherals Connected to Debug Hub 'dbg_hub' (1 Peripherals):
++-------+----------+---------------+
+| Index | Type     | Instance Name |
++-------+----------+---------------+
+| 0     | ila_v6_2 | u_ila_0       |
++-------+----------+---------------+
+
+
+1.2 u_ila_0: (labtools_ila_v6, implemented, inserted)
+-----------------------------------------------------
+
+UUID of Debug Core "u_ila_0"
++----------------------------------+
+| UUID                             |
++----------------------------------+
+| 23E7D65A79BC59F7BC47406C1714DFAE |
++----------------------------------+
+
+
+Parameter Data for Debug Core "u_ila_0"
++-----------------------+-------+
+| Parameter             | Value |
++-----------------------+-------+
+| ALL_PROBE_SAME_MU     | true  |
++-----------------------+-------+
+| ALL_PROBE_SAME_MU_CNT | 2     |
++-----------------------+-------+
+| C_ADV_TRIGGER         | false |
++-----------------------+-------+
+| C_DATA_DEPTH          | 2048  |
++-----------------------+-------+
+| C_EN_STRG_QUAL        | true  |
++-----------------------+-------+
+| C_INPUT_PIPE_STAGES   | 1     |
++-----------------------+-------+
+| C_TRIGIN_EN           | false |
++-----------------------+-------+
+| C_TRIGOUT_EN          | false |
++-----------------------+-------+
+
+
+Channel Data for Debug Core "u_ila_0"
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| Port Name     | Port    | Port Spec     | Parameters                     | Channel Name     | Net Type | MARK_DEBUG | Net Name                          |
+|               | Type    |               |                                |                  |          |            |                                   |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| clk           | input   | clk           |                                | clk[0]           | signal   | false      | processing_system7_0_FCLK_CLK0    |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe0        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe0[0]        | signal   | false      | FSM_onehot_st_reg_n_0_[0]         |
+|               |         |               |                                | probe0[1]        | signal   | false      | FSM_onehot_st_reg_n_0_[1]         |
+|               |         |               |                                | probe0[2]        | signal   | false      | FSM_onehot_st_reg_n_0_[2]         |
+|               |         |               |                                | probe0[3]        | signal   | false      | FSM_onehot_st_reg_n_0_[3]         |
+|               |         |               |                                | probe0[4]        | signal   | false      | FSM_onehot_st_reg_n_0_[4]         |
+|               |         |               |                                | probe0[5]        | signal   | false      | FSM_onehot_st_reg_n_0_[5]         |
+|               |         |               |                                | probe0[6]        | signal   | false      | FSM_onehot_st_reg_n_0_[6]         |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe1        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe1[0]        | signal   | false      | run_reg_n_0_[0]                   |
+|               |         |               |                                | probe1[1]        | signal   | false      | run_reg_n_0_[1]                   |
+|               |         |               |                                | probe1[2]        | signal   | false      | run_reg_n_0_[2]                   |
+|               |         |               |                                | probe1[3]        | signal   | false      | run_reg_n_0_[3]                   |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe2        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe2[0]        | signal   | false      | ff_start_reg_n_0                  |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe3        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe3[0]        | signal   | false      | q_start_reg_n_0                   |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe4        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe4[0]        | signal   | false      | lc_start_reg_n_0                  |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe5        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe5[0]        | signal   | false      | result_valid                      |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe6        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe6[0]        | signal   | false      | result_class[0]                   |
+|               |         |               |                                | probe6[1]        | signal   | false      | result_class[1]                   |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe7        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe7[0]        | signal   | false      | k_reg_n_0_[0]                     |
+|               |         |               |                                | probe7[1]        | signal   | false      | k_reg_n_0_[1]                     |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe8        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe8[0]        | signal   | false      | i_reg_n_0_[0]                     |
+|               |         |               |                                | probe8[1]        | signal   | false      | i_reg_n_0_[1]                     |
+|               |         |               |                                | probe8[2]        | signal   | false      | i_reg_n_0_[2]                     |
+|               |         |               |                                | probe8[3]        | signal   | false      | i_reg_n_0_[3]                     |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe9        | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe9[0]        | signal   | false      | acc_reg_n_0_[0]                   |
+|               |         |               |                                | probe9[1]        | signal   | false      | acc_reg_n_0_[1]                   |
+|               |         |               |                                | probe9[2]        | signal   | false      | acc_reg_n_0_[2]                   |
+|               |         |               |                                | probe9[3]        | signal   | false      | acc_reg_n_0_[3]                   |
+|               |         |               |                                | probe9[4]        | signal   | false      | acc_reg_n_0_[4]                   |
+|               |         |               |                                | probe9[5]        | signal   | false      | acc_reg_n_0_[5]                   |
+|               |         |               |                                | probe9[6]        | signal   | false      | acc_reg_n_0_[6]                   |
+|               |         |               |                                | probe9[7]        | signal   | false      | acc_reg_n_0_[7]                   |
+|               |         |               |                                | probe9[8]        | signal   | false      | acc_reg_n_0_[8]                   |
+|               |         |               |                                | probe9[9]        | signal   | false      | acc_reg_n_0_[9]                   |
+|               |         |               |                                | probe9[10]       | signal   | false      | acc_reg_n_0_[10]                  |
+|               |         |               |                                | probe9[11]       | signal   | false      | acc_reg_n_0_[11]                  |
+|               |         |               |                                | probe9[12]       | signal   | false      | acc_reg_n_0_[12]                  |
+|               |         |               |                                | probe9[13]       | signal   | false      | acc_reg_n_0_[13]                  |
+|               |         |               |                                | probe9[14]       | signal   | false      | acc_reg_n_0_[14]                  |
+|               |         |               |                                | probe9[15]       | signal   | false      | acc_reg_n_0_[15]                  |
+|               |         |               |                                | probe9[16]       | signal   | false      | acc_reg_n_0_[16]                  |
+|               |         |               |                                | probe9[17]       | signal   | false      | acc_reg_n_0_[17]                  |
+|               |         |               |                                | probe9[18]       | signal   | false      | acc_reg_n_0_[18]                  |
+|               |         |               |                                | probe9[19]       | signal   | false      | acc_reg_n_0_[19]                  |
+|               |         |               |                                | probe9[20]       | signal   | false      | acc_reg_n_0_[20]                  |
+|               |         |               |                                | probe9[21]       | signal   | false      | acc_reg_n_0_[21]                  |
+|               |         |               |                                | probe9[22]       | signal   | false      | acc_reg_n_0_[22]                  |
+|               |         |               |                                | probe9[23]       | signal   | false      | acc_reg_n_0_[23]                  |
+|               |         |               |                                | probe9[24]       | signal   | false      | acc_reg_n_0_[24]                  |
+|               |         |               |                                | probe9[25]       | signal   | false      | acc_reg_n_0_[25]                  |
+|               |         |               |                                | probe9[26]       | signal   | false      | acc_reg_n_0_[26]                  |
+|               |         |               |                                | probe9[27]       | signal   | false      | acc_reg_n_0_[27]                  |
+|               |         |               |                                | probe9[28]       | signal   | false      | acc_reg_n_0_[28]                  |
+|               |         |               |                                | probe9[29]       | signal   | false      | acc_reg_n_0_[29]                  |
+|               |         |               |                                | probe9[30]       | signal   | false      | acc_reg_n_0_[30]                  |
+|               |         |               |                                | probe9[31]       | signal   | false      | acc_reg_n_0_[31]                  |
+|               |         |               |                                | probe9[32]       | signal   | false      | acc_reg_n_0_[32]                  |
+|               |         |               |                                | probe9[33]       | signal   | false      | acc_reg_n_0_[33]                  |
+|               |         |               |                                | probe9[34]       | signal   | false      | acc_reg_n_0_[34]                  |
+|               |         |               |                                | probe9[35]       | signal   | false      | acc_reg_n_0_[35]                  |
+|               |         |               |                                | probe9[36]       | signal   | false      | acc_reg_n_0_[36]                  |
+|               |         |               |                                | probe9[37]       | signal   | false      | acc_reg_n_0_[37]                  |
+|               |         |               |                                | probe9[38]       | signal   | false      | acc_reg_n_0_[38]                  |
+|               |         |               |                                | probe9[39]       | signal   | false      | acc_reg_n_0_[39]                  |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe10       | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe10[0]       | signal   | false      | logit_low[0]                      |
+|               |         |               |                                | probe10[1]       | signal   | false      | logit_low[1]                      |
+|               |         |               |                                | probe10[2]       | signal   | false      | logit_low[2]                      |
+|               |         |               |                                | probe10[3]       | signal   | false      | logit_low[3]                      |
+|               |         |               |                                | probe10[4]       | signal   | false      | logit_low[4]                      |
+|               |         |               |                                | probe10[5]       | signal   | false      | logit_low[5]                      |
+|               |         |               |                                | probe10[6]       | signal   | false      | logit_low[6]                      |
+|               |         |               |                                | probe10[7]       | signal   | false      | logit_low[7]                      |
+|               |         |               |                                | probe10[8]       | signal   | false      | logit_low[8]                      |
+|               |         |               |                                | probe10[9]       | signal   | false      | logit_low[9]                      |
+|               |         |               |                                | probe10[10]      | signal   | false      | logit_low[10]                     |
+|               |         |               |                                | probe10[11]      | signal   | false      | logit_low[11]                     |
+|               |         |               |                                | probe10[12]      | signal   | false      | logit_low[12]                     |
+|               |         |               |                                | probe10[13]      | signal   | false      | logit_low[13]                     |
+|               |         |               |                                | probe10[14]      | signal   | false      | logit_low[14]                     |
+|               |         |               |                                | probe10[15]      | signal   | false      | logit_low[15]                     |
+|               |         |               |                                | probe10[16]      | signal   | false      | logit_low[16]                     |
+|               |         |               |                                | probe10[17]      | signal   | false      | logit_low[17]                     |
+|               |         |               |                                | probe10[18]      | signal   | false      | logit_low[18]                     |
+|               |         |               |                                | probe10[19]      | signal   | false      | logit_low[19]                     |
+|               |         |               |                                | probe10[20]      | signal   | false      | logit_low[20]                     |
+|               |         |               |                                | probe10[21]      | signal   | false      | logit_low[21]                     |
+|               |         |               |                                | probe10[22]      | signal   | false      | logit_low[22]                     |
+|               |         |               |                                | probe10[23]      | signal   | false      | logit_low[23]                     |
+|               |         |               |                                | probe10[24]      | signal   | false      | logit_low[24]                     |
+|               |         |               |                                | probe10[25]      | signal   | false      | logit_low[25]                     |
+|               |         |               |                                | probe10[26]      | signal   | false      | logit_low[26]                     |
+|               |         |               |                                | probe10[27]      | signal   | false      | logit_low[27]                     |
+|               |         |               |                                | probe10[28]      | signal   | false      | logit_low[28]                     |
+|               |         |               |                                | probe10[29]      | signal   | false      | logit_low[29]                     |
+|               |         |               |                                | probe10[30]      | signal   | false      | logit_low[30]                     |
+|               |         |               |                                | probe10[31]      | signal   | false      | logit_low[31]                     |
+|               |         |               |                                | probe10[32]      | signal   | false      | logit_low[32]                     |
+|               |         |               |                                | probe10[33]      | signal   | false      | logit_low[33]                     |
+|               |         |               |                                | probe10[34]      | signal   | false      | logit_low[34]                     |
+|               |         |               |                                | probe10[35]      | signal   | false      | logit_low[35]                     |
+|               |         |               |                                | probe10[36]      | signal   | false      | logit_low[36]                     |
+|               |         |               |                                | probe10[37]      | signal   | false      | logit_low[37]                     |
+|               |         |               |                                | probe10[38]      | signal   | false      | logit_low[38]                     |
+|               |         |               |                                | probe10[39]      | signal   | false      | logit_low[39]                     |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe11       | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe11[0]       | signal   | false      | logit_mod[0]                      |
+|               |         |               |                                | probe11[1]       | signal   | false      | logit_mod[1]                      |
+|               |         |               |                                | probe11[2]       | signal   | false      | logit_mod[2]                      |
+|               |         |               |                                | probe11[3]       | signal   | false      | logit_mod[3]                      |
+|               |         |               |                                | probe11[4]       | signal   | false      | logit_mod[4]                      |
+|               |         |               |                                | probe11[5]       | signal   | false      | logit_mod[5]                      |
+|               |         |               |                                | probe11[6]       | signal   | false      | logit_mod[6]                      |
+|               |         |               |                                | probe11[7]       | signal   | false      | logit_mod[7]                      |
+|               |         |               |                                | probe11[8]       | signal   | false      | logit_mod[8]                      |
+|               |         |               |                                | probe11[9]       | signal   | false      | logit_mod[9]                      |
+|               |         |               |                                | probe11[10]      | signal   | false      | logit_mod[10]                     |
+|               |         |               |                                | probe11[11]      | signal   | false      | logit_mod[11]                     |
+|               |         |               |                                | probe11[12]      | signal   | false      | logit_mod[12]                     |
+|               |         |               |                                | probe11[13]      | signal   | false      | logit_mod[13]                     |
+|               |         |               |                                | probe11[14]      | signal   | false      | logit_mod[14]                     |
+|               |         |               |                                | probe11[15]      | signal   | false      | logit_mod[15]                     |
+|               |         |               |                                | probe11[16]      | signal   | false      | logit_mod[16]                     |
+|               |         |               |                                | probe11[17]      | signal   | false      | logit_mod[17]                     |
+|               |         |               |                                | probe11[18]      | signal   | false      | logit_mod[18]                     |
+|               |         |               |                                | probe11[19]      | signal   | false      | logit_mod[19]                     |
+|               |         |               |                                | probe11[20]      | signal   | false      | logit_mod[20]                     |
+|               |         |               |                                | probe11[21]      | signal   | false      | logit_mod[21]                     |
+|               |         |               |                                | probe11[22]      | signal   | false      | logit_mod[22]                     |
+|               |         |               |                                | probe11[23]      | signal   | false      | logit_mod[23]                     |
+|               |         |               |                                | probe11[24]      | signal   | false      | logit_mod[24]                     |
+|               |         |               |                                | probe11[25]      | signal   | false      | logit_mod[25]                     |
+|               |         |               |                                | probe11[26]      | signal   | false      | logit_mod[26]                     |
+|               |         |               |                                | probe11[27]      | signal   | false      | logit_mod[27]                     |
+|               |         |               |                                | probe11[28]      | signal   | false      | logit_mod[28]                     |
+|               |         |               |                                | probe11[29]      | signal   | false      | logit_mod[29]                     |
+|               |         |               |                                | probe11[30]      | signal   | false      | logit_mod[30]                     |
+|               |         |               |                                | probe11[31]      | signal   | false      | logit_mod[31]                     |
+|               |         |               |                                | probe11[32]      | signal   | false      | logit_mod[32]                     |
+|               |         |               |                                | probe11[33]      | signal   | false      | logit_mod[33]                     |
+|               |         |               |                                | probe11[34]      | signal   | false      | logit_mod[34]                     |
+|               |         |               |                                | probe11[35]      | signal   | false      | logit_mod[35]                     |
+|               |         |               |                                | probe11[36]      | signal   | false      | logit_mod[36]                     |
+|               |         |               |                                | probe11[37]      | signal   | false      | logit_mod[37]                     |
+|               |         |               |                                | probe11[38]      | signal   | false      | logit_mod[38]                     |
+|               |         |               |                                | probe11[39]      | signal   | false      | logit_mod[39]                     |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe12       | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe12[0]       | signal   | false      | logit_high[0]                     |
+|               |         |               |                                | probe12[1]       | signal   | false      | logit_high[1]                     |
+|               |         |               |                                | probe12[2]       | signal   | false      | logit_high[2]                     |
+|               |         |               |                                | probe12[3]       | signal   | false      | logit_high[3]                     |
+|               |         |               |                                | probe12[4]       | signal   | false      | logit_high[4]                     |
+|               |         |               |                                | probe12[5]       | signal   | false      | logit_high[5]                     |
+|               |         |               |                                | probe12[6]       | signal   | false      | logit_high[6]                     |
+|               |         |               |                                | probe12[7]       | signal   | false      | logit_high[7]                     |
+|               |         |               |                                | probe12[8]       | signal   | false      | logit_high[8]                     |
+|               |         |               |                                | probe12[9]       | signal   | false      | logit_high[9]                     |
+|               |         |               |                                | probe12[10]      | signal   | false      | logit_high[10]                    |
+|               |         |               |                                | probe12[11]      | signal   | false      | logit_high[11]                    |
+|               |         |               |                                | probe12[12]      | signal   | false      | logit_high[12]                    |
+|               |         |               |                                | probe12[13]      | signal   | false      | logit_high[13]                    |
+|               |         |               |                                | probe12[14]      | signal   | false      | logit_high[14]                    |
+|               |         |               |                                | probe12[15]      | signal   | false      | logit_high[15]                    |
+|               |         |               |                                | probe12[16]      | signal   | false      | logit_high[16]                    |
+|               |         |               |                                | probe12[17]      | signal   | false      | logit_high[17]                    |
+|               |         |               |                                | probe12[18]      | signal   | false      | logit_high[18]                    |
+|               |         |               |                                | probe12[19]      | signal   | false      | logit_high[19]                    |
+|               |         |               |                                | probe12[20]      | signal   | false      | logit_high[20]                    |
+|               |         |               |                                | probe12[21]      | signal   | false      | logit_high[21]                    |
+|               |         |               |                                | probe12[22]      | signal   | false      | logit_high[22]                    |
+|               |         |               |                                | probe12[23]      | signal   | false      | logit_high[23]                    |
+|               |         |               |                                | probe12[24]      | signal   | false      | logit_high[24]                    |
+|               |         |               |                                | probe12[25]      | signal   | false      | logit_high[25]                    |
+|               |         |               |                                | probe12[26]      | signal   | false      | logit_high[26]                    |
+|               |         |               |                                | probe12[27]      | signal   | false      | logit_high[27]                    |
+|               |         |               |                                | probe12[28]      | signal   | false      | logit_high[28]                    |
+|               |         |               |                                | probe12[29]      | signal   | false      | logit_high[29]                    |
+|               |         |               |                                | probe12[30]      | signal   | false      | logit_high[30]                    |
+|               |         |               |                                | probe12[31]      | signal   | false      | logit_high[31]                    |
+|               |         |               |                                | probe12[32]      | signal   | false      | logit_high[32]                    |
+|               |         |               |                                | probe12[33]      | signal   | false      | logit_high[33]                    |
+|               |         |               |                                | probe12[34]      | signal   | false      | logit_high[34]                    |
+|               |         |               |                                | probe12[35]      | signal   | false      | logit_high[35]                    |
+|               |         |               |                                | probe12[36]      | signal   | false      | logit_high[36]                    |
+|               |         |               |                                | probe12[37]      | signal   | false      | logit_high[37]                    |
+|               |         |               |                                | probe12[38]      | signal   | false      | logit_high[38]                    |
+|               |         |               |                                | probe12[39]      | signal   | false      | logit_high[39]                    |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe13       | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe13[0]       | signal   | false      | push_valid                        |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe14       | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe14[0]       | signal   | false      | push_trig                         |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+| probe15       | input   | probe         | PROBE_TYPE=DATA_AND_TRIGGER    | probe15[0]       | signal   | false      | cycles_reg[0]                     |
+|               |         |               |                                | probe15[1]       | signal   | false      | cycles_reg[1]                     |
+|               |         |               |                                | probe15[2]       | signal   | false      | cycles_reg[2]                     |
+|               |         |               |                                | probe15[3]       | signal   | false      | cycles_reg[3]                     |
+|               |         |               |                                | probe15[4]       | signal   | false      | cycles_reg[4]                     |
+|               |         |               |                                | probe15[5]       | signal   | false      | cycles_reg[5]                     |
+|               |         |               |                                | probe15[6]       | signal   | false      | cycles_reg[6]                     |
+|               |         |               |                                | probe15[7]       | signal   | false      | cycles_reg[7]                     |
+|               |         |               |                                | probe15[8]       | signal   | false      | cycles_reg[8]                     |
+|               |         |               |                                | probe15[9]       | signal   | false      | cycles_reg[9]                     |
+|               |         |               |                                | probe15[10]      | signal   | false      | cycles_reg[10]                    |
+|               |         |               |                                | probe15[11]      | signal   | false      | cycles_reg[11]                    |
+|               |         |               |                                | probe15[12]      | signal   | false      | cycles_reg[12]                    |
+|               |         |               |                                | probe15[13]      | signal   | false      | cycles_reg[13]                    |
+|               |         |               |                                | probe15[14]      | signal   | false      | cycles_reg[14]                    |
+|               |         |               |                                | probe15[15]      | signal   | false      | cycles_reg[15]                    |
+|               |         |               |                                | probe15[16]      | signal   | false      | cycles_reg[16]                    |
+|               |         |               |                                | probe15[17]      | signal   | false      | cycles_reg[17]                    |
+|               |         |               |                                | probe15[18]      | signal   | false      | cycles_reg[18]                    |
+|               |         |               |                                | probe15[19]      | signal   | false      | cycles_reg[19]                    |
+|               |         |               |                                | probe15[20]      | signal   | false      | cycles_reg[20]                    |
+|               |         |               |                                | probe15[21]      | signal   | false      | cycles_reg[21]                    |
+|               |         |               |                                | probe15[22]      | signal   | false      | cycles_reg[22]                    |
+|               |         |               |                                | probe15[23]      | signal   | false      | cycles_reg[23]                    |
+|               |         |               |                                | probe15[24]      | signal   | false      | cycles_reg[24]                    |
+|               |         |               |                                | probe15[25]      | signal   | false      | cycles_reg[25]                    |
+|               |         |               |                                | probe15[26]      | signal   | false      | cycles_reg[26]                    |
+|               |         |               |                                | probe15[27]      | signal   | false      | cycles_reg[27]                    |
+|               |         |               |                                | probe15[28]      | signal   | false      | cycles_reg[28]                    |
+|               |         |               |                                | probe15[29]      | signal   | false      | cycles_reg[29]                    |
+|               |         |               |                                | probe15[30]      | signal   | false      | cycles_reg[30]                    |
+|               |         |               |                                | probe15[31]      | signal   | false      | cycles_reg[31]                    |
++---------------+---------+---------------+--------------------------------+------------------+----------+------------+-----------------------------------+
+
+

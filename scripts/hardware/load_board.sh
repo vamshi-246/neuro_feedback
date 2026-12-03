@@ -12,8 +12,9 @@ cd "$(dirname "$0")/../.."
 ELF=${1:-ps_app/pain_ps.elf}
 [ -f "$ELF" ] || [ -n "$1" ] || ELF=release/pain_ps.elf
 [ -f "$ELF" ] || { echo "missing $ELF (build it: make -C ps_app; needs gcc-arm-none-eabi)"; exit 1; }
-BIT=${BIT:-release/pain_z7.bit}     # BIT=build/pain_z7_ila.bit for the ILA debug build
-for f in release/ps7_init.tcl "$BIT"; do
+BIT=${BIT:-release/pain_z7.bit}     # BIT=release/pain_z7_ila.bit for the ILA debug build
+PS7=${PS7:-release/ps7_init.tcl}    # PS7=release/ps7_init_zybo.tcl for the original Zybo (50 MHz PS clock)
+for f in "$PS7" "$BIT"; do
     [ -f "$f" ] || { echo "missing $f (rebuild: vivado -mode batch -source vivado/build_bd.tcl)"; exit 1; }
 done
 mkdir -p build
@@ -22,7 +23,7 @@ connect
 targets -set -filter {name =~ "APU*"}
 rst -system
 after 1000
-source release/ps7_init.tcl
+source $PS7
 ps7_init
 fpga -file $BIT
 ps7_post_config

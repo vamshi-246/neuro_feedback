@@ -32,7 +32,10 @@ def read(name):
         key = h.strip()
         vals = []
         for r in data:
-            v = r[j].strip()
+            v = r[j].strip().strip('"')
+            if v.startswith("ST_"):                       # Vivado decodes the FSM state name from the .ltx
+                vals.append(v)
+                continue
             base = 16 if "HEX" in radix[j].upper() else (2 if "BIN" in radix[j].upper() else 10)
             try:
                 vals.append(int(v, base))
@@ -54,7 +57,13 @@ def sx(v, bits):
     return v - (1 << bits) if v & (1 << (bits - 1)) else v
 
 
+NAMES = {"ST_IDLE": "IDLE", "ST_ARMED": "ARMED", "ST_FF": "FILTER", "ST_FE": "SCAN", "ST_FIN": "FINISH",
+         "ST_Q": "QUANT", "ST_LC": "CLASSIFY"}
+
+
 def state_of(v):
+    if isinstance(v, str):
+        return NAMES.get(v, v)
     for k in range(7):
         if v == 1 << k:
             return STATES[k]
@@ -141,19 +150,46 @@ def main():
         _, qs = col(t, "q_start")
         _, ls = col(t, "lc_start")
         _, rvt = col(t, "result_valid")
-        _, trg = col(t, "s_trigger")
+        _, trg = col(t, "push_trig")
         ev = [(cy[j], "trigger" if trg[j] else "filter run" if ff[j] else "quantizer" if qs[j] else
                "classifier" if ls[j] else "result" if rvt[j] else "?") for j in range(len(cy))]
         r0 = next(cc for cc, e in ev if e == "filter run")
         rr = next(cc for cc, e in ev if e == "result" and cc > r0)
         out["timeline"] = [(e, round((cc - r0) / 50e3, 3)) for cc, e in ev if r0 <= cc <= rr]
         out["processing_ms_from_first_filter_to_result"] = round((rr - r0) / 50e3, 3)
+    if "timeline" in out:
+        RUNS = ["ERP, Cz", "delta, Cz", "theta, Cz", "beta, Cz", "gamma, Cz", "1-45 Hz, Cz", "beta, C4", "delta, C3", "delta, C4"]
+        tl = out["timeline"]
+        fig, ax = plt.subplots(figsize=(8.2, 3.1))
+        starts = [tt for e, tt in tl if e == "filter run"]
+        qs = next(tt for e, tt in tl if e == "quantizer")
+        cs = next(tt for e, tt in tl if e == "classifier")
+        rs = next(tt for e, tt in tl if e == "result")
+        edges = starts + [qs]
+        for j in range(9):
+            ax.barh(0, edges[j + 1] - edges[j], left=edges[j], height=0.5, color=NAVY if j % 2 == 0 else "#4F7BA6", ec="white", lw=1.2)
+            ax.text((edges[j] + edges[j + 1]) / 2, 0.42, RUNS[j], ha="center", va="bottom", fontsize=10, color=INK, rotation=35)
+            ax.text((edges[j] + edges[j + 1]) / 2, 0, f"{edges[j + 1] - edges[j]:.2f}", ha="center", va="center", fontsize=9.5, color="white")
+        ax.barh(0, cs - qs, left=qs, height=0.5, color=RUST)
+        ax.barh(0, max(rs - cs, 0.05), left=cs, height=0.5, color=BURG)
+        ax.annotate(f"quantizer {cs - qs:.2f} ms,\nclassifier {(rs - cs) * 1000:.1f} µs", (rs, -0.25), (rs - 9.5, -0.62),
+                    fontsize=10.5, color=INK, arrowprops=dict(arrowstyle="-", color=GREY, lw=0.8))
+        ax.axvline(rs, color=BURG, ls="--", lw=1)
+        ax.text(rs + 0.3, 0.38, f"result\n{rs:.3f} ms", fontsize=10.5, color=BURG, va="bottom")
+        ax.set_ylim(-0.85, 1.25)
+        ax.set_xlim(-0.5, 50.5)
+        ax.set_yticks([])
+        for sp in ("top", "right", "left"):
+            ax.spines[sp].set_visible(False)
+        ax.set_xlabel("time from the first filter run (ms, on-chip cycle counter)  ·  9 filter + scan runs, then quantizer and classifier")
+        fig.tight_layout()
+        fig.savefig(os.path.join(FIG, "ila_timeline.png"), dpi=240, facecolor="white")
     out["panel"] = [
-        ["What it shows:", "the last 48 multiply-accumulate steps of the classifier, captured inside the FPGA at 50 MHz by an Integrated Logic Analyzer."],
-        ["Check:", f"the logits and class the ILA saw equal the golden model for committed epoch {match[0] if match else '?'}."
-                   if match else "the captured logits did not match a committed epoch."],
-        ["Timing:", f"the classifier takes {out['classify_cycles']} cycles ({out['classify_cycles'] / 50:.2f} µs)."
-                    + (f" The whole epoch, first filter run to result: {out['processing_ms_from_first_filter_to_result']} ms." if "timeline" in out else "")],
+        ["What it is:", "an Integrated Logic Analyzer (ILA) inside the FPGA records the core's internal signals at 50 MHz while the board runs."],
+        ["What it shows:", "the classifier's 48 multiply-accumulate steps (3 classes × 16 features) and the result pulse."],
+        ["Check:", (f"the logits and class the ILA saw on the chip equal the golden model for test epoch {match[0]} (class High)."
+                    if match else "the captured logits did not match a committed epoch.")],
+        ["Board:", "original Zybo (same xc7z010 FPGA); 3 / 3 test epochs bit-exact on it as well. The class register changes from the previous result to High."],
     ]
     json.dump(out, open(os.path.join(ILA, "ila_summary.json"), "w"), indent=2)
     print(json.dumps({k: v for k, v in out.items() if k != "panel"}, indent=1))

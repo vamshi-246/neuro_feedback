@@ -1,0 +1,90 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Thu Dec  3 23:22:30 2026
+# Process ID         : 332808
+# Current directory  : /home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback
+# Command line       : vivado -mode batch -nojournal -log outputs/ila/ila_classify.log -source scripts/hardware/ila_capture.tcl -tclargs classify outputs/ila zybo
+# Log file           : /home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/outputs/ila/ila_classify.log
+# Journal file       : 
+# Running On         : VAMSHI
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.5 LTS
+# Processor Detail   : 12th Gen Intel(R) Core(TM) i7-1250U
+# CPU Frequency      : 2874.269 MHz
+# CPU Physical cores : 10
+# CPU Logical cores  : 12
+# Host memory        : 16443 MB
+# Swap memory        : 4294 MB
+# Total Virtual      : 20738 MB
+# Available Virtual  : 11642 MB
+#-----------------------------------------------------------
+source scripts/hardware/ila_capture.tcl
+# set mode [lindex $argv 0]
+# set out  [file normalize [lindex $argv 1]]
+# set tag  [expr {[llength $argv] > 2 ? [lindex $argv 2] : "z7"}]
+# file mkdir $out
+# set root [file normalize [file join [file dirname [info script]] .. ..]]
+# open_hw_manager
+# connect_hw_server -allow_non_jtag
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+
+******** Xilinx cs_server v2024.2.0
+  ****** Build date   : Oct 30 2024-23:49:07
+    **** Build number : 2024.2.1730312347
+      ** Copyright 2017-2022 Xilinx, Inc. All Rights Reserved.
+      ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+
+
+# open_hw_target
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210279778418A
+# set dev [lindex [get_hw_devices xc7z010*] 0]
+# current_hw_device $dev
+# set_property PROBES.FILE [file join $root release pain_${tag}_ila.ltx] $dev
+# set_property FULL_PROBES.FILE [file join $root release pain_${tag}_ila.ltx] $dev
+# refresh_hw_device $dev
+INFO: [Labtools 27-2302] Device xc7z010 (JTAG device index = 1) is programmed with a design that has 1 ILA core(s).
+# set ila [lindex [get_hw_ilas -of_objects $dev] 0]
+# puts "ILA: $ila  probes: [llength [get_hw_probes -of_objects $ila]]"
+ILA: hw_ila_1  probes: 16
+# proc P {name} { return [get_hw_probes -of_objects [lindex [get_hw_ilas] 0] -filter "NAME =~ *$name*"] }
+# reset_hw_ila $ila
+# if {$mode eq "classify"} {
+#     set_property CONTROL.CAPTURE_MODE ALWAYS $ila
+#     set_property CONTROL.DATA_DEPTH 2048 $ila
+#     set_property CONTROL.TRIGGER_POSITION 1950 $ila
+#     set_property CONTROL.TRIGGER_CONDITION AND $ila
+#     set_property TRIGGER_COMPARE_VALUE eq1'b1 [P result_valid]
+# } else {
+#     set_property CONTROL.CAPTURE_MODE BASIC $ila
+#     set_property CONTROL.CAPTURE_CONDITION OR $ila
+#     foreach n {s_trigger ff_start q_start lc_start result_valid} {
+#         set_property CAPTURE_COMPARE_VALUE eq1'b1 [P $n]
+#     }
+#     set_property CONTROL.DATA_DEPTH 16 $ila
+#     set_property CONTROL.TRIGGER_POSITION 0 $ila
+#     set_property TRIGGER_COMPARE_VALUE eq1'b1 [P s_trigger]
+# }
+# run_hw_ila $ila
+INFO: [Labtools 27-1964] The ILA core 'hw_ila_1' trigger was armed at 2026-Dec-03 23:22:35
+# set f [open [file join $out armed_$mode] w]
+# close $f
+# puts "ARMED $mode: stream epochs now"
+ARMED classify: stream epochs now
+# wait_on_hw_ila -timeout 10 $ila
+INFO: [Labtools 27-1966] The ILA core 'hw_ila_1' triggered at 2026-Dec-03 23:22:37
+# set data [upload_hw_ila_data $ila]
+# write_hw_ila_data -force -csv_file [file join $out ila_$mode.csv] $data
+# write_hw_ila_data -force [file join $out ila_$mode.ila] $data
+# puts "CAPTURED $mode -> $out"
+CAPTURED classify -> /home/vamshi/IIT Mandi Academic Folder/HARDWARE_PROJECTS/neuro_feedback/outputs/ila
+# close_hw_target
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Digilent/210279778418A
+INFO: [Common 17-206] Exiting Vivado at Thu Dec  3 23:22:37 2026...

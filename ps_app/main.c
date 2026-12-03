@@ -60,17 +60,20 @@
 #ifndef BAUD
 #define BAUD 921600u
 #endif
+#ifndef PS_CLK_HZ
+#define PS_CLK_HZ 33333333u   /* Zybo Z7; the original Zybo has a 50 MHz PS clock (make PS_CLK_HZ=50000000) */
+#endif
 
 static u32 uart_clk_hz(void)
 {
-    /* PS_CLK 33.333 MHz * IO PLL feedback / UART divisor (source bits [5:4]: 0/1 = IO PLL) */
+    /* PS_CLK * IO PLL feedback / UART divisor (source bits [5:4]: 0/1 = IO PLL) */
     u32 pll = REG(SLCR_BASE + 0x108);              /* IO_PLL_CTRL */
     u32 fdiv = (pll >> 12) & 0x7F;
     u32 ctrl = REG(SLCR_BASE + 0x154);             /* UART_CLK_CTRL */
     u32 div  = (ctrl >> 8) & 0x3F;
     u32 src  = (ctrl >> 4) & 3;
-    u32 pll_hz = 33333333u * fdiv;
-    if (src >= 2) pll_hz = 33333333u * ((REG(SLCR_BASE + 0x100) >> 12) & 0x7F); /* ARM PLL */
+    u32 pll_hz = PS_CLK_HZ * fdiv;
+    if (src >= 2) pll_hz = PS_CLK_HZ * ((REG(SLCR_BASE + 0x100) >> 12) & 0x7F); /* ARM PLL */
     return pll_hz / (div ? div : 1);
 }
 

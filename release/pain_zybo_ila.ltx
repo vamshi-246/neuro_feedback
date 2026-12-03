@@ -1,0 +1,1251 @@
+{
+    "ltx_root": {
+        "version": 4,
+        "minor": 0,
+        "ltx_data": [
+            {
+                "name": "EDA_PROBESET",
+                "active": true,
+                "debug_cores": [
+                    {
+                        "type": "XSDB_V3",
+                        "name": "dbg_hub",
+                        "spec": "labtools_xsdbm_v3",
+                        "clk_input_freq_hz": "50000000"
+                    },
+                    {
+                        "type": "ILA_V3",
+                        "name": "u_ila_0",
+                        "spec": "labtools_ila_v6",
+                        "core_location": {
+                            "user_chain": 1,
+                            "slave_index": 0,
+                            "bscan_switch_index": 0
+                        },
+                        "uuid": "23e7d65a79bc59f7bc47406c1714dfae",
+                        "pins": [
+                            {
+                                "name": "probe0",
+                                "id": 0,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 6,
+                                "portIndex": 0,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[6]",
+                                        "isBus": false,
+                                        "parentNetId": 0
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[5]",
+                                        "isBus": false,
+                                        "parentNetId": 1
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[4]",
+                                        "isBus": false,
+                                        "parentNetId": 2
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[3]",
+                                        "isBus": false,
+                                        "parentNetId": 3
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[2]",
+                                        "isBus": false,
+                                        "parentNetId": 4
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[1]",
+                                        "isBus": false,
+                                        "parentNetId": 5
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[0]",
+                                        "isBus": false,
+                                        "parentNetId": 6
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe1",
+                                "id": 1,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 3,
+                                "portIndex": 1,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/run_reg_n_0_[3]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/run_reg_n_0_[2]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/run_reg_n_0_[1]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/run_reg_n_0_[0]",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe2",
+                                "id": 2,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": false,
+                                "leftIndex": 0,
+                                "rightIndex": 0,
+                                "portIndex": 2,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/ff_start_reg_n_0",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe3",
+                                "id": 3,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": false,
+                                "leftIndex": 0,
+                                "rightIndex": 0,
+                                "portIndex": 3,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/q_start_reg_n_0",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe4",
+                                "id": 4,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": false,
+                                "leftIndex": 0,
+                                "rightIndex": 0,
+                                "portIndex": 4,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/lc_start_reg_n_0",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe5",
+                                "id": 5,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": false,
+                                "leftIndex": 0,
+                                "rightIndex": 0,
+                                "portIndex": 5,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/result_valid",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe6",
+                                "id": 6,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 1,
+                                "portIndex": 6,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/result_class",
+                                        "isBus": true,
+                                        "subnets": [
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/result_class[1]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/result_class[0]"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe7",
+                                "id": 7,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 1,
+                                "portIndex": 7,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/k_reg_n_0_[1]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/k_reg_n_0_[0]",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe8",
+                                "id": 8,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 3,
+                                "portIndex": 8,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/i_reg_n_0_[3]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/i_reg_n_0_[2]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/i_reg_n_0_[1]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/i_reg_n_0_[0]",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe9",
+                                "id": 9,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 39,
+                                "portIndex": 9,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[39]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[38]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[37]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[36]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[35]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[34]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[33]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[32]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[31]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[30]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[29]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[28]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[27]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[26]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[25]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[24]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[23]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[22]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[21]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[20]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[19]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[18]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[17]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[16]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[15]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[14]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[13]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[12]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[11]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[10]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[9]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[8]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[7]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[6]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[5]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[4]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[3]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[2]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[1]",
+                                        "isBus": false
+                                    },
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/u_lc/acc_reg_n_0_[0]",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe10",
+                                "id": 10,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 39,
+                                "portIndex": 10,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/logit_low",
+                                        "isBus": true,
+                                        "subnets": [
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[39]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[38]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[37]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[36]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[35]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[34]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[33]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[32]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[31]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[30]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[29]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[28]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[27]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[26]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[25]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[24]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[23]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[22]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[21]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[20]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[19]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[18]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[17]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[16]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[15]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[14]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[13]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[12]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[11]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[10]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[9]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[8]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[7]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[6]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[5]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[4]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[3]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[2]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[1]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_low[0]"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe11",
+                                "id": 11,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 39,
+                                "portIndex": 11,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod",
+                                        "isBus": true,
+                                        "subnets": [
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[39]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[38]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[37]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[36]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[35]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[34]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[33]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[32]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[31]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[30]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[29]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[28]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[27]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[26]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[25]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[24]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[23]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[22]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[21]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[20]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[19]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[18]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[17]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[16]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[15]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[14]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[13]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[12]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[11]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[10]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[9]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[8]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[7]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[6]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[5]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[4]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[3]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[2]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[1]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_mod[0]"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe12",
+                                "id": 12,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 39,
+                                "portIndex": 12,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/u_core/logit_high",
+                                        "isBus": true,
+                                        "subnets": [
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[39]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[38]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[37]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[36]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[35]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[34]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[33]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[32]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[31]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[30]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[29]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[28]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[27]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[26]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[25]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[24]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[23]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[22]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[21]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[20]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[19]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[18]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[17]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[16]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[15]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[14]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[13]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[12]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[11]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[10]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[9]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[8]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[7]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[6]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[5]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[4]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[3]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[2]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[1]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/u_core/logit_high[0]"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe13",
+                                "id": 13,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": false,
+                                "leftIndex": 0,
+                                "rightIndex": 0,
+                                "portIndex": 13,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/push_valid",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe14",
+                                "id": 14,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": false,
+                                "leftIndex": 0,
+                                "rightIndex": 0,
+                                "portIndex": 14,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/push_trig",
+                                        "isBus": false
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "probe15",
+                                "id": 15,
+                                "type": "DATA_TRIGGER",
+                                "direction": "IN",
+                                "isVector": true,
+                                "leftIndex": 0,
+                                "rightIndex": 31,
+                                "portIndex": 15,
+                                "nets": [
+                                    {
+                                        "name": "design_1_i/pain_axi_0/inst/cycles_reg",
+                                        "isBus": true,
+                                        "subnets": [
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[31]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[30]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[29]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[28]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[27]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[26]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[25]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[24]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[23]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[22]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[21]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[20]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[19]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[18]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[17]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[16]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[15]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[14]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[13]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[12]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[11]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[10]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[9]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[8]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[7]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[6]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[5]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[4]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[3]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[2]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[1]"
+                                            },
+                                            {
+                                                "name": "design_1_i/pain_axi_0/inst/cycles_reg[0]"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "parent_nets": [
+                    {
+                        "id": 0,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[6]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[0]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": 1,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[5]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[6]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": 2,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[4]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[5]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": 3,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[3]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[3]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": 4,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[2]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[3]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": 5,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[1]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[1]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": 6,
+                        "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg_n_0_[0]",
+                        "state_reg": [
+                            {
+                                "name": "design_1_i/pain_axi_0/inst/u_core/FSM_onehot_st_reg[1]",
+                                "states": [
+                                    {
+                                        "name": "ST_IDLE",
+                                        "val": "0000001"
+                                    },
+                                    {
+                                        "name": "ST_ARMED",
+                                        "val": "0000010"
+                                    },
+                                    {
+                                        "name": "ST_FE",
+                                        "val": "0001000"
+                                    },
+                                    {
+                                        "name": "ST_Q",
+                                        "val": "0100000"
+                                    },
+                                    {
+                                        "name": "ST_LC",
+                                        "val": "1000000"
+                                    },
+                                    {
+                                        "name": "ST_FF",
+                                        "val": "0000100"
+                                    },
+                                    {
+                                        "name": "ST_FIN",
+                                        "val": "0010000"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

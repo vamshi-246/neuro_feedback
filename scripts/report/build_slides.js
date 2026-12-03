@@ -18,9 +18,9 @@ const THEME = {
             accent3: "2F6B4F", accent4: "A0522D", accent5: "5B3E7A", accent6: "2F6F73", hlink: "1F4E79", folHlink: "5B3E7A" },
 };
 // tokens (hex) from the blueprint
-const T = { navy900: "172538", navy700: "1F4E79", heading: "1B2A41", ink: "1A202C", muted: "5F6B7A", footer: "8A93A0",
-            card: "F2F4F7", zebra: "F7F8FA", hairline: "D5DAE1", burgundy: "9B2C2C", burgDark: "B5403F", forest: "2F6B4F",
-            steel: "6B85A3", ice: "CADCEB", eyebrow: "41617F", white: "FFFFFF" };
+const T = { navy900: "1B2A41", navy700: "1F4E79", heading: "1B2A41", ink: "1A202C", muted: "5F6B7A", footer: "8A94A3",
+            card: "F2F4F7", zebra: "F5F7FA", hairline: "D5DBE3", burgundy: "9B2C2C", burgDark: "B04A4A", forest: "2F6B4F",
+            steel: "3E6A8A", ice: "B8C7D9", eyebrow: "5B7A99", white: "FFFFFF" };   // docs/blueprint-classic.tokens.json
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
@@ -305,12 +305,22 @@ if (fs.existsSync(ilaPng)) {
   s.addText("ILA capture goes here (run scripts/hardware/ila_capture.sh with the board connected)", { x: 0.8, y: 3.4, w: 7.7, h: 0.8, fontSize: 16, color: T.muted, align: "center", margin: 0, isTextBox: true });
 }
 const ilaInfo = fs.existsSync(path.join(REPO, "outputs", "ila", "ila_summary.json")) ? J("outputs/ila/ila_summary.json") : null;
-panel(s, 9.05, 1.3, 3.7, ilaInfo ? 5.2 : 3.3, ilaInfo ? ilaInfo.panel : [
+panel(s, 9.05, 1.3, 3.7, 3.75, ilaInfo ? ilaInfo.panel : [
   ["What it is:", "an Integrated Logic Analyzer added to the routed design. It records internal signals at 50 MHz on the chip."],
   ["Signals:", "sequencer state, classifier index and accumulator, logits, class, result pulse, cycle counter."],
   ["Trigger:", "the result pulse; the window shows the 48 multiply-accumulate steps before it."],
 ], 13);
-s.addNotes("ILA build: vivado/build_ila.tcl (RTL unchanged; probes added to the synthesized netlist). Capture: scripts/hardware/ila_capture.sh. The .ila files in outputs/ila open in the Vivado GUI (read_hw_ila_data, display_hw_ila_data) for a live screenshot.");
+s.addNotes("ILA build: vivado/build_ila.tcl (RTL unchanged; probes added to the synthesized netlist, 50 MHz met with +6.9 ns slack). Capture: scripts/hardware/ila_capture.sh, on the original Zybo (50 MHz PS clock: its own PS init and app build). The .ila files in outputs/ila open in the Vivado GUI (read_hw_ila_data, display_hw_ila_data).");
+
+// ===================================================================== 13b. ILA timeline
+s = content("Results", "Results on the board", "ILA timeline: one full epoch measured on the chip");
+fig(s, "ila_timeline.png", 0.55, 1.25, 12.2, 3.6);
+const ilaS = ilaInfo || {};
+stat(s, 0.55, 5.05, 2.9, 1.35, (ilaS.processing_ms_from_first_filter_to_result || 46.111).toFixed(3) + " ms", "Epoch processing", "first filter run to result");
+stat(s, 3.65, 5.05, 2.9, 1.35, "9 × 5.1 ms", "Filter + scan runs", "one shared filter engine");
+stat(s, 6.75, 5.05, 2.9, 1.35, "0.20 ms", "Quantizer", "16 features × 8 search steps");
+stat(s, 9.85, 5.05, 2.9, 1.35, "3 µs", "Classifier", "48 multiply-accumulates");
+s.addNotes("Captured with storage qualification: the ILA stores a sample only at a stage-start pulse, with the on-chip cycle counter. 46.111 ms equals the latency register and simulation (2,305,544 cycles).");
 
 // ===================================================================== 14. Board results
 s = content("Results", "Results on the board", "Results on the Zybo Z7-10");

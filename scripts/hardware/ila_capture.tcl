@@ -8,6 +8,7 @@
 # While it waits, stream epochs from another shell: scripts/hardware/hil_host.py --port /dev/ttyUSB1
 set mode [lindex $argv 0]
 set out  [file normalize [lindex $argv 1]]
+set tag  [expr {[llength $argv] > 2 ? [lindex $argv 2] : "z7"}]
 file mkdir $out
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 open_hw_manager
@@ -15,8 +16,8 @@ connect_hw_server -allow_non_jtag
 open_hw_target
 set dev [lindex [get_hw_devices xc7z010*] 0]
 current_hw_device $dev
-set_property PROBES.FILE [file join $root release pain_z7_ila.ltx] $dev
-set_property FULL_PROBES.FILE [file join $root release pain_z7_ila.ltx] $dev
+set_property PROBES.FILE [file join $root release pain_${tag}_ila.ltx] $dev
+set_property FULL_PROBES.FILE [file join $root release pain_${tag}_ila.ltx] $dev
 refresh_hw_device $dev
 set ila [lindex [get_hw_ilas -of_objects $dev] 0]
 puts "ILA: $ila  probes: [llength [get_hw_probes -of_objects $ila]]"
@@ -31,12 +32,12 @@ if {$mode eq "classify"} {
 } else {
     set_property CONTROL.CAPTURE_MODE BASIC $ila
     set_property CONTROL.CAPTURE_CONDITION OR $ila
-    foreach n {s_trigger ff_start q_start lc_start result_valid} {
+    foreach n {push_trig ff_start q_start lc_start result_valid} {
         set_property CAPTURE_COMPARE_VALUE eq1'b1 [P $n]
     }
     set_property CONTROL.DATA_DEPTH 16 $ila
     set_property CONTROL.TRIGGER_POSITION 0 $ila
-    set_property TRIGGER_COMPARE_VALUE eq1'b1 [P s_trigger]
+    set_property TRIGGER_COMPARE_VALUE eq1'b1 [P push_trig]
 }
 run_hw_ila $ila
 set f [open [file join $out armed_$mode] w]; close $f
