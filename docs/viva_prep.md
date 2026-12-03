@@ -81,7 +81,7 @@ EEG still predicts what the heat temperature model misses (residual r 0.20).
 **8. Why these 16 features?**
 They were selected from a 599-column pool on training subjects. Evoked-potential (N2/P2), delta and
 gamma features beat the alpha/beta/theta bands the early hardware had used (32 evoked columns alone
-beat all 36 band columns). Cz carries 13 of the 16. [`RTL_REPORT.md` §2; report §4]
+beat all 36 band columns). 12 of the 16 use Cz alone. [`RTL_REPORT.md` §2; report §4]
 
 **9. Why only three electrodes?**
 Feature selection chose Cz, C3 and C4; they are not a recording limit. The training data were

@@ -12,7 +12,8 @@ cd "$(dirname "$0")/../.."
 ELF=${1:-ps_app/pain_ps.elf}
 [ -f "$ELF" ] || [ -n "$1" ] || ELF=release/pain_ps.elf
 [ -f "$ELF" ] || { echo "missing $ELF (build it: make -C ps_app; needs gcc-arm-none-eabi)"; exit 1; }
-for f in release/ps7_init.tcl release/pain_z7.bit; do
+BIT=${BIT:-release/pain_z7.bit}     # BIT=build/pain_z7_ila.bit for the ILA debug build
+for f in release/ps7_init.tcl "$BIT"; do
     [ -f "$f" ] || { echo "missing $f (rebuild: vivado -mode batch -source vivado/build_bd.tcl)"; exit 1; }
 done
 mkdir -p build
@@ -23,7 +24,7 @@ rst -system
 after 1000
 source release/ps7_init.tcl
 ps7_init
-fpga -file release/pain_z7.bit
+fpga -file $BIT
 ps7_post_config
 targets -set -nocase -filter {name =~ "ARM*#0"}
 rst -processor

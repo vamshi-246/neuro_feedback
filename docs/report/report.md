@@ -427,7 +427,7 @@ classes, which is why the number is lower and why it's the honest one [review §
    ![Trigger-error tolerance of the shipped model](figures/trigger_tolerance.png)
 3. **Reference and ICA preprocessing.** Training data were average-re-referenced over 32–64
    channels and ICA-cleaned before Cz/C3/C4 were picked; the three electrodes are the output of
-   feature selection (Cz carries 13 of the 16 features), not a limit on what is recorded. **With a
+   feature selection (12 of the 16 features use Cz alone), not a limit on what is recorded. **With a
    full-cap lab amplifier (the live path, §5) the ARM computes the same average reference before
    picking the three channels, so the reference matches training.** On the lab's raw recordings
    (no filtering, no cleaning) the ARM chain scores within −2.8 to +1.7 points of the
