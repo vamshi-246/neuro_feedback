@@ -1,0 +1,1067 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=.92]{helvet}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{1B2A41}
+\definecolor{navyb}{HTML}{1F4E79}
+\definecolor{steel}{HTML}{3E6A8A}
+\definecolor{burg}{HTML}{9B2C2C}
+\definecolor{forest}{HTML}{2F6B4F}
+\definecolor{cardg}{HTML}{F2F4F7}
+
+\onehalfspacing
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf,margin=0.5cm}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries\color{navy}}{\chaptertitlename\ \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\normalfont\large\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{navyb}}{\thesubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\textit{MTP Report, IIT Mandi}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newcommand{\uV}{\textmu V}
+\newcommand{\keyfig}[1]{\textbf{#1}}
+\newenvironment{keybox}{\begin{center}\begin{tabular}{|p{0.9\linewidth}|}\hline\rowcolor{cardg}\begin{minipage}{0.88\linewidth}\vspace{4pt}}{\vspace{4pt}\end{minipage}\\\hline\end{tabular}\end{center}}
+
+\graphicspath{{figures/}}
+\renewcommand{\bibname}{References}
+
+\begin{document}
+
+%% ====================================================================== TITLE
+\begin{titlepage}
+\centering
+\includegraphics[width=4.2cm]{iitmandi_logo.png}\\[1.0cm]
+{\Large\bfseries\color{navy} A Bit-Exact FPGA Implementation of\\[2pt] Cross-Subject EEG Pain-Intensity Classification\par}
+\vspace{0.4cm}
+{\large Toward a real-time EEG pain-monitoring and neurofeedback device on a Zynq-7010\par}
+\vspace{1.2cm}
+{\normalsize A report submitted in partial fulfilment of the requirements\\ of the \textbf{Major Technical Project}\\ for the degree of\par}
+\vspace{0.3cm}
+{\large\bfseries Bachelor of Technology\par}
+\vspace{1.0cm}
+{\normalsize by\par}
+\vspace{0.3cm}
+{\large\bfseries G Sai Vamshi \hfill (B23263)\par}
+\vspace{0.1cm}
+{\large\bfseries MSS Harshitha \hfill (B23272)\par}
+\vspace{1.0cm}
+{\normalsize under the guidance of\par}
+\vspace{0.2cm}
+{\large\bfseries Dr. Shubajit Roy Chowdhury\par}
+\vfill
+{\normalsize School of Computing and Electrical Engineering (SCEE)\\ Indian Institute of Technology Mandi\\ Kamand, Himachal Pradesh 175075, India\\[0.4cm] December 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+%% ====================================================================== ACKNOWLEDGEMENT
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+We thank our faculty mentor, Dr.\ Shubajit Roy Chowdhury, for his guidance throughout this project, and the School of Computing and Electrical Engineering, IIT Mandi, for the facilities and support provided for this work.
+
+This work would not have been possible without openly shared data. We thank Zhao and colleagues for publishing the laser-evoked potential EEG dataset that forms the basis of our model~\cite{zhao2025}, the authors of OpenNeuro dataset ds008349 for the continuous-pain recordings used in Chapter~\ref{ch:device}, and the OpenNeuro platform for hosting both. We also acknowledge the open-source tools on which our analysis was built, in particular SciPy~\cite{scipy} and MNE-Python~\cite{mne}.
+
+%% ====================================================================== ABSTRACT
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Pain is assessed today by asking the person how much it hurts. This is not possible for patients under anaesthesia, sedated patients or young children, and self-reports are difficult to compare between people. The brain's electrical response to a painful stimulus, recorded with scalp electroencephalography (EEG), offers an objective signal, provided it can be processed by a small, low-power device placed next to the amplifier.
+
+This project designs, implements and verifies such a processing core on a Xilinx Zynq-7010 FPGA (Digilent Zybo Z7-10). A classifier was developed on nine public laser-pain EEG datasets comprising 678 participants and 28,452 individually rated stimuli. It grades each painful stimulus as \emph{Low}, \emph{Moderate} or \emph{High} from only three scalp electrodes (Cz, C3 and C4), using 16 features of the evoked brain response and one linear layer. Evaluated on 136 people who were never used for training, it reaches a dataset-averaged balanced accuracy of \keyfig{0.4384}, against a chance level of 0.333.
+
+The entire signal chain, from zero-phase band filtering to the final decision, was implemented in Verilog with integer arithmetic only, without any floating-point, logarithm or division unit. A bit-exact integer reference model links the software and the hardware, and the equivalence was checked at every level: register-transfer simulation, synthesised and routed netlists, and finally silicon, where all \keyfig{5,722} validation trials produced exactly the software's answer. The core occupies 30\,\% of the device's logic, makes a decision in \keyfig{46\,ms} at 50\,MHz, and is estimated to consume 0.148\,W. A live processing path, in which the Zynq's ARM processor cleans the raw multichannel EEG and the FPGA classifies it, runs in real time at 1\,kHz.
+
+Beyond the core, we measured what limits a practical device: per-person calibration with 20 stimuli raises accuracy by 7.2 points; streaming (causal) filters cost no measurable accuracy; locating the stimulus from the EEG alone is not yet reliable; and on a separate dataset of sustained heat, EEG follows ongoing pain within a person, weakly but significantly. These results define the research direction of the project: a calibrated, continuously running pain-neurofeedback device.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} EEG, pain intensity, laser-evoked potentials, FPGA, Zynq-7000, bit-exact verification, neurofeedback.
+
+%% ====================================================================== LISTS
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Abbreviations}
+\addcontentsline{toc}{chapter}{Abbreviations}
+\begin{tabular}{@{}p{2.8cm}p{11cm}}
+ARM & The application processor (Cortex-A9) inside the Zynq processing system\\
+AXI & Advanced eXtensible Interface, the on-chip bus between processor and FPGA fabric\\
+BRAM & Block RAM, the on-chip memory blocks of the FPGA\\
+DSP & Dedicated multiplier--accumulator block of the FPGA (DSP48)\\
+EEG & Electroencephalography\\
+ERP / LEP & Event-related potential / laser-evoked potential\\
+FPGA & Field-programmable gate array\\
+HIL & Hardware-in-the-loop: replaying recorded data through the real board\\
+ICA & Independent component analysis (artefact removal)\\
+ILA & Integrated Logic Analyzer, an on-chip signal recorder\\
+LSL & Lab Streaming Layer, a protocol for streaming biosignals\\
+LUT & Look-up table, the basic logic element of the FPGA\\
+N2 / P2 & The negative (about 200\,ms) and positive (about 400\,ms) peaks of the laser-evoked response\\
+PL / PS & Programmable logic (FPGA fabric) / processing system (ARM) of the Zynq\\
+RTL & Register-transfer level, the hardware description written in Verilog\\
+UART & Universal asynchronous receiver--transmitter (serial link)\\
+WNS & Worst negative slack, the timing margin of the slowest path\\
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}
+% chapters run on continuously from here (no page break before each chapter)
+\makeatletter\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\vspace{18pt}}{}{\PackageWarning{report}{chapter patch failed}}\makeatother
+
+%% ====================================================================== 1
+\chapter{Introduction}\label{ch:intro}
+
+\section{Motivation}
+Pain is one of the most common reasons people seek medical care, yet it is not measured: it is \emph{reported}. A clinician asks the patient to rate the pain on a scale from 0 to 10. This works for a conscious, communicating adult, but it fails for exactly the patients who most need careful monitoring: people under general anaesthesia, sedated patients in intensive care, infants and young children, and people with cognitive impairment. Even when a rating is available, two people can give very different numbers for the same stimulus, so the ratings are hard to compare.
+
+A painful stimulus produces a measurable response in the brain within a few hundred milliseconds. For a brief laser heat pulse, this response appears in the scalp EEG as a characteristic negative--positive deflection over the top of the head, the N2--P2 complex (Figure~\ref{fig:scalp}). Its size grows with the perceived intensity of the pain. This makes EEG a candidate signal for an \emph{objective} pain-intensity readout and, in the longer term, for a \emph{pain neurofeedback} device that measures the brain's pain state continuously and feeds it back to the user or the clinician. EEG neurofeedback systems of this kind already exist for other mental states, such as attention~\cite{marzbani2016,wang2021}.
+
+Such a device has to run where the electrodes are: on a small battery-powered unit with a fixed response time, low power consumption and no dependence on a workstation or a cloud service. A field-programmable gate array (FPGA) suits this role. It executes a fixed processing pipeline with deterministic latency and low power, and, unlike a general-purpose processor running floating-point software, its arithmetic can be specified and verified bit for bit.
+
+\section{Problem statement}
+This project builds the classification core of such a device and asks two questions:
+\begin{enumerate}
+\item \textbf{How well can pain intensity be graded from three scalp electrodes in people the model has never seen?} The grades are Low (rating below 4), Moderate (4 to below 7) and High (7 or above) on the 0--10 scale, and the electrodes are Cz, C3 and C4.
+\item \textbf{Can exactly that model be built in hardware with provable equivalence,} so that the accuracy measured in software is guaranteed to be the accuracy of the chip?
+\end{enumerate}
+
+\section{Objectives and specification}
+Table~\ref{tab:spec} lists the targets set at the start of the project. Chapter~\ref{ch:discussion} checks each of them.
+
+\begin{table}[!htb]
+\centering
+\caption{Project specification.}\label{tab:spec}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Parameter & Target\\
+\midrule
+Output & Three grades: Low ($<4$), Moderate (4 to $<7$), High ($\geq 7$) on the 0--10 rating\\
+Input & EEG at Cz, C3, C4 sampled at 1\,kHz, plus a stimulus trigger\\
+Test population & Only people never used for training (held-out subjects)\\
+Accuracy & Clearly above chance (0.333), measured as balanced accuracy\\
+Equivalence & Chip output equal to software output, bit for bit\\
+Latency & Result well under 1\,s after the 2\,s response window\\
+Platform & Xilinx Zynq-7010 (\texttt{xc7z010clg400-1}) on the Digilent Zybo Z7-10; no floating point\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contributions}
+The main contributions of this work are:
+\begin{itemize}
+\item A held-out-subject benchmark for three-grade pain classification on the 678-participant laser-evoked EEG cohort of Zhao et al.~\cite{zhao2025}. To our knowledge, no held-out-subject classification result has been published on this cohort.
+\item An FPGA implementation of EEG pain-intensity classification. In our literature review we did not find a previous FPGA or ASIC implementation of this task.
+\item A complete \emph{equivalence chain}: the integer reference model gives the same class as the floating-point software on all 5,722 validation trials, and the RTL, the synthesised netlist, the routed netlist and the silicon all match the reference model bit for bit.
+\item Hardware techniques that remove all logarithm, division and floating-point units: zero-phase (forward--backward) filtering identical to the software, and a threshold-search quantizer that evaluates each feature with integer multiplications only.
+\item A live processing path on the Zynq: the ARM processor cleans the raw multichannel EEG, the FPGA classifies it, in real time at 1\,kHz.
+\item Measured answers to the questions a real device raises: calibration, streaming filters, stimulus detection, more training data, and tracking of ongoing pain.
+\end{itemize}
+
+\section{Organisation of the report}
+Chapter~\ref{ch:background} introduces EEG, the laser-evoked response and the related work. Chapter~\ref{ch:data} describes the data and the evaluation protocol. Chapter~\ref{ch:features} explains the signal processing and the 16 features, and Chapter~\ref{ch:model} the classifier and its quantization. Chapter~\ref{ch:hw} presents the hardware architecture, Chapter~\ref{ch:verif} the verification, and Chapter~\ref{ch:results} the implementation and on-board results. Chapter~\ref{ch:device} reports the experiments toward a real-time device, Chapter~\ref{ch:discussion} discusses the results and their limitations, and Chapter~\ref{ch:conclusion} concludes with the research direction of the project.
+
+%% ====================================================================== 2
+\chapter{Background and Related Work}\label{ch:background}
+
+\section{Electroencephalography and electrode placement}
+EEG records the small voltage differences produced on the scalp by the synchronised activity of large groups of cortical neurons. The signals are in the range of a few to a few tens of microvolts, and they are recorded with electrodes placed according to the international 10--20 system and its denser 10--10 extension. Each position is named by the brain region below it (F frontal, C central, P parietal, O occipital, T temporal) and a number: odd numbers on the left, even numbers on the right, and ``z'' on the midline. Cz is the vertex, the top of the head; C3 and C4 lie over the left and right sensorimotor cortex.
+
+The training data of this project were recorded with caps of 32 to 64 electrodes. Figure~\ref{fig:electrodes} shows the 63-channel layout of one of the datasets and the three electrodes that the device uses.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.58\linewidth]{electrode_layout.pdf}
+\caption{Electrode positions of the 63-channel recording cap of dataset ds005284 (10--10 system, top view, nose up). The device uses only the three electrodes marked in red: Cz at the vertex and C3, C4 over the left and right central cortex. These three were chosen by feature selection on training subjects (Section~\ref{sec:selection}).}
+\label{fig:electrodes}
+\end{figure}
+
+\section{The laser-evoked brain response}
+A short pulse of infrared laser light heats a small spot of skin and selectively activates the nociceptive (pain-signalling) nerve fibres. The brain's response, the laser-evoked potential (LEP), is time-locked to the pulse. Its most prominent part is a negative peak at about 200\,ms (N2) followed by a positive peak at about 400\,ms (P2), both largest at the vertex.
+
+We verified this directly in our data. Figure~\ref{fig:scalp} shows the grand-average scalp potential of 26 subjects of dataset ds005284 at successive times after the laser. The negativity at 170--220\,ms and the positivity at 300--400\,ms are both centred on Cz. Figure~\ref{fig:butterfly} shows the same response as waveforms: every channel in grey and the three device channels in colour.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{scalp_maps.pdf}
+\caption{Snapshot of the brain's response to a laser pain stimulus: grand-average scalp potential maps (26 subjects of ds005284, filtered 1--30\,Hz, baseline $-500$ to 0\,ms). The N2 negativity (blue, about 220\,ms) and the P2 positivity (red, about 400\,ms) are both centred on the vertex electrode Cz.}
+\label{fig:scalp}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{butterfly.pdf}
+\caption{The same grand average as waveforms. Grey: all 63 channels. Coloured: the device channels Cz, C3 and C4. The response at Cz has the largest swing.}
+\label{fig:butterfly}
+\end{figure}
+
+Across the whole cohort, measured from the subject-weighted grand average without any search window, the N2--P2 swing is largest at Cz (18.46\,\uV, against 12.57\,\uV at C3 and 15.80\,\uV at C4), and it grows with the rated pain: 16.07\,\uV for Low, 17.41\,\uV for Moderate and 22.78\,\uV for High trials. The response is therefore both present and informative in these data, which is the physiological basis of the classifier.
+
+\section{FPGAs and the Zynq-7000 platform}
+An FPGA is a chip made of configurable logic elements (look-up tables, LUTs), flip-flops, block memories (BRAM) and multiplier blocks (DSP48), connected by a programmable routing network. A design is written as register-transfer-level (RTL) hardware description, here in Verilog, and the vendor tools (Xilinx Vivado) synthesise it into a configuration bitstream. The Zynq-7000 family combines this programmable logic (PL) with a processing system (PS) containing ARM Cortex-A9 processors, connected by AXI buses. The Zynq-7010 used here has 17,600 LUTs, 35,200 flip-flops, 60 BRAM36 blocks and 80 DSP48 blocks.
+
+The PS/PL split maps naturally onto a biosignal device: the processor handles communication and flexible preprocessing, and the FPGA executes the fixed, verified classification pipeline with deterministic timing.
+
+\section{Related work}
+\subsection{EEG pain decoding in software}
+A systematic review of 44 studies reports best-model accuracies of 62--100\,\% for classifying pain intensity from EEG~\cite{mari2022}. Most of these studies are binary (two classes), use 10--50 subjects and evaluate within one dataset; only about 9\,\% of machine-learning neuroimaging pain studies test on an independent cohort~\cite{vandermiesen2019}. When models are tested on new people, accuracy drops: Mari et al.\ report 73.18\,\% in cross-validation and 68.32\,\% and 60.42\,\% on two external cohorts~\cite{mari2023}, and 64\,\% falling to 58\,\% in a later study~\cite{mari2026}.
+
+The closest work to ours also uses laser stimuli. Huang et al.\ predict low versus high pain from single-trial LEP features with 86.3\,\% accuracy within individuals and 80.3\,\% across individuals~\cite{huang2013}; Schulz et al.\ report 83\,\% for decoding individual pain sensitivity~\cite{schulz2012}. With tonic heat, Vijayakumar et al.\ reach 89.45\,\% balanced accuracy for ten pain levels in a leave-one-subject-out evaluation on 25 subjects~\cite{vijayakumar2017}. A commercial EEG nociception index, qNOX, discriminated noxious from non-noxious stimuli with an AUC of only 0.52--0.67 in an independent validation on 83 patients~\cite{kong2025}.
+
+Other reported figures are harder to compare. Misra et al.\ report 89.58\,\% for low versus high thermal pain, but their leave-one-out evaluation is over data points rather than people, and the figure is the best of a parameter grid~\cite{misra2017}. Cold-pressor studies report five-class accuracies of 85.6\,\% and 88.5\,\% on 32 and 44 subjects~\cite{afrasiabi2020,alenizi2026}, and resting EEG before surgery has been used to predict post-operative pain~\cite{han2021}; for these studies the abstracts do not state whether the test people were held out. Broader reviews cover computational methods for EEG-based pain decoding~\cite{alshehri2025} and EEG patterns in chronic pain~\cite{pinheiro2016}.
+
+\subsection{EEG and biosignal classifiers in hardware}
+FPGA and ASIC classifiers exist for other EEG tasks: epileptic seizure detection~\cite{rizal2022,wang2018,verma2010,wang2024}, depth of anaesthesia~\cite{chowdhury2022}, emotion recognition~\cite{gonzalez2020} and neurofeedback signal processing~\cite{chen2018}, as well as ECG classification~\cite{cao}. None of these addresses pain, and none reports bit-exact equivalence between the software model and the hardware across a full validation set.
+
+\subsection{Research gap}
+High pain-decoding accuracies come mostly from small, within-dataset studies and shrink on new people. The largest public laser-evoked EEG cohort~\cite{zhao2025} has, to our knowledge, no published held-out-subject classification benchmark; a recent study from the same laboratory models pain ratings on 936 participants but reports no held-out accuracy~\cite{zhuang2026}. And we did not find any hardware implementation of pain-intensity classification. This project addresses both gaps, with an evaluation protocol designed to give an honest number rather than a flattering one.
+
+%% ====================================================================== 3
+\chapter{Data and Evaluation Protocol}\label{ch:data}
+
+\section{Datasets}
+We used nine laser-pain EEG datasets published on OpenNeuro by Zhao et al.~\cite{zhao2025}: ds005280, ds005284, ds005285, ds005286, ds005289, ds005291, ds005292, ds005293 and ds005473. Together they contain \textbf{678 participants and 28,452 trials}. In each trial a laser pulse was delivered to the skin and the participant rated the pain on a 0--10 scale. We used the authors' preprocessed recordings, which are average-referenced over all channels and cleaned of eye and muscle artefacts with ICA.
+
+Each trial is a 3\,s epoch sampled at 1\,kHz. In seven datasets the stimulus is at 1.0\,s into the epoch; in ds005286 and ds005291 it is at 1.1\,s. The device uses 1\,s before the stimulus and 2\,s after it.
+
+\section{Labels}
+Each trial's rating is converted into one of three classes: \textbf{Low} (rating $<4$), \textbf{Moderate} ($4 \leq$ rating $<7$) and \textbf{High} (rating $\geq 7$). In the validation set the classes contain 1,628, 2,499 and 1,595 trials respectively.
+
+\section{Subject split}
+The data were divided by \emph{person}, not by trial, so that no person contributes to both training and testing. The split was drawn once, per dataset, in the proportion 60\,/\,20\,/\,20 (seed 20260725), and then locked:
+\begin{itemize}
+\item \textbf{Training:} 406 people. All model choices (feature selection, model settings, quantizer ranges) were made on training people only, with subject-grouped cross-validation.
+\item \textbf{Validation:} 136 people, 5,722 trials. Every number in this report is measured here.
+\item \textbf{Test:} 136 people, never scored. It is reserved for a final unbiased check.
+\end{itemize}
+The validation set was later rebuilt on a second computer from the stored subject list and seed; it reproduced the same 5,722 trials and the same accuracy to all 16 printed digits.
+
+\section{Metric}
+The classes are unequal in size. A model that always answers ``Moderate'' would score 43.7\,\% ordinary accuracy while learning nothing. We therefore report \textbf{balanced accuracy}, the mean of the three per-class recalls, for which the same trivial model scores exactly the chance level of 33.3\,\%.
+
+The nine datasets also differ in their class mixtures. To prevent a model from scoring well merely by recognising which dataset a trial came from, the balanced accuracy is computed separately for each dataset and then averaged (\textbf{dataset-macro balanced accuracy}). On this validation set, differences between models of up to about $\pm$0.7 points arise from sampling alone, so we treat differences smaller than about 1.5 points as no real difference.
+
+\section{A confound, measured rather than hidden}
+The laser was delivered at several energy levels, and the energy alone predicts the rating: one number describing the laser setting reaches 0.4758 balanced accuracy, better than the 36 EEG features of our first design (0.4596). After the feature redesign described in Chapter~\ref{ch:features}, the EEG features reach 0.4803 and add 1.88 points on top of the laser setting (0.4946). The deployed model never sees the laser setting; it uses the EEG alone.
+
+\section{The response, by pain grade}
+Figure~\ref{fig:erpclass} shows the average response of all 5,722 validation trials, exactly as they were streamed into the hardware, separated by rated pain grade. At all three electrodes, and most clearly at Cz, the N2 and P2 peaks grow from Low to Moderate to High. This is the signal that the classifier exploits.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{erp_by_class.pdf}
+\caption{Average laser-evoked response of the 5,722 validation trials (136 subjects, nine datasets), by rated pain grade, at the three device electrodes (trial-weighted average, filtered 1--30\,Hz, baseline $-500$ to 0\,ms). Shaded: the N2 search window (150--300\,ms) and the P2 window (300--550\,ms). The response grows with reported pain.}
+\label{fig:erpclass}
+\end{figure}
+
+%% ====================================================================== 4
+\chapter{Signal Processing and Feature Extraction}\label{ch:features}
+
+\section{The end-to-end processing chain}
+Figure~\ref{fig:chain} gives an overview of the complete chain, from the electrodes to the pain grade, and shows where each step runs in the final system. The steps are described in the rest of this chapter (signal processing and features), Chapter~\ref{ch:model} (quantization and classification) and Chapter~\ref{ch:hw} (hardware).
+
+\begin{figure}[!htb]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  blk/.style={draw=navyb,fill=cardg,rounded corners=2pt,align=center,font=\footnotesize,minimum height=12mm,text width=24mm},
+  arm/.style={blk,fill=white,draw=forest},
+  pl/.style={blk,fill=white,draw=burg},
+  ar/.style={-{Stealth[length=2.2mm]},thick,navy}]
+\node[blk] (amp) {EEG amplifier\\ 32--64 ch, 1\,kHz};
+\node[blk,right=of amp] (pc) {Laptop\\ forwards raw\\ frames (LSL)};
+\node[arm,right=of pc] (ref) {Average\\ reference, DC\\ removal, 50\,Hz notch};
+\node[arm,right=of ref] (fmt) {Pick Cz, C3, C4\\ 20-bit integers\\ $\pm$100\,\uV\ reject};
+\node[pl,below=12mm of fmt] (ring) {Ring buffer\\ + trigger:\\ 3\,s epoch};
+\node[pl,left=of ring] (filt) {Zero-phase\\ band filters\\ (9 runs)};
+\node[pl,left=of filt] (feat) {16 features\\ as integer\\ pairs (A, B)};
+\node[pl,left=of feat] (quant) {8-bit codes\\ by threshold\\ search};
+\node[pl,below=12mm of quant] (cls) {Linear layer\\ 3$\times$16 + bias\\ argmax};
+\node[blk,right=of cls,text width=30mm] (out) {\textbf{Low / Moderate / High}\\ + 3 scores, 16 codes};
+\draw[ar] (amp)--(pc); \draw[ar] (pc)--node[above,font=\scriptsize]{UART}(ref); \draw[ar] (ref)--(fmt);
+\draw[ar] (fmt)--node[right,font=\scriptsize]{AXI-Lite}(ring); \draw[ar] (ring)--(filt); \draw[ar] (filt)--(feat); \draw[ar] (feat)--(quant); \draw[ar] (quant)--(cls); \draw[ar] (cls)--(out);
+\node[draw=forest,dashed,rounded corners,fit=(ref)(fmt),inner sep=5pt] (psbox) {};
+\node[font=\scriptsize\bfseries,forest,anchor=south] at (psbox.north) {Zynq ARM processor (PS)};
+\node[draw=burg,dashed,rounded corners,fit=(ring)(filt)(feat)(quant)(cls),inner sep=5pt] (plbox) {};
+\node[font=\scriptsize\bfseries,burg,anchor=north west] at ($(plbox.south west)+(0,-1mm)$) {FPGA fabric (PL): 46\,ms per decision};
+\end{tikzpicture}}
+\caption{The complete processing chain. Green: preprocessing on the Zynq's ARM processor. Red: the classification core in the FPGA fabric. The laptop only forwards the amplifier's raw samples.}
+\label{fig:chain}
+\end{figure}
+
+\section{Epoching}
+The classifier answers one question per stimulus: \emph{how much did this stimulus hurt?} When the stimulus trigger arrives, the core keeps the last 1\,s of samples before it and records the next 2\,s, giving a 3\,s epoch of 3,000 samples per channel. Figure~\ref{fig:signal} illustrates this step.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{deck_signal.png}
+\caption{Illustration of the input: the three device electrodes, their signals and the laser trigger at $t=0$. One epoch is 1\,s before and 2\,s after the trigger, i.e.\ 3,000 samples per channel. (Illustrative synthetic traces from our presentation material.)}
+\label{fig:signal}
+\end{figure}
+
+\section{Re-referencing and cleaning}
+An EEG voltage is always measured against a reference. The training data were average-referenced: at every sample, the mean of all channels was subtracted from each channel. On the live path the ARM processor computes the same average reference from all channels before it selects Cz, C3 and C4, so the device sees the same kind of signal as the training data (Section~\ref{sec:arm}). The training data were also cleaned with ICA. We measured the effect of omitting this step: without ICA the accuracy is 0.4280 ($-1.0$ point, within the noise level), and with automatic ICA (the ICLabel classifier~\cite{iclabel}) it is 0.4427--0.4460, also within noise. The live chain therefore does not require ICA.
+
+\section{Band-pass filtering}
+Six band-pass filters separate the components of the signal (Table~\ref{tab:bands}). Each is a 4th-order Butterworth filter, implemented as a cascade of second-order sections (biquads), exactly as in the training software (SciPy~\cite{scipy}). Figure~\ref{fig:filters} shows their frequency responses.
+
+\begin{table}[!htb]
+\centering
+\caption{The six filter bands and their purpose.}\label{tab:bands}
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Band & Range & Used for\\
+\midrule
+ERP & 1--30\,Hz & the evoked response: N2, P2, window means, RMS\\
+Delta & 1--4\,Hz & band power (Cz, C3, C4), C3--C4 coupling, ratios\\
+Theta & 4--8\,Hz & band power (Cz)\\
+Beta & 13--30\,Hz & beta/delta ratios (Cz, C4)\\
+Gamma & 30--45\,Hz & delta/gamma ratio (Cz)\\
+Broadband & 1--45\,Hz & Hjorth mobility (signal shape)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{filter_responses.pdf}
+\caption{Frequency responses of the six band filters, including the effect of applying each filter forward and backward (squared magnitude).}
+\label{fig:filters}
+\end{figure}
+
+\subsection{Zero-phase filtering}
+Every causal filter delays the signal, and the delay differs between frequencies. Since several features measure \emph{when} the response peaks, such a delay would change the features. The training software therefore used zero-phase filtering: the epoch is filtered forward, then the result is filtered again backward in time, which cancels the delay exactly (SciPy's \texttt{sosfiltfilt}). The hardware reproduces this operation exactly, including SciPy's handling of the epoch edges (27 samples of odd-symmetric padding and the steady-state initial conditions). Figure~\ref{fig:singletrial} shows one real validation epoch and the outputs of all six filters.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{single_trial_bands.pdf}
+\caption{One real validation epoch (Cz, a trial rated High) and its six zero-phase filter outputs. The evoked response is visible in the ERP, delta, theta and broadband outputs between 150 and 550\,ms. Shaded: the two feature windows 0--300\,ms (blue) and 300--600\,ms (green).}
+\label{fig:singletrial}
+\end{figure}
+
+\section{The 16 features}\label{sec:selection}
+\subsection{How the features were chosen}
+The feature set is the result of the most important finding of the project. Our first design used alpha, beta and theta band power, because these had been built into an early version of the hardware. Accuracy stayed near 45\,\% whatever we changed. A deliberate memorisation test settled the reason: an unconstrained gradient-boosting model reached 99.99\,\% on the training trials but only 40.4\,\% on new people. The features separated the training trials perfectly but carried almost nothing that transfers to a new person. The problem was the feature set, not the model.
+
+We then rebuilt the features from the physiology of the laser response: 194 candidate features per trial, covering the evoked potential (N2, P2 amplitudes and latencies), band power in five bands including delta and gamma, signal shape and cross-channel coupling. Measured alone, the 32 evoked-potential features (0.4711) beat all 36 original alpha/beta/theta features (0.4596), and the full set reached 0.4803 (Figure~\ref{fig:rebuild}). From a pool of 599 candidate columns, 16 were then selected on training subjects only. Twelve of them use Cz alone. Fz was not selected, and a 14-electrode montage gave no improvement while it increased overfitting, so the device uses three electrodes.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.9\linewidth]{feature_rebuild.png}
+\caption{Accuracy of each feature family alone. The evoked-response features and the delta/gamma band powers each beat the alpha/beta/theta features of the first design.}
+\label{fig:rebuild}
+\end{figure}
+
+Seven changes were tested in total, and only the feature redesign gave a real improvement (Table~\ref{tab:changes}). The negative results are kept here so that they are not repeated.
+
+\begin{table}[!htb]
+\centering
+\caption{Changes tested during model development (balanced accuracy on validation subjects).}\label{tab:changes}
+\begin{tabularx}{\linewidth}{@{}LlL@{}}
+\toprule
+Change & Result & Verdict\\
+\midrule
+Ordinal labels (Low $<$ Moderate $<$ High) & 0.4353 vs 0.4479 & worse\\
+Per-channel input (4 electrodes separate) & 0.4567 vs 0.4479 & within noise\\
+\textbf{Richer features (evoked potential, delta, gamma)} & \textbf{0.4750 vs 0.4479} & \textbf{+2.7 points}\\
+Predicting the 0--10 score, then binning & 0.4856 vs 0.4750 & within noise\\
+14-electrode montage instead of 4 & $r$ 0.418 vs 0.403 & no gain\\
+Directed connectivity (MVAR) features & 0.4753 vs 0.4803 & slightly worse\\
+Training on one dataset instead of pooling & $-2.69$ points on average & worse\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Definitions}
+Table~\ref{tab:features} defines the 16 deployed features. Windows are given in milliseconds after the stimulus.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{The 16 features computed by the hardware.}\label{tab:features}
+\begin{tabularx}{\linewidth}{@{}rllL@{}}
+\toprule
+\# & Channel & Feature & Computation\\
+\midrule
+0 & Cz & delta power & $\ln$ mean($\delta^2$), 0--300\,ms\\
+1 & Cz & ERP RMS & $\sqrt{\text{mean}(e^2)}$, 0--600\,ms ($e$: 1--30\,Hz signal)\\
+2 & Cz & theta power & $\ln$ mean($\theta^2$), 0--300\,ms\\
+3 & C3--C4 & delta coupling & Pearson $r$ of $\delta$(C3) and $\delta$(C4), 0--1000\,ms\\
+4 & Cz & P2 peak & max $e$, from N2 to 550\,ms\\
+5 & Cz & N2--P2 amplitude & P2 $-$ N2\\
+6 & Cz & N2 peak & min $e$, 150--300\,ms\\
+7 & C3 & delta power & $\ln$ mean($\delta^2$), 0--300\,ms\\
+8 & Cz & delta/gamma & $\ln P_\delta - \ln P_\gamma$, 0--300\,ms\\
+9 & Cz & delta power & $\ln$ mean($\delta^2$), 300--600\,ms\\
+10 & C4 & delta power & $\ln$ mean($\delta^2$), 0--300\,ms\\
+11 & C4 & beta/delta & $\ln P_\beta - \ln P_\delta$, 0--300\,ms\\
+12 & Cz & P2 window mean & mean $e$, 250--450\,ms\\
+13 & Cz & N2 window mean & mean $e$, 150--250\,ms\\
+14 & Cz & beta/delta & $\ln P_\beta - \ln P_\delta$, 0--300\,ms\\
+15 & Cz & Hjorth mobility & $\sqrt{\text{var}(\Delta x)/\text{var}(x)}$, 1--45\,Hz, 0--1000\,ms\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:evoked} illustrates how the six evoked-response features are read from the cleaned Cz signal.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{deck_evoked_features.png}
+\caption{Illustration of the evoked-response features on a zero-phase filtered Cz trace: the N2 and P2 peaks found within their search windows, the N2--P2 peak-to-peak amplitude, the N2 and P2 window means and the ERP RMS over 0--600\,ms. (Illustrative synthetic epoch.)}
+\label{fig:evoked}
+\end{figure}
+
+%% ====================================================================== 5
+\chapter{Classification Model}\label{ch:model}
+
+\section{Model structure}
+The deployed model is deliberately simple. Each of the 16 feature values $f_i$ is first converted into an 8-bit code $q_i$ between 0 and 255, using a range $[\ell_i, h_i]$ fitted on training subjects only:
+\begin{equation}
+q_i = \operatorname{round}\!\left( 255 \cdot \operatorname{clip}\!\left(\frac{f_i - \ell_i}{h_i - \ell_i},\,0,\,1\right)\right).
+\end{equation}
+Three scores (logits), one per grade, are then computed with one linear layer, and the largest score gives the grade:
+\begin{equation}
+z_k = b_k + \sum_{i=0}^{15} W_{ki}\, q_i, \qquad k \in \{\text{Low}, \text{Moderate}, \text{High}\}, \qquad \hat{y} = \arg\max_k z_k .
+\end{equation}
+The model has 48 weights and 3 biases. There is no softmax, because only the order of the scores matters, and there is no separate standardisation stage: the feature standardisation used in training is folded into the weights ($W_{\text{eff}} = W/\sigma$, $b_{\text{eff}} = b - W_{\text{eff}}\mu$). Figure~\ref{fig:model} illustrates the computation, and Appendix~\ref{app:weights} lists the fitted ranges and weights.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{deck_model.png}
+\caption{Illustration of the classifier: the 16 feature values, their 8-bit codes, one weight per feature and grade (blue positive, red negative), the three summed scores and the argmax decision. (Values illustrative; structure and counts are those of the deployed model.)}
+\label{fig:model}
+\end{figure}
+
+\section{Why a linear model}
+Every model family we tried (a recurrent LSTM network, gradient-boosted trees and linear models) reached the same 44--49\,\% band, which confirms that the information in the features, not the capacity of the model, limits the accuracy. A linear layer is also the most efficient structure for hardware: 48 multiply--accumulate operations, no recurrence and no non-linear function. The learning curve (Section~\ref{sec:levers}) shows that the linear model is saturated: more training data of the same kind would not change it.
+
+Two directed-connectivity (autoregressive, MVAR) features were also considered. With them, the floating-point model scores 0.4459; without them, 0.4386. The difference of 0.73 points is within the noise level, and removing them avoids a per-trial least-squares solver in hardware, so the built design does not use them.
+
+\section{Accuracy}
+Table~\ref{tab:acc} summarises the accuracy of the deployed model and of the related variants. The hardware model uses integer arithmetic and 8-bit codes, and loses no measurable accuracy against the floating-point model.
+
+\begin{table}[!htb]
+\centering
+\caption{Accuracy on the 136 validation subjects (dataset-macro balanced accuracy).}\label{tab:acc}
+\begin{tabularx}{\linewidth}{@{}Lr@{}}
+\toprule
+Model & Accuracy\\
+\midrule
+Chance (three classes) & 0.3333\\
+\textbf{Hardware model: 16 features, 8-bit codes, integer arithmetic (as built)} & \textbf{0.4384}\\
+Same model in floating point & 0.4386\\
+Floating-point model with two extra MVAR features (not built) & 0.4459\\
+\midrule
+Two-class variant, ``severe ($\geq$7) or not'', same 16 features (not built) & 0.6175 \small{(chance 0.5)}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ====================================================================== 6
+\chapter{Hardware Architecture}\label{ch:hw}
+
+\section{System architecture}
+Figure~\ref{fig:system} shows the complete system. The EEG amplifier streams all channels to a laptop, which only forwards the raw samples over a USB-UART link to the Zybo board. The Zynq's ARM processor performs the preprocessing that a product's own processor would do, and writes the three selected channels into the classification core in the FPGA fabric through an AXI-Lite interface. The board only receives data; there is no electrical path from the board to the person.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{system_diagram.png}
+\caption{System architecture: amplifier, laptop (forwarding only), ARM preprocessing in the Zynq processing system, and the classifier core in the programmable logic.}
+\label{fig:system}
+\end{figure}
+
+\section{The classifier core}
+Figure~\ref{fig:rtl} shows the architecture of the classifier core, \texttt{pain\_classifier\_top}. Its inputs are the three EEG channels at 1\,kHz (signed 20-bit integers with a resolution of $2^{-10}$\,\uV) and the stimulus trigger; its outputs are the class, the three scores and the 16 feature codes. All arithmetic is integer, and the whole core runs from one 50\,MHz clock.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{rtl_schematic.png}
+\caption{RTL architecture of the classifier core. Bus widths are in bits. A sequencer runs one shared filter engine nine times per epoch, then the feature engine, the quantizer and the linear classifier.}
+\label{fig:rtl}
+\end{figure}
+
+The core consists of the following blocks.
+
+\paragraph{Raw ring buffer and trigger capture.} A circular memory of $4096 \times 60$ bits stores the incoming samples of the three channels continuously. When a trigger arrives with at least 1\,s of history, the core waits for 2\,s of further samples and then processes the epoch. Samples continue to be written while the core works, so no input is lost. A trigger that arrives during processing, or without enough history, is counted and ignored.
+
+\paragraph{Zero-phase filter engine (\texttt{filtfilt\_engine}).} One filter engine with four biquad sections in transposed direct form II and a single shared $48 \times 36$-bit multiplier performs every filtering operation. For each run it loads the coefficients of one band from ROM, filters the epoch forward into a work memory, and then filters it backward, reproducing SciPy's padding and initial conditions. A sequencer runs the engine nine times per epoch, once per (band, channel) combination (Table~\ref{tab:runs}).
+
+\begin{table}[!htb]
+\centering
+\caption{The nine filter runs per epoch.}\label{tab:runs}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Run & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+Band & ERP & $\delta$ & $\theta$ & $\beta$ & $\gamma$ & 1--45 & $\beta$ & $\delta$ & $\delta$\\
+Channel & Cz & Cz & Cz & Cz & Cz & Cz & C4 & C3 & C4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Feature engine.} The feature engine scans the filtered buffers and computes, for each of the 16 features, a pair of wide integers $(A_i, B_i)$ such that the feature is a monotone function of the ratio $A_i/B_i$: window sums and sums of squares, peak minima and maxima, and the products needed for the Pearson correlation. One exact integer square root is the only root in the design.
+
+\paragraph{Threshold quantizer.} Computing logarithms, divisions and square roots in hardware would be expensive and hard to make bit-exact. Instead, the quantizer exploits the fact that the 8-bit code is simply the number of thresholds $T_k = \ell + (k-\tfrac12)(h-\ell)/255$ that the feature reaches. Because each feature is monotone in $A/B$, the test $f \geq T_k$ can be rewritten as an exact integer comparison
+\begin{equation}
+A \cdot 2^{40} \;\geq\; C_k \cdot B ,
+\end{equation}
+where the constants $C_k$ are precomputed and stored in ROM. For example, the test $\ln \text{mean}(x^2) \geq T$ becomes $\sum x^2 \geq e^{T} N\, 2^{20}$. An 8-step binary search over $k$ then finds the code. Figure~\ref{fig:quant} illustrates the search for one feature.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{deck_quantizer.png}
+\caption{Illustration of the quantizer for one feature: the value is placed in its training range and an 8-step binary search, each step one integer comparison, yields the 8-bit code that is passed to the classifier.}
+\label{fig:quant}
+\end{figure}
+
+\paragraph{Linear classifier.} The classifier performs the 48 multiply--accumulate operations of the linear layer with the weights and biases stored in ROM, and selects the largest of the three scores.
+
+\section{Key design decisions}
+\begin{enumerate}
+\item \textbf{Zero-phase filtering, as in training.} Because the model was trained on forward--backward filtered signals, the core buffers the epoch and performs both passes. A causal filter would produce different features.
+\item \textbf{Gain-balanced filter sections.} SciPy places the entire gain of a filter in its first section (for the delta band a factor of $7.7 \times 10^{-9}$), which destroys fixed-point precision. We redistributed the gain so that every partial cascade peaks at 1. The filter is mathematically the same (floating-point difference below $3 \times 10^{-12}$).
+\item \textbf{No log, division or square-root unit,} by the threshold search described above.
+\item \textbf{Wide but slow arithmetic.} Products of up to $72 \times 72$ bits are computed by sequential shift-and-add multipliers, which cost adders instead of DSP blocks. This is possible because throughput is irrelevant: a decision has 2\,s of data and needs 46\,ms of processing. Only the filter multiply and one squaring use DSP blocks (10 in total).
+\item \textbf{Input precision chosen by measurement.} With an input resolution of $2^{-6}$\,\uV, rounding alone changed some gamma-power codes. At $2^{-10}$\,\uV\ the filter error is about 100 times smaller than one code step.
+\end{enumerate}
+
+\section{Number formats}
+Table~\ref{tab:formats} lists the fixed-point format of every signal in the core. The widths were chosen so that no intermediate result can overflow and the rounding matches the golden model exactly.
+\begin{table}[!htb]
+\centering
+\caption{Fixed-point formats in the core. All rounding is round-half-up and every filter result saturates.}\label{tab:formats}
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+Signal & Format\\
+\midrule
+Input sample & signed 20 bit, LSB $2^{-10}$\,\uV\ (range $\pm$512\,\uV)\\
+Filter state and samples & signed 48 bit, LSB $2^{-24}$\,\uV\\
+Filter coefficients & signed 36 bit, 32 fractional bits\\
+Feature buffers & signed 24 bit, LSB $2^{-10}$\,\uV\\
+Window accumulators & signed 64 bit\\
+$(A, B)$ pairs & signed 72 bit\\
+Thresholds $C_k$ & signed 56 bit, 40 fractional bits\\
+Weights and biases & signed 28 bit, 24 fractional bits\\
+Scores (logits) & signed 40 bit\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Interface}
+For use in the Zynq, the core is wrapped in an AXI-Lite peripheral (\texttt{pain\_axi}) at address \texttt{0x40000000}. The processor writes samples and the trigger into its registers and reads back the class, the scores, the codes, a status word and an on-chip cycle counter that measures the processing time. Four board LEDs show the core's state: busy, result ready and the class. A second, processor-free build (\texttt{pain\_demo\_top}) replays three stored epochs from on-chip memory, selected with switches, and lights the class and a ``matches the reference'' LED; it serves as a stand-alone fallback demonstration.
+
+\section{Preprocessing on the ARM processor}\label{sec:arm}
+On the live path, the laptop forwards every raw channel of the amplifier (24-bit integers at 1\,kHz), and a bare-metal program on the ARM (4.6\,kB of code, no operating system) performs, for every sample:
+\begin{enumerate}
+\item the average reference over all channels, in an exact integer form;
+\item removal of the DC offset (0.078\,Hz high-pass);
+\item clamping to $\pm$4\,mV and a 50\,Hz notch filter against mains interference;
+\item conversion of Cz, C3 and C4 to the core's 20-bit format;
+\item a $\pm$100\,\uV\ trial-rejection flag for blinks and movement artefacts.
+\end{enumerate}
+It then writes the three channels into the FPGA every millisecond and queues the results, so none are lost while streaming continues. A Python model of this chain is the bit-exact reference for the C program.
+
+%% ====================================================================== 7
+\chapter{Verification}\label{ch:verif}
+
+\section{The reference model as a contract}
+A hardware design is only useful if it computes exactly what was evaluated in software. We therefore wrote a \emph{golden model}: a Python program that performs the integer arithmetic of the hardware exactly, bit for bit. It serves as the contract between the two worlds (Figure~\ref{fig:contract}). On one side it is compared with the floating-point training software on every validation trial; on the other side the RTL, the netlists and the chip are compared with it, output by output.
+
+\begin{figure}[!htb]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=6mm,
+  b/.style={draw=navyb,fill=cardg,rounded corners=2pt,align=center,font=\footnotesize,minimum height=11mm,text width=24mm},
+  g/.style={b,fill=navy,text=white,font=\footnotesize\bfseries},
+  ar/.style={-{Stealth[length=2mm]},thick,navy}]
+\node[b] (fl) {Floating-point\\ training software};
+\node[g,right=24mm of fl] (gd) {Integer golden\\ model\\ (the contract)};
+\node[b,right=16mm of gd] (rtl) {RTL simulation\\ (Icarus)};
+\node[b,right=of rtl] (net) {Synthesised \&\\ routed netlists};
+\node[b,right=of net] (si) {Silicon\\ (Zybo Z7-10)};
+\draw[ar,<->] (fl)--node[above,font=\scriptsize]{same class}node[below,font=\scriptsize]{5,722 trials}(gd);
+\draw[ar,<->] (gd)--node[above,font=\scriptsize]{bit-exact}(rtl);
+\draw[ar,<->] (rtl)--(net); \draw[ar,<->] (net)--(si);
+\draw[ar,<->] (gd.south) to[bend right=14] node[below,font=\scriptsize]{bit-exact on all 5,722 trials} (si.south);
+\end{tikzpicture}}
+\caption{The verification chain. The integer golden model is checked against the training software and serves as the reference for every hardware level.}
+\label{fig:contract}
+\end{figure}
+
+\section{Verification results}
+Table~\ref{tab:verif} lists every check. ``Bit-exact'' means that all compared outputs are identical: the 16 $(A, B)$ pairs where they are observable, the 16 codes, the three scores and the class.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Verification from software to silicon.}\label{tab:verif}
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}Lp{3.0cm}p{3.1cm}@{}}
+\toprule
+Level & What was compared & Scope & Result\\
+\midrule
+Float software vs golden model & class, 8-bit codes & 5,722 trials, 136 subjects & \textcolor{forest}{\textbf{class 100\,\% equal}}; 99.8\,\% of codes equal, rest off by one\\
+Golden vs RTL (Icarus) & 16 $(A,B)$ pairs, codes, scores, class & 10 epochs incl.\ stress and all-zero & \textcolor{forest}{\textbf{10/10 bit-exact}}\\
+Golden vs AXI wrapper & same, driven only through AXI writes & 10 epochs + back-to-back & \textcolor{forest}{\textbf{10/10 bit-exact}}\\
+Golden vs synthesised and routed netlists & same & 10 epochs & \textcolor{forest}{\textbf{10/10 exact}}\\
+Golden vs silicon & class, 3 scores, 16 codes & all 5,722 trials, run twice & \textcolor{forest}{\textbf{5,722/5,722 bit-exact}}\\
+Python vs ARM preprocessing on silicon & every output sample (hash), results & 2 raw recordings, 1.99 M frames & \textcolor{forest}{\textbf{145/145 results; hash equal}}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The ten RTL test epochs comprise eight real trials from four datasets covering all three classes, one saturation stress test and one all-zero input. During these tests the testbench keeps streaming samples while the core is busy and sends a stray trigger, which the core must count and ignore. On the netlists the on-chip latency counter matched the RTL simulation epoch for epoch (2,305,032 to 2,305,544 cycles).
+
+%% ====================================================================== 8
+\chapter{Implementation and On-Board Results}\label{ch:results}
+
+\section{FPGA resources, timing and power}
+The design was synthesised and implemented with Xilinx Vivado 2024.2 for the \texttt{xc7z010clg400-1} at a 50\,MHz clock (Table~\ref{tab:impl}).
+
+\begin{table}[!htb]
+\centering
+\caption{Implementation results on the Zynq-7010.}\label{tab:impl}
+\begin{tabularx}{\linewidth}{@{}Lll@{}}
+\toprule
+Metric & Classifier core & Full system (ARM + AXI + core)\\
+\midrule
+LUTs (of 17,600) & 5,323 (30.2\,\%) & 5,958 (33.9\,\%)\\
+Flip-flops (of 35,200) & 5,031 (14.3\,\%) & 5,722 (16.3\,\%)\\
+BRAM36 (of 60) & 22.5 & 22.5\\
+DSP48 (of 80) & 10 & 10\\
+Timing at 50\,MHz & met, WNS $+7.279$\,ns & met, WNS $+7.024$\,ns\\
+Power (Vivado estimate) & 0.148\,W (0.057 dynamic) & 1.576\,W (ARM dominates)\\
+Design rule check & 0 latches & clean\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The timing margin corresponds to a maximum clock of about 78\,MHz, while real-time operation needs only about 5\,MHz. One decision takes 2.31 million clock cycles, i.e.\ 46\,ms at 50\,MHz, after the 2\,s response window. The estimated energy per decision is about 6.8\,mJ (0.148\,W $\times$ 46\,ms). The power figures are tool estimates; the power has not yet been measured on the board.
+
+\section{Board setup}
+The design was run on a Digilent Zybo Z7-10. The bitstream, the processor initialisation and the bare-metal program are loaded over JTAG. A PC streams the epochs to the board over the USB-UART link, the processor writes them into the core through AXI-Lite, and the PC reads back every result and compares it with the golden model.
+
+\section{Results on silicon}
+Table~\ref{tab:board} summarises the measurements on the board, and Figure~\ref{fig:latency} shows the processing time of every trial.
+\begin{table}[!htb]
+\centering
+\small
+\caption{Measurements on the Zybo Z7-10.}\label{tab:board}
+\begin{tabularx}{\linewidth}{@{}p{5.0cm}L@{}}
+\toprule
+Measurement & Result\\
+\midrule
+10 committed test epochs & 10/10 bit-exact (class, 3 scores, 16 codes, 3,000 samples counted)\\
+\textbf{Full validation set} & \textbf{5,722/5,722 trials bit-exact}, 136 unseen subjects, 0 mismatches, in two complete runs\\
+Processing time (on-chip counter) & 2,304,948--2,305,544 cycles = 46.1\,ms, identical to simulation\\
+Accuracy measured on the board & 0.4395 (equal to its golden expectation; see below)\\
+Live-paced replay at 1\,kHz & 10/10 bit-exact at 999.9 samples/s\\
+ARM preprocessing on raw recordings & 145/145 results bit-exact; ARM sample hash equal to Python on all 1.99 M frames; 0 UART overruns; 2,012--2,078 frames/s (twice real time)\\
+ARM preprocessing in real time & 1,000.0 frames/s; each result available 47--74\,ms after the end of the response window\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The board reports 0.4395 rather than 0.4384 for a documented reason: the bitstream keeps exactly 1,000 samples before the trigger, whereas two datasets place the stimulus 1.1\,s into the epoch. For their 543 validation trials the last 100 samples of the window are therefore padded, and 6 of these trials change class. The board matched its own golden expectation on every trial, so the difference lies entirely in the input window. The model's accuracy on the native epochs is 0.4384.
+
+Figure~\ref{fig:confusion} shows the class decisions of the chip over the full validation set. The model recognises Low and High pain well above chance (60\,\% and 67\,\% recall) and struggles with the intermediate grade, which is typically confused with one of its neighbours. Accuracy varies between datasets; one dataset (ds005289, 76 validation trials) falls below chance.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{results_confusion_perdataset.pdf}
+\caption{Left: confusion matrix of the 5,722 validation trials (rows: rated grade, columns: decision of the model, native epochs). Right: balanced accuracy per dataset; their mean is the dataset-macro accuracy of 0.4384.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.6\linewidth]{board_latency.pdf}
+\caption{Processing time measured by the on-chip cycle counter for every one of the 5,722 trials: 46.099 to 46.111\,ms. The latency is fixed by the design, independent of the data.}
+\label{fig:latency}
+\end{figure}
+
+\section{Inside the chip: Integrated Logic Analyzer capture}
+To observe the core while it runs, we added a Xilinx Integrated Logic Analyzer (ILA) to the implemented design, without changing the RTL. The ILA records internal signals at the full 50\,MHz clock. Figure~\ref{fig:ila} shows the final 3\,\textmu s of one decision: the classifier's 48 multiply--accumulate steps (three classes of 16 features), the accumulator, the result pulse and the class register changing to High. The scores and class recorded inside the chip equal the golden model. Figure~\ref{fig:ilatime} shows one complete epoch measured stage by stage.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{ila_classify.png}
+\caption{ILA capture on the FPGA: the classifier finishing a decision. The class register changes from the previous result to High at the result pulse.}
+\label{fig:ila}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{ila_timeline.png}
+\caption{One epoch measured on the chip: nine filter runs of about 5.1\,ms each (one shared filter engine), the quantizer (0.20\,ms) and the classifier (about 3\,\textmu s); the result appears 46.111\,ms after the first filter run, equal to the simulation.}
+\label{fig:ilatime}
+\end{figure}
+
+\section{Bring-up}
+The first board did not enumerate on USB and had to be replaced. Because every level up to the netlists had been verified without hardware, the schedule was preserved. On the replacement board one problem appeared: the processor repeatedly halted inside our start-up code. The JTAG debug server arms a breakpoint on the reset vector, and our memory-clearing loop shared a fetch block with that vector. The fix was to branch out of the vector area at start-up and to reset the system before initialising the processor.
+
+\section{Comparison with published work}
+Table~\ref{tab:comp} compares our result with the published pain-decoding studies. The comparison must account for the number of classes (and hence the chance level) and for whether the test people were seen in training.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Comparison with published EEG pain-decoding results.}\label{tab:comp}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}p{1.5cm}p{1.9cm}ccLp{2.1cm}@{}}
+\toprule
+Study & Stimulus & People & Classes & Chance & Test protocol & Result\\
+\midrule
+\textbf{This work} & Laser & 678 (136 unseen) & 3 & 33\,\% & held-out people, balanced, per dataset & \textbf{0.4384}\\
+Huang 2013~\cite{huang2013} & Laser & not stated & 2 & 50\,\% & within / across people & 86.3 / 80.3\,\%\\
+Vijayakumar 2017~\cite{vijayakumar2017} & Tonic heat & 25 & 10 / 2 & 10 / 50\,\% & leave-one-person-out & 89.5 / 95.3\,\%\\
+Mari 2023~\cite{mari2023} & Pressure & 25 + 15 & 2 & 50\,\% & cross-validation $\rightarrow$ new groups & 73.2 $\rightarrow$ 68.3 / 60.4\,\%\\
+Mari 2026~\cite{mari2026} & Pressure & 40+51+25 & 2 & 50\,\% & internal $\rightarrow$ new groups & 64 $\rightarrow$ 58\,\%\\
+Kong 2025~\cite{kong2025} & Clinical & 83 & 2 & 50\,\% & independent validation & AUC 0.52--0.67\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The high figures of 80--95\,\% come from two-class tasks, where chance is 50\,\%, or from evaluations on the same people or on a single small cohort. When two-class studies are tested on new people, they fall to 58--68\,\%. Our result is a three-class result on new people, pooled over nine datasets, which is the harder and more realistic setting. On the hardware side, the FPGA EEG classifiers in the literature address seizures, anaesthesia depth and emotion~\cite{rizal2022,wang2018,chowdhury2022,gonzalez2020,chen2018}; we found no pain classifier in hardware.
+
+%% ====================================================================== 9
+\chapter{Toward a Real-Time Pain Device}\label{ch:device}
+The core answers the question \emph{how much did this stimulus hurt?} for a stranger. A device for practical use raises further questions, which we answered by measurement. All experiments use the same locked split (validation subjects only), or, for ongoing pain, a new dataset with its own split fixed before any result was seen. Nothing in the built design was changed by these experiments.
+
+\section{Can the device run on a continuous stream?}
+\subsection{Streaming filters}
+A continuously running device processes samples as they arrive, which requires causal (forward-only) filters instead of zero-phase ones. Causal filters delay the response, so with the shipped weights the accuracy drops to 0.3967. If the feature windows are shifted to compensate for the delay (120\,ms, chosen on training subjects) and the model is refitted, the accuracy is 0.4344, and with per-band offsets 0.4368, against 0.4384: no measurable cost (Figure~\ref{fig:causal}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{causal_filters.png}
+\caption{Accuracy with causal (streaming) filters. With delay-compensated windows, streaming costs no measurable accuracy.}
+\label{fig:causal}
+\end{figure}
+
+\subsection{How precise must the stimulus marker be?}
+The features are time-locked to the stimulus. Shifting the trigger shows that an error from about 50\,ms too early to 100\,ms too late costs less than one point (Figure~\ref{fig:trig}); 100\,ms too early costs about 2 points and 200\,ms about 6.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{trigger_tolerance.png}
+\caption{Accuracy of the shipped model as a function of the error in the trigger time.}
+\label{fig:trig}
+\end{figure}
+
+\subsection{Can the device find the stimulus from the EEG alone?}
+Without a marker, the device would have to detect the stimulus in the EEG. A matched-filter (template) detector on Cz, run on the ARM-chain output of 24 raw recordings, finds only 12\,\% of the stimuli within $\pm$50\,ms at one false alarm per minute. A learned detector, trained on the 16 device features computed every 50\,ms on sliding windows, finds 18.4\,\%. It distinguishes windows near a stimulus from quiet EEG well (AUC 0.81), but it cannot time them precisely enough (AUC 0.69 against misaligned windows). End to end, only 9.3\,\% of stimuli would be detected and correctly graded. Today, therefore, the device requires a stimulus marker, which any controlled stimulator provides.
+
+\section{Where can accuracy come from?}\label{sec:levers}
+\paragraph{More data of the same kind.} Training people were removed in whole-subject steps (six random seeds) to measure the learning curve (Figure~\ref{fig:lc}). The device's linear model gains only $+0.2$ points per doubling of the training set: it is saturated. Larger models gain about 1.3 points per doubling, which would not change the picture.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.75\linewidth]{learning_curve.png}
+\caption{Learning curve: accuracy versus number of training people. The linear model on the chip is saturated.}
+\label{fig:lc}
+\end{figure}
+
+\paragraph{Averaging several stimuli} makes the result worse (0.4384 to 0.3489 over ten stimuli). The model follows changes \emph{within} a person (correlation 0.45 between centred prediction and centred rating) but knows little about a person's \emph{overall} level, and since the laser intensity changes from trial to trial, averaging blurs exactly what the model sees.
+
+\paragraph{Per-person calibration} is the largest lever. Three bias values are fitted on a person's first 20 rated stimuli (about 4--18 minutes); on the device this only requires the three bias registers to be writable. On the 111 validation subjects with enough trials, calibration raises the three-class accuracy from 0.4589 to \textbf{0.5256} (+7.2 points, 95\,\% confidence interval +2.3 to +13.5). The best measured configuration, EEG plus the stimulator setting plus calibration, reaches 0.5485 for three grades and 0.7012 for ``severe or not'' (Table~\ref{tab:calib}, Figure~\ref{fig:calib}).
+
+\begin{table}[!htb]
+\centering
+\caption{Effect of per-person calibration (111 validation subjects; same trials in every row).}\label{tab:calib}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Inputs & Three grades & Severe or not\\
+\midrule
+Rating prior only (no EEG) & 0.3333 $\rightarrow$ 0.3180 & 0.5000 $\rightarrow$ 0.5404\\
+Laser setting only & 0.4223 $\rightarrow$ 0.4788 & 0.5725 $\rightarrow$ 0.6550\\
+\textbf{EEG (device model)} & 0.4589 $\rightarrow$ \textbf{0.5256} & 0.6457 $\rightarrow$ \textbf{0.6926}\\
+EEG + laser setting & 0.4849 $\rightarrow$ 0.5485 & 0.6326 $\rightarrow$ 0.7012\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{calibration.png}
+\caption{Accuracy before and after calibration with 20 stimuli per person.}
+\label{fig:calib}
+\end{figure}
+
+\section{Can EEG follow ongoing pain?}
+The laser datasets contain only brief stimuli. A survey of public pain-EEG data found one dataset with continuous pain ratings: OpenNeuro \textbf{ds008349}~\cite{ds008349}, in which 124 adults receive three heat levels for 500\,s in nine blocks while rating their pain continuously, with 63-channel EEG at 1\,kHz. The analysis was fixed before any result was seen: 92 development and 31 held-out people. The pipeline is fully causal, as a device would run it: log band power in 2\,s windows every second, followed by ridge regression to the rating. Because the heat sequence was the same for everyone, a ``clock'' that knows only the time in the run already predicts the level, so every result is compared with such a time-only model.
+
+\begin{table}[!htb]
+\centering
+\caption{Tracking of ongoing pain in 31 new people (medians).}\label{tab:cont}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Predictor & $r$ over time & beyond chance & direction at changes & between-person $r$\\
+\midrule
+EEG, full cap & 0.21 & 61\,\% & 0.71 & $-0.07$\\
+EEG, Cz/C3/C4 & 0.16 & 52\,\% & 0.69 & $-0.26$\\
+Clock (time in run) & 0.28 & 29\,\% & 0.62 & --\\
+Thermode temperature & 0.72 & 100\,\% & 0.90 & $-0.30$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{continuous_pain.png}
+\caption{Tracking of ongoing pain on ds008349 in held-out people.}
+\label{fig:cont}
+\end{figure}
+
+Table~\ref{tab:cont} and Figure~\ref{fig:cont} summarise the held-out results. EEG beats the clock in paired tests (Wilcoxon $p = 0.003$), survives the removal of a per-subject time trend ($r$ 0.18), and predicts what the temperature model misses (residual $r$ 0.20). EEG therefore follows ongoing pain within a person, causally and in new people, but weakly; like the laser data, it does not tell who is in more pain. Feeding the stimulus-locked core a fake trigger every 1.5\,s on these recordings gives outputs unrelated to pain (median correlation 0.017), confirming that a continuous output needs a continuous model.
+
+\section{Live path to the laboratory amplifier}
+The laboratory's amplifier is an ANT Neuro eego, a certified medical device with an electrically isolated USB port and support for Lab Streaming Layer (LSL). We wrote a bridge that receives any LSL EEG stream with its trigger markers, forwards the raw frames at 4\,Mbaud to the ARM chain on the Zybo, and verifies the run at the end (the ARM's sample hash against Python, and every result against the golden model). Against a simulated amplifier (64 channels, 1,024\,Hz) it passed with 3/3 results bit-exact and markers placed within $-4$ to $+2$\,ms. The session with the real amplifier is still pending; recording with the laboratory's equipment is covered by its existing ethics approval.
+
+\section{Summary of the device questions}
+Table~\ref{tab:gates} collects the answers of this chapter.
+\begin{table}[!htb]
+\centering
+\caption{What was measured beyond the core.}\label{tab:gates}
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+Question & Answer\\
+\midrule
+Streaming (causal) filters instead of zero-phase? & Yes, no measurable cost with delay-compensated windows\\
+How precise must the stimulus marker be? & About 50\,ms early to 100\,ms late\\
+Can the stimulus be found from the EEG alone? & Not yet: 12--18\,\% of stimuli at 1 false alarm per minute\\
+More training data of the same kind? & No gain for the device model\\
+Per-person calibration? & Yes, the largest lever (+7.2 points)\\
+Continuous index of ongoing pain? & Within a person, weak ($r \approx 0.2$); not between people\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ====================================================================== 10
+\chapter{Discussion and Limitations}\label{ch:discussion}
+
+\section{Specification check}
+Table~\ref{tab:specsum} compares the achieved results with the specification of Table~\ref{tab:spec}. Five of the six targets are met; the open one is operation without a stimulus marker.
+\begin{table}[!htb]
+\centering
+\caption{Specification summary.}\label{tab:specsum}
+\begin{tabularx}{\linewidth}{@{}p{4.6cm}p{2.6cm}p{1.3cm}L@{}}
+\toprule
+Specification & Target & Status & Achieved\\
+\midrule
+Three-grade accuracy, unseen people & above 0.333 & \textcolor{forest}{\textbf{Met}} & 0.4384 (+10.5 points); 0.5256 with calibration\\
+Chip equals software & bit-exact & \textcolor{forest}{\textbf{Met}} & 5,722/5,722 trials on silicon\\
+Latency after the response window & $<$ 1\,s & \textcolor{forest}{\textbf{Met}} & 46\,ms on chip; result seen 47--74\,ms after the window\\
+Fits a Zynq-7010 & yes & \textcolor{forest}{\textbf{Met}} & 30\,\% LUTs, 22.5/60 BRAM, 10/80 DSP, +7.3\,ns slack\\
+Real-time live path & 1\,kHz & \textcolor{forest}{\textbf{Met}} & 1,000 frames/s, 145/145 results, 0 overruns\\
+Operation without a stimulus marker & self-triggering & \textcolor{burg}{\textbf{Open}} & detector finds 18\,\% of stimuli\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Interpretation of the accuracy}
+An accuracy of 0.4384 must be read against its setting. It is three-class balanced accuracy, where chance is 0.333, on people the model has never seen, pooled over nine datasets recorded in different sessions, from three electrodes and a model with 51 parameters. The model recognises Low and High pain reliably above chance and mostly confuses the intermediate grade. Two observations explain the ceiling: pain ratings are subjective (in one dataset, two conditions with identical laser energies differ by 1.5 rating points), and people differ in how they use the rating scale, which the EEG of a stranger cannot reveal. The large gain from 20 calibration stimuli confirms that the missing information is the person's own level, not the brain response to the stimulus.
+
+\section{Limitations}
+\begin{enumerate}
+\item \textbf{Stimulus-locked operation.} The evoked-response features require a known stimulus time. Detection from the EEG alone is not yet reliable.
+\item \textbf{Accuracy ceiling.} The result is clearly above chance but is not a clinical-grade measurement.
+\item \textbf{Power not measured on the board.} The power figures are Vivado estimates; a measurement requires a USB power meter or a shunt.
+\item \textbf{No recording from a live participant yet.} All silicon results replay public recordings. The bridge to the laboratory amplifier has been verified against a simulated amplifier only.
+\item \textbf{Epoch window.} The bitstream keeps 1.0\,s before the trigger; two datasets with a 1.1\,s pre-stimulus interval are padded during replay (0.4395 instead of 0.4384).
+\item \textbf{Netlist timing simulation.} The netlist simulations are functional; timing-annotated simulation was not performed (static timing analysis was).
+\item \textbf{Three-electrode reference.} A future device with only three physical electrodes cannot form the average reference. Feeding mastoid-referenced input to the shipped model costs 3.3 points (0.4051); refitting the stored ranges and weights on mastoid-referenced data recovers it (0.4438). This change affects only the ROM contents, not the RTL.
+\end{enumerate}
+
+%% ====================================================================== 11
+\chapter{Conclusion and Research Direction}\label{ch:conclusion}
+
+\section{Conclusion}
+This project set out to show that EEG-based pain-intensity classification for unseen people can run on a small FPGA with provable equivalence to its software, and it achieved this goal. A model using three electrodes and 16 features of the laser-evoked response grades pain as Low, Moderate or High with a balanced accuracy of 0.4384 on 136 unseen people, 10.5 points above chance. The model was implemented in Verilog with integer arithmetic only, using 30\,\% of a Zynq-7010, and decides in 46\,ms. Its equivalence with the software was verified at every level up to the silicon, where all 5,722 validation trials gave exactly the software's answer. A live path with preprocessing on the ARM processor runs in real time.
+
+Equally important, the project measured where the limits of an EEG pain device lie. Calibration with 20 stimuli per person adds 7.2 points; streaming filters are free; more data of the same kind does not help the device model; a stimulus marker is still needed; and ongoing pain can be tracked within a person, weakly. The remaining gap to a clinical device is therefore a research problem rather than an engineering one: the hardware is ready for whichever model answers it.
+
+\section{Research direction}
+The long-term goal is a \textbf{calibrated, continuously running pain-neurofeedback device}: a wearable unit that measures the brain's pain state continuously, adapts to its user, and feeds the measurement back to the user or the clinician. The results of this project define the path toward it (Figure~\ref{fig:roadmap}).
+
+\begin{figure}[!htb]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm,
+  s/.style={draw=navyb,fill=cardg,rounded corners=2pt,align=center,font=\footnotesize,text width=27mm,minimum height=15mm},
+  d/.style={s,fill=navy,text=white},
+  ar/.style={-{Stealth[length=2mm]},thick,navy}]
+\node[d] (a) {\textbf{This project}\\ stimulus-locked,\\ verified core};
+\node[s,right=of a] (b) {On-device\\ calibration\\ (+7.2 points)};
+\node[s,right=of b] (c) {Streaming\\ (causal) core,\\ no epoch buffer};
+\node[s,right=of c] (d) {Continuous\\ per-user pain\\ index};
+\node[s,right=of d] (e) {Own isolated\\ front end,\\ wearable device};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\end{tikzpicture}}
+\caption{Research roadmap from the verified stimulus-locked core toward a pain-neurofeedback device.}
+\label{fig:roadmap}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{On-device calibration.} Make the three bias registers writable and add a 20-stimulus calibration routine on the ARM. This is the largest measured lever and requires only a small change to the RTL.
+\item \textbf{A streaming core.} Replace the forward--backward filter by a forward-only filter with delay-compensated windows. This was measured to cost no accuracy; it removes the epoch buffer and the backward pass and delivers the result about 1.1\,s after the stimulus.
+\item \textbf{A continuous, per-user pain index.} Move from stimulus-locked features to band power on sliding windows with per-user calibration, an artefact gate and a feedback output. The first measurement on ongoing pain ($r \approx 0.2$ within a person) shows that the signal exists; the open problems are a stronger signal, for example with full-cap spatial filters or learned features, and separating pain from task effects. The filter engine, feature engine, quantizer and classifier of the present core carry over.
+\item \textbf{Trigger-free operation.} Use spatial filters over the full cap, which the ARM already receives on the live path, to detect stimuli without a marker.
+\item \textbf{More diverse data.} Test transfer to other stimulus types, such as contact heat (OpenNeuro ds006374), and to chronic pain, with resting-state recordings (ds006921) for person-level screening.
+\item \textbf{A custom analogue front end.} Design an ADS1299-based acquisition front end connected directly to the FPGA. Recording a human with a custom front end requires battery power, galvanic isolation and a safety case, so this stage remains at the design and simulation level until those are in place.
+\item \textbf{Artefact rejection in hardware.} Add a $\pm$100\,\uV\ per-channel comparator that turns a blink into ``no decision'' instead of a wrong answer.
+\end{enumerate}
+
+%% ====================================================================== REFERENCES
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+\small
+\bibitem{zhao2025} X.~Zhao \emph{et al.}, ``A comprehensive EEG dataset of laser-evoked potentials for pain research,'' \emph{Scientific Data}, vol.~12, p.~1536, 2025.
+\bibitem{huang2013} G.~Huang \emph{et al.}, ``A novel approach to predict subjective pain perception from single-trial laser-evoked potentials,'' \emph{NeuroImage}, vol.~81, pp.~283--293, 2013.
+\bibitem{schulz2012} E.~Schulz \emph{et al.}, ``Decoding an individual's sensitivity to pain from the multivariate analysis of EEG data,'' \emph{Cerebral Cortex}, vol.~22, pp.~1118--1123, 2012.
+\bibitem{vijayakumar2017} V.~Vijayakumar \emph{et al.}, ``Quantifying and characterizing tonic thermal pain across subjects from EEG data using random forest models,'' \emph{IEEE Trans. Biomed. Eng.}, vol.~64, pp.~2988--2996, 2017.
+\bibitem{misra2017} G.~Misra \emph{et al.}, ``Automated classification of pain perception using high-density electroencephalography data,'' \emph{J. Neurophysiol.}, vol.~117, pp.~786--795, 2017.
+\bibitem{mari2022} T.~Mari \emph{et al.}, ``Systematic review of the effectiveness of machine learning algorithms for classifying pain intensity, phenotype or treatment outcomes using electroencephalogram data,'' \emph{J. Pain}, vol.~23, pp.~349--369, 2022.
+\bibitem{mari2023} T.~Mari \emph{et al.}, ``External validation of binary machine learning models for pain intensity perception classification from EEG in healthy individuals,'' \emph{Scientific Reports}, vol.~13, p.~242, 2023.
+\bibitem{mari2026} T.~Mari \emph{et al.}, ``External validation of EEG-based machine learning models for continuous pain prediction,'' \emph{J. Pain}, art.~106416, 2026.
+\bibitem{han2021} Q.~Han \emph{et al.}, ``The prediction of acute postoperative pain based on neural oscillations measured before the surgery,'' \emph{Neural Plasticity}, art.~5543974, 2021.
+\bibitem{alshehri2025} H.~Alshehri \emph{et al.}, ``Decoding pain: a comprehensive review of computational intelligence methods in electroencephalography-based brain--computer interfaces,'' \emph{Diagnostics}, vol.~15, p.~300, 2025.
+\bibitem{vandermiesen2019} M.~M.~van der Miesen \emph{et al.}, ``Neuroimaging-based biomarkers for pain: state of the field and current directions,'' \emph{Pain Reports}, vol.~4, e751, 2019.
+\bibitem{pinheiro2016} E.~S.~d.~S.~Pinheiro \emph{et al.}, ``Electroencephalographic patterns in chronic pain: a systematic review of the literature,'' \emph{PLoS ONE}, vol.~11, e0149085, 2016.
+\bibitem{kong2025} H.~Kong \emph{et al.}, ``qNOX index for quantification of intraoperative nociception and analgesia: a prospective single-centre validation study,'' \emph{Br. J. Anaesth.}, 2025.
+\bibitem{zhuang2026} Y.~Zhuang \emph{et al.}, ``From normative values to pain assessment models: a large-scale study of laser-evoked brain responses,'' \emph{NeuroImage}, vol.~341, art.~122251, 2026.
+\bibitem{afrasiabi2020} S.~Afrasiabi \emph{et al.}, ``Differentiation of pain levels by deploying various EEG synchronization features and a dynamic ensemble selection mechanism,'' \emph{Physiol. Meas.}, vol.~41, 2020.
+\bibitem{alenizi2026} F.~A.~Alenizi \emph{et al.}, ``Automated pain severity detection by using adaptive band-wise GNN technique with EEG signals,'' \emph{Cognitive Neurodynamics}, vol.~20, p.~141, 2026.
+\bibitem{rizal2022} A.~Rizal \emph{et al.}, ``FPGA-based implementation for real-time epileptic EEG classification using Hjorth descriptor and KNN,'' \emph{Electronics}, vol.~11, p.~3026, 2022.
+\bibitem{chen2018} Z.~Chen \emph{et al.}, ``CLINK: Compact LSTM inference kernel for energy efficient neurofeedback devices,'' in \emph{Proc. ISLPED}, 2018.
+\bibitem{cao} T.~Cao \emph{et al.}, ``FPGA-based real-time ECG classification system using quantized Inception-ResNeXt neural network and CWT approximation,'' manuscript.
+\bibitem{verma2010} N.~Verma \emph{et al.}, ``A micro-power EEG acquisition SoC with integrated feature extraction processor for a chronic seizure detection system,'' \emph{IEEE J. Solid-State Circuits}, vol.~45, pp.~804--816, 2010.
+\bibitem{chowdhury2022} M.~H.~Chowdhury \emph{et al.}, ``Machine learning based hardware architecture for DOA measurement from mice EEG,'' \emph{IEEE Trans. Biomed. Eng.}, vol.~69, pp.~314--324, 2022.
+\bibitem{gonzalez2020} H.~A.~Gonzalez \emph{et al.}, ``BioCNN: A hardware inference engine for EEG-based emotion detection,'' \emph{IEEE Access}, vol.~8, pp.~140896--140914, 2020.
+\bibitem{wang2024} L.-H.~Wang \emph{et al.}, ``A novel real-time threshold algorithm for closed-loop epilepsy detection and stimulation system,'' \emph{Sensors}, vol.~25, p.~33, 2024.
+\bibitem{wang2018} H.~Wang, W.~Shi and C.-S.~Choy, ``Hardware design of real time epileptic seizure detection based on STFT and SVM,'' \emph{IEEE Access}, 2018.
+\bibitem{marzbani2016} H.~Marzbani \emph{et al.}, ``Neurofeedback: a comprehensive review on system design, methodology and clinical applications,'' \emph{Basic Clin. Neurosci.}, vol.~7, pp.~143--158, 2016.
+\bibitem{wang2021} B.~Wang \emph{et al.}, ``EEG-based closed-loop neurofeedback for attention monitoring and training in young adults,'' \emph{J. Healthc. Eng.}, art.~5535810, 2021.
+\bibitem{ds008349} OpenNeuro dataset ds008349 (Universit\'e Laval): EEG with sustained heat stimulation and continuous pain ratings, CC0 licence. Available: \url{https://openneuro.org/datasets/ds008349}.
+\bibitem{scipy} P.~Virtanen \emph{et al.}, ``SciPy 1.0: fundamental algorithms for scientific computing in Python,'' \emph{Nature Methods}, vol.~17, pp.~261--272, 2020.
+\bibitem{mne} A.~Gramfort \emph{et al.}, ``MEG and EEG data analysis with MNE-Python,'' \emph{Frontiers in Neuroscience}, vol.~7, p.~267, 2013.
+\bibitem{iclabel} L.~Pion-Tonachini, K.~Kreutz-Delgado and S.~Makeig, ``ICLabel: An automated electroencephalographic independent component classifier, dataset, and website,'' \emph{NeuroImage}, vol.~198, pp.~181--197, 2019.
+\end{thebibliography}
+
+%% ====================================================================== APPENDICES
+\appendix
+\chapter{Fitted Model Parameters}\label{app:weights}
+Table~\ref{tab:weights} lists, for each feature, the quantization range $[\ell, h]$ fitted on training subjects and the effective weights of the floating-point model (standardisation folded in, applied to the feature value in its own unit). The hardware stores the equivalent weights for the 8-bit codes, in 28-bit fixed point.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Quantization ranges and effective weights of the deployed model.}\label{tab:weights}
+\begin{tabular}{@{}rlp{4.6cm}rrrrr@{}}
+\toprule
+\# & Ch. & Feature & $\ell$ & $h$ & $W_{\text{Low}}$ & $W_{\text{Mod}}$ & $W_{\text{High}}$\\
+\midrule
+0 & Cz & delta power, 0--300 ms & -1.142 & 5.095 & -0.1243 & -0.0530 & +0.1773 \\
+1 & Cz & ERP RMS, 0--600 ms & 2.059 & 15.242 & +0.0260 & -0.0184 & -0.0075 \\
+2 & Cz & theta power, 0--300 ms & -1.498 & 4.525 & -0.0470 & -0.0417 & +0.0887 \\
+3 & C3--C4 & delta coupling (Pearson $r$), 0--1000 ms & -0.722 & 0.958 & -0.2279 & +0.0096 & +0.2184 \\
+4 & Cz & P2 peak, after N2 to 550 ms & 1.877 & 31.202 & -0.0103 & +0.0088 & +0.0015 \\
+5 & Cz & N2--P2 amplitude & 3.790 & 68.589 & -0.0050 & +0.0038 & +0.0012 \\
+6 & Cz & N2 peak, 150--300 ms & -43.259 & 1.772 & +0.0069 & -0.0049 & -0.0020 \\
+7 & C3 & delta power, 0--300 ms & -1.851 & 3.976 & -0.0466 & -0.0171 & +0.0637 \\
+8 & Cz & delta/gamma log-power ratio, 0--300 ms & 0.782 & 8.165 & -0.0125 & +0.0106 & +0.0019 \\
+9 & Cz & delta power, 300--600 ms & -0.881 & 5.115 & -0.0006 & +0.0021 & -0.0015 \\
+10 & C4 & delta power, 0--300 ms & -1.770 & 4.174 & +0.0485 & -0.0638 & +0.0153 \\
+11 & C4 & beta/delta log-power ratio, 0--300 ms & -3.701 & 2.693 & +0.0920 & -0.0571 & -0.0349 \\
+12 & Cz & P2 window mean, 250--450 ms & -5.917 & 12.830 & -0.0244 & -0.0124 & +0.0368 \\
+13 & Cz & N2 window mean, 150--250 ms & -23.293 & 11.720 & -0.0101 & -0.0049 & +0.0150 \\
+14 & Cz & beta/delta log-power ratio, 0--300 ms & -4.367 & 1.930 & -0.0794 & -0.0040 & +0.0834 \\
+15 & Cz & Hjorth mobility, 1--45 Hz, 0--1000 ms & 0.030 & 0.091 & +8.4771 & -3.6310 & -4.8462 \\
+\midrule
+\multicolumn{5}{l}{bias $b$} & +0.1191 & +0.3467 & -0.4658 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Core Interface}
+\begin{table}[H]
+\centering
+\caption{Ports of \texttt{pain\_classifier\_top}.}
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Port & Dir. & Meaning\\
+\midrule
+\texttt{clk}, \texttt{rst} & in & clock, synchronous reset\\
+\texttt{s\_valid}, \texttt{s\_cz}, \texttt{s\_c3}, \texttt{s\_c4} & in & one 1\,kHz sample per channel, 20-bit signed\\
+\texttt{s\_trigger} & in & high with \texttt{s\_valid} on the stimulus-onset sample\\
+\texttt{result\_valid} & out & one-cycle pulse when a result is ready\\
+\texttt{result\_class} & out & 0 Low, 1 Moderate, 2 High\\
+\texttt{logit\_low/mod/high} & out & the three scores (scaled by $2^{24}$)\\
+\texttt{feature\_codes} & out & the 16 8-bit codes\\
+\texttt{busy}, \texttt{triggers\_dropped} & out & status; triggers during processing or with less than 1\,s of history are counted and ignored\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\chapter{Project Timeline}
+\begin{table}[H]
+\centering
+\small
+\caption{How the project evolved (2026).}
+\begin{tabularx}{\linewidth}{@{}p{2.0cm}LL@{}}
+\toprule
+Period & Stage & What changed the plan\\
+\midrule
+Jun--Jul & Threshold-based RTL; alpha/beta/theta features; LSTM on one dataset & The features were chosen to fit an early RTL, not for their predictive value\\
+Aug & Pipeline scaled to nine datasets, 678 people; memorisation test & The feature set was the problem; evoked-potential, delta and gamma features gave +2.7 points\\
+Aug & Laser power found to predict pain about as well as the EEG & Protocol made confound-aware; three alternative framings tested\\
+Nov 1--6 & 16-feature linear model frozen; RTL written and verified bit-exact in simulation & Recurrent model and MVAR solver dropped at no measurable accuracy cost\\
+Nov 16--19 & Synthesis, netlist simulation, AXI wrapper, literature review; first board dead on arrival & Board-free verification pushed as far as possible\\
+Nov 19--20 & Replacement board: 5,722/5,722 trials bit-exact; ARM preprocessing on silicon & The product path amplifier $\rightarrow$ ARM $\rightarrow$ FPGA established\\
+Nov 21--27 & Device experiments: streaming, calibration, ongoing pain; LSL bridge & Focus moved from ``does the chip work'' to ``what limits a real device''\\
+Dec & ILA capture on the chip; final evaluation & --\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

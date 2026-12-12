@@ -341,17 +341,16 @@ s.addNotes("reports/board/, outputs/hil_fullset/hil_fullset_board.json, docs/boa
 // ===================================================================== 15. Comparison
 s = content("Results", "Results", "Comparison with published work");
 table(s, [
-  ["Study", "Stimulus", "People", "Classes", "Test protocol", "Result"],
-  ["This work", "Laser", "678 (136 unseen)", "3", "held-out people, balanced, per dataset", "0.4384"],
-  ["Huang 2013", "Laser", "not stated", "2", "within / across people", "86.3 % / 80.3 %"],
-  ["Vijayakumar 2017", "Tonic heat", "25", "10 / 2", "leave-one-person-out", "89.5 % / 95.3 %"],
-  ["Mari 2023", "Pressure", "25 + 15", "2", "cross-validation → new groups", "73.2 % → 68.3 / 60.4 %"],
-  ["Mari 2026", "Pressure", "40 + 51 + 25", "2", "internal → new groups", "64 % → 58 %"],
-  ["Kong 2025 (qNOX)", "Clinical", "83", "2", "independent validation", "AUC 0.52–0.67"],
-], 0.55, 1.35, 12.2, [2.3, 1.4, 1.9, 1.1, 3.4, 2.1], { fontSize: 13, rowH: 0.5,
+  ["Study", "Stimulus", "People", "Classes", "Chance", "Test protocol", "Result"],
+  ["This work", "Laser", "678 (136 unseen)", "3", "33 %", "held-out people, balanced, per dataset", "0.4384"],
+  ["Huang 2013", "Laser", "not stated", "2", "50 %", "within / across people", "86.3 % / 80.3 %"],
+  ["Vijayakumar 2017", "Tonic heat", "25", "10 / 2", "10 / 50 %", "leave-one-person-out", "89.5 % / 95.3 %"],
+  ["Mari 2023", "Pressure", "25 + 15", "2", "50 %", "cross-validation → new groups", "73.2 % → 68.3 / 60.4 %"],
+  ["Mari 2026", "Pressure", "40 + 51 + 25", "2", "50 %", "internal → new groups", "64 % → 58 %"],
+  ["Kong 2025 (qNOX)", "Clinical", "83", "2", "50 %", "independent validation", "AUC 0.52–0.67"],
+], 0.55, 1.35, 12.2, [2.1, 1.3, 1.8, 1.0, 1.1, 3.1, 1.8], { fontSize: 13, rowH: 0.5,
   style: (i) => (i === 1 ? { bold: true, fill: "E8EEF5" } : null) });
-panel(s, 0.55, 5.0, 5.95, 1.15, [["Pain EEG in hardware:", "no FPGA or ASIC pain classifier was found in the literature review. EEG hardware exists for seizures, emotion and anaesthesia depth."]], 14);
-panel(s, 6.8, 5.0, 5.95, 1.15, [["Reading the table:", "two-class studies on new people fall to 58–68 %. Ours is three-class on new people, so its chance level is 33 %, not 50 %."]], 14);
+panel(s, 0.55, 5.0, 12.2, 1.15, [["Pain EEG in hardware:", "no FPGA or ASIC pain classifier was found in the literature review. EEG hardware exists for seizures, emotion and anaesthesia depth."]], 14);
 s.addNotes("docs/literature_review.md; FT = full text read, AB = abstract only (Huang, Mari 2026, Kong are abstract-level).");
 
 // ===================================================================== 16. Trigger / continuous

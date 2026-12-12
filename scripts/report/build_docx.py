@@ -21,8 +21,8 @@ PANDOC = os.environ.get("PANDOC") or shutil.which("pandoc") or "pandoc"
 TITLE = {
     "title": "A Bit-Exact FPGA Classifier for Cross-Subject EEG Pain Intensity",
     "subtitle": "Toward a real-time EEG pain-monitoring device on a Zynq-7010",
-    "author": "[Student name, roll number] (fill in)",
-    "date": "Major Technical Project report, IIT Mandi, December 2026. Supervisor: [name] (fill in)",
+    "author": "G Sai Vamshi (B23263) · MSS Harshitha (B23272)",
+    "date": "Faculty mentor: Dr. Shubajit Roy Chowdhury · School of Computing and Electrical Engineering (SCEE), IIT Mandi · Major Technical Project report, December 2026",
 }
 
 
@@ -68,6 +68,39 @@ def reference_docx(tmp):
     return ref
 
 
+LOGO = os.path.join(REPO, "docs", "report", "figures", "iitmandi_logo.png")
+
+
+def add_logo(parts, width_in=1.6):
+    """Put the IIT Mandi logo, centred, above the title (pandoc's title block has no image slot)."""
+    if not os.path.exists(LOGO) or "word/media/iitmandi_logo.png" in parts:
+        return parts
+    import struct
+    png = open(LOGO, "rb").read()
+    w, h = struct.unpack(">II", png[16:24])
+    cx = int(width_in * 914400); cy = int(cx * h / w)
+    parts["word/media/iitmandi_logo.png"] = png
+    rels = parts["word/_rels/document.xml.rels"].decode("utf-8")
+    rels = rels.replace("</Relationships>", '<Relationship Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Id="rIdLogo" Target="media/iitmandi_logo.png" /></Relationships>')
+    parts["word/_rels/document.xml.rels"] = rels.encode("utf-8")
+    ct = parts["[Content_Types].xml"].decode("utf-8")
+    if 'Extension="png"' not in ct:
+        ct = ct.replace("</Types>", '<Override PartName="/word/media/iitmandi_logo.png" ContentType="image/png" /></Types>')
+    parts["[Content_Types].xml"] = ct.encode("utf-8")
+    pic = ('<w:p><w:pPr><w:jc w:val="center" /><w:spacing w:after="240" /></w:pPr><w:r><w:drawing><wp:inline>'
+           f'<wp:extent cx="{cx}" cy="{cy}" /><wp:docPr id="9001" name="IIT Mandi logo" descr="IIT Mandi logo" />'
+           '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>'
+           '<pic:nvPicPr><pic:cNvPr id="9002" name="iitmandi_logo.png" /><pic:cNvPicPr /></pic:nvPicPr>'
+           '<pic:blipFill><a:blip r:embed="rIdLogo" /><a:stretch><a:fillRect /></a:stretch></pic:blipFill>'
+           f'<pic:spPr><a:xfrm><a:off x="0" y="0" /><a:ext cx="{cx}" cy="{cy}" /></a:xfrm><a:prstGeom prst="rect"><a:avLst /></a:prstGeom></pic:spPr>'
+           '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
+    doc = parts["word/document.xml"].decode("utf-8")
+    m = re.search(r'<w:p>\s*<w:pPr>\s*<w:pStyle w:val="Title" />', doc)
+    doc = doc[:m.start()] + pic + doc[m.start():]
+    parts["word/document.xml"] = doc.encode("utf-8")
+    return parts
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         md = os.path.join(tmp, "report.md")
@@ -84,6 +117,7 @@ def main():
     if "updateFields" not in st:
         st = re.sub(r"(<w:settings[^>]*>)", r'\1<w:updateFields w:val="true"/>', st, count=1)
     parts["word/settings.xml"] = st.encode("utf-8")
+    parts = add_logo(parts)
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
         for n, b in parts.items():
             z.writestr(n, b)

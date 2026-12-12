@@ -1,6 +1,6 @@
 # A bit-exact FPGA classifier for cross-subject EEG pain intensity
 
-*Final report, 2026-11-27. The Word version (`docs/report/report.docx`) is generated from this file
+*Final report, December 2026. G Sai Vamshi (B23263) and MSS Harshitha (B23272); faculty mentor Dr. Shubajit Roy Chowdhury; School of Computing and Electrical Engineering (SCEE), IIT Mandi. The Word version (`docs/report/report.docx`) is generated from this file
 by `scripts/report/build_docx.py`. Every number carries its repo source in brackets; nothing is quoted
 from memory.*
 
@@ -612,3 +612,34 @@ above chance. Twenty calibration stimuli add about 7 more. Streaming hardware co
 pain is trackable within a person, but weakly. The gap between this and a clinical device is a
 research problem (a person's pain level, trigger-free operation, a stronger continuous signal), not
 an engineering one: the hardware is ready for whichever model answers it.
+
+## References
+
+BibTeX for all entries: `docs/references.bib`. Verification level of each paper (full text or abstract only): `docs/literature_review.md`.
+
+1. X. Zhao et al., “A comprehensive EEG dataset of laser-evoked potentials for pain research,” *Sci. Data*, vol. 12, p. 1536, 2025.
+2. G. Huang et al., “A novel approach to predict subjective pain perception from single-trial laser-evoked potentials,” *NeuroImage*, vol. 81, pp. 283–293, 2013.
+3. E. Schulz et al., “Decoding an individual’s sensitivity to pain from the multivariate analysis of EEG data,” *Cereb. Cortex*, vol. 22, pp. 1118–1123, 2012.
+4. V. Vijayakumar et al., “Quantifying and characterizing tonic thermal pain across subjects from EEG data using random forest models,” *IEEE Trans. Biomed. Eng.*, vol. 64, pp. 2988–2996, 2017.
+5. G. Misra et al., “Automated classification of pain perception using high-density electroencephalography data,” *J. Neurophysiol.*, vol. 117, pp. 786–795, 2017.
+6. T. Mari et al., “Systematic review of the effectiveness of machine learning algorithms for classifying pain intensity, phenotype or treatment outcomes using EEG data,” *J. Pain*, vol. 23, pp. 349–369, 2022.
+7. T. Mari et al., “External validation of binary machine learning models for pain intensity perception classification from EEG in healthy individuals,” *Sci. Rep.*, vol. 13, p. 242, 2023.
+8. T. Mari et al., “External validation of EEG-based machine learning models for continuous pain prediction,” *J. Pain*, art. 106416, 2026.
+9. Q. Han et al., “The prediction of acute postoperative pain based on neural oscillations measured before the surgery,” *Neural Plast.*, art. 5543974, 2021.
+10. H. Alshehri et al., “Decoding pain: a comprehensive review of computational intelligence methods in EEG-based brain–computer interfaces,” *Diagnostics*, vol. 15, p. 300, 2025.
+11. M. M. van der Miesen et al., “Neuroimaging-based biomarkers for pain: state of the field and current directions,” *Pain Rep.*, vol. 4, e751, 2019.
+12. E. S. d. S. Pinheiro et al., “Electroencephalographic patterns in chronic pain: a systematic review of the literature,” *PLoS ONE*, vol. 11, e0149085, 2016.
+13. H. Kong et al., “QNOX index for quantification of intraoperative nociception and analgesia: a prospective single-centre validation study,” *Br. J. Anaesth.*, 2025.
+14. Y. Zhuang et al., “From normative values to pain assessment models: a large-scale study of laser-evoked brain responses,” *NeuroImage*, vol. 341, art. 122251, 2026.
+15. S. Afrasiabi et al., “Differentiation of pain levels by deploying various EEG synchronization features and a dynamic ensemble selection mechanism,” *Physiol. Meas.*, vol. 41, 2020.
+16. F. A. Alenizi et al., “Automated pain severity detection by using adaptive band-wise GNN technique with EEG signals,” *Cogn. Neurodyn.*, vol. 20, p. 141, 2026.
+17. A. Rizal et al., “FPGA-based implementation for real-time epileptic EEG classification using Hjorth descriptor and KNN,” *Electronics*, vol. 11, p. 3026, 2022.
+18. Z. Chen et al., “CLINK: Compact LSTM inference kernel for energy efficient neurofeedback devices,” in *Proc. ISLPED*, 2018.
+19. T. Cao et al., “FPGA-based real-time ECG classification system using quantized Inception-ResNeXt neural network and CWT approximation,” manuscript (venue to be confirmed).
+20. N. Verma et al., “A micro-power EEG acquisition SoC with integrated feature extraction processor for a chronic seizure detection system,” *IEEE J. Solid-State Circuits*, vol. 45, pp. 804–816, 2010.
+21. M. H. Chowdhury et al., “Machine learning based hardware architecture for DOA measurement from mice EEG,” *IEEE Trans. Biomed. Eng.*, vol. 69, pp. 314–324, 2022.
+22. H. A. Gonzalez et al., “BioCNN: A hardware inference engine for EEG-based emotion detection,” *IEEE Access*, vol. 8, pp. 140896–140914, 2020.
+23. L.-H. Wang et al., “A novel real-time threshold algorithm for closed-loop epilepsy detection and stimulation system,” *Sensors*, vol. 25, p. 33, 2024.
+24. H. Wang et al., “Hardware design of real time epileptic seizure detection based on STFT and SVM,” *IEEE Access*, 2018.
+25. H. Marzbani et al., “Neurofeedback: a comprehensive review on system design, methodology and clinical applications,” *Basic Clin. Neurosci.*, vol. 7, pp. 143–158, 2016.
+26. B. Wang et al., “EEG-based closed-loop neurofeedback for attention monitoring and training in young adults,” *J. Healthc. Eng.*, art. 5535810, 2021.
